@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Nhập kho hàng — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Nhập kho hàng</ui:define>
+    <ui:define name="headerTitle">Quản lý Nhập kho &amp; Giá nhập</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">Nhập kho hàng hóa</h2>
+            </div>
+            <div class="m-btn-group">
+                <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-default">
+                    <i class="ti ti-devices"></i>
+                    <span>Danh sách sản phẩm</span>
+                </h:link>
+            </div>
+        </div>
+
+        <div class="m-grid-12">
+            <!-- LEFT: STOCK-IN FORM -->
+            <div class="m-col-5">
+                <div class="m-paper">
+                    <div class="m-paper-header">
+                        <h3 class="m-paper-title">
+                            <i class="ti ti-package-import"></i>
+                            Lập phiếu nhập kho mới
+                        </h3>
+                        <span class="m-badge m-badge-blue">Kho hàng</span>
+                    </div>
+
+                    <h:form id="stockInForm">
+                        <div class="m-field">
+                            <label class="m-label" for="stockInForm:prodSelect">
+                                Sản phẩm nhập kho <span class="m-required">*</span>
+                            </label>
+                            <h:selectOneMenu id="prodSelect" value="#{adminInventoryMB.selectedProductId}"
+                                             styleClass="m-select" required="true"
+                                             requiredMessage="Vui lòng chọn sản phẩm cần nhập kho.">
+                                <f:selectItem itemValue="" itemLabel="-- Chọn sản phẩm --"/>
+                                <f:selectItems value="#{adminInventoryMB.allProductsOrdered}" var="p"
+                                               itemValue="#{p.productId}"
+                                               itemLabel="#{adminInventoryMB.getProductOptionLabel(p)}"/>
+                                <f:ajax listener="#{adminInventoryMB.onProductChanged}" render="supSelect"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="stockInForm:supSelect">
+                                Nhà cung cấp <span class="m-required">*</span>
+                            </label>
+                            <h:selectOneMenu id="supSelect" value="#{adminInventoryMB.selectedSupplierId}" styleClass="m-select">
+                                <f:selectItem itemValue="" itemLabel="-- Theo nhà cung cấp của sản phẩm --"/>
+                                <f:selectItems value="#{adminInventoryMB.allSuppliers}" var="s"
+                                               itemValue="#{s.supplierId}" itemLabel="#{s.supplierName}"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="m-form-grid">
+                            <div class="m-field">
+                                <label class="m-label" for="stockInForm:qtyInput">
+                                    Số lượng nhập <span class="m-required">*</span>
+                                </label>
+                                <h:inputText id="qtyInput" value="#{adminInventoryMB.quantityReceived}"
+                                             styleClass="m-input" required="true"
+                                             requiredMessage="Vui lòng nhập số lượng."
+                                             converterMessage="Số lượng phải là số nguyên dương.">
+                                    <f:passThroughAttribute name="type" value="number"/>
+                                    <f:passThroughAttribute name="min" value="1"/>
+                                    <f:passThroughAttribute name="placeholder" value="VD: 100"/>
+                                </h:inputText>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="stockInForm:costInput">
+                                    Giá nhập / 1 SP (VNĐ) <span class="m-required">*</span>
+                                </label>
+                                <h:inputText id="costInput" value="#{adminInventoryMB.unitCost}"
+                                             styleClass="m-input" required="true"
+                                             requiredMessage="Vui lòng nhập đơn giá nhập."
+                                             converterMessage="Đơn giá nhập phải là số hợp lệ.">
+                                    <f:passThroughAttribute name="placeholder" value="VD: 28000000"/>
+                                </h:inputText>
+                            </div>
+                        </div>
+
+                        <div class="m-field" style="margin-top:15px;">
+                            <label class="m-label" for="stockInForm:deliveryNote">Mã phiếu giao hàng NCC</label>
+                            <h:inputText id="deliveryNote" value="#{adminInventoryMB.supplierDeliveryNote}"
+                                         styleClass="m-input" maxlength="50">
+                                <f:passThroughAttribute name="placeholder" value="VD: DGW-2026-9901 (để trống tự sinh)"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="stockInForm:noteInput">Ghi chú kiểm hàng</label>
+                            <h:inputTextarea id="noteInput" value="#{adminInventoryMB.inspectionNote}"
+                                             styleClass="m-textarea" rows="3">
+                                <f:passThroughAttribute name="placeholder" value="Nguyên seal, đủ số lượng, đã kiểm tra ngoại quan..."/>
+                            </h:inputTextarea>
+                        </div>
+
+                        <div class="m-btn-group" style="margin-top:18px; width:100%;">
+                            <h:commandLink action="#{adminInventoryMB.submitStockIn}" styleClass="m-btn m-btn-filled m-btn-full">
+                                <i class="ti ti-check"></i>
+                                <span>Xác nhận nhập kho</span>
+                            </h:commandLink>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- RIGHT: WAITING STOCK + RECENT RECEIPTS -->
+            <div class="m-col-7">
+                <!-- WAITING STOCK PRODUCTS -->
+                <div class="m-paper">
+                    <div class="m-paper-header">
+                        <h3 class="m-paper-title">
+                            <i class="ti ti-clock-hour-4" style="color:#FD7E14;"></i>
+                            Sản phẩm đang chờ nhập kho (Tồn = 0)
+                        </h3>
+                        <span class="m-badge m-badge-orange">#{adminInventoryMB.productsWaitingStock.size()} sản phẩm</span>
+                    </div>
+
+                    <h:form id="waitingStockForm">
+                        <div class="m-table-wrap">
+                            <table class="m-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:100px;">Mã SP</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Hãng</th>
+                                        <th class="m-center" style="width:90px;">Tồn kho</th>
+                                        <th class="m-center" style="width:130px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{adminInventoryMB.productsWaitingStock}" var="wp">
+                                        <tr>
+                                            <td><span class="m-code">#{wp.productId}</span></td>
+                                            <td style="font-weight:600; color:#212529;">#{wp.productName}</td>
+                                            <td><span class="m-badge m-badge-blue">#{wp.brandName}</span></td>
+                                            <td class="m-center"><span class="m-badge m-badge-red">0</span></td>
+                                            <td class="m-center">
+                                                <h:commandLink action="#{adminInventoryMB.selectProductForImport(wp)}"
+                                                               styleClass="m-btn m-btn-light m-btn-xs">
+                                                    <i class="ti ti-package-import"></i>
+                                                    <span>Chọn nhập</span>
+                                                </h:commandLink>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                    <h:panelGroup rendered="#{empty adminInventoryMB.productsWaitingStock}">
+                                        <tr>
+                                            <td colspan="5" class="m-empty">Hiện không có sản phẩm nào có tồn kho bằng 0.</td>
+                                        </tr>
+                                    </h:panelGroup>
+                                </tbody>
+                            </table>
+                        </div>
+                    </h:form>
+                </div>
+
+                <!-- RECENT GOODS RECEIPTS -->
+                <div class="m-paper">
+                    <div class="m-paper-header">
+                        <h3 class="m-paper-title">
+                            <i class="ti ti-history"></i>
+                            Lịch sử phiếu nhập kho gần đây
+                        </h3>
+                        <span class="m-badge m-badge-gray">#{adminInventoryMB.recentReceiptDetails.size()} lô nhập</span>
+                    </div>
+
+                    <div class="m-table-wrap">
+                        <table class="m-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã phiếu</th>
+                                    <th>Sản phẩm</th>
+                                    <th class="m-center">SL nhập</th>
+                                    <th class="m-num">Giá nhập</th>
+                                    <th>Ngày nhập</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:repeat value="#{adminInventoryMB.recentReceiptDetails}" var="rd">
+                                    <tr>
+                                        <td>
+                                            <span class="m-code">#{rd.receiptId != null ? rd.receiptId.receiptId : '—'}</span>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight:600; color:#212529;">
+                                                #{rd.productId != null ? rd.productId.productName : '—'}
+                                            </div>
+                                            <div style="font-size:11.5px; color:#868E96;">
+                                                #{rd.receiptId != null and rd.receiptId.supplierId != null ? rd.receiptId.supplierId.supplierName : ''}
+                                            </div>
+                                        </td>
+                                        <td class="m-center">
+                                            <span class="m-badge m-badge-green">+#{rd.quantityAccepted}</span>
+                                        </td>
+                                        <td class="m-num" style="color:#1864AB;">
+                                            <h:outputText value="#{rd.unitCost}">
+                                                <f:convertNumber pattern="#,##0"/>
+                                            </h:outputText> đ
+                                        </td>
+                                        <td style="font-size:12.5px; color:#495057;">
+                                            <h:outputText value="#{rd.receiptId != null ? rd.receiptId.receiptDate : null}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                            </h:outputText>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+                                <h:panelGroup rendered="#{empty adminInventoryMB.recentReceiptDetails}">
+                                    <tr>
+                                        <td colspan="5" class="m-empty">Chưa có phiếu nhập kho nào.</td>
+                                    </tr>
+                                </h:panelGroup>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

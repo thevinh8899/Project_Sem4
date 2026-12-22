@@ -77,8 +77,11 @@ public class AuthMB implements Serializable {
         HttpSession session = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(true);
         session.setAttribute("loggedUser", matched);
 
-        if (isAdmin() || isWarehouse()) {
+        if (isAdmin()) {
             return "/admin/index.xhtml?faces-redirect=true";
+        }
+        if (isWarehouse()) {
+            return "/admin/stock-in.xhtml?faces-redirect=true";
         }
         try {
             var ext = FacesContext.getCurrentInstance().getExternalContext();

@@ -30,6 +30,7 @@ public class AdminCatalogMB implements Serializable {
     @EJB private ProductsFacadeLocal productsFacade;
     @EJB private InventoryFacadeLocal inventoryFacade;
     @EJB private PriceHistoryFacadeLocal priceHistoryFacade;
+    @EJB private GoodsReceiptDetailsFacadeLocal goodsReceiptDetailsFacade;
     @EJB private DiscountsFacadeLocal discountsFacade;
 
     // --- Category ---
@@ -53,6 +54,10 @@ public class AdminCatalogMB implements Serializable {
     private String specVariant; // RAM / ROM / Màu sắc
     private String specDetails; // Thông số kỹ thuật
 
+    // --- Quick Publish & Pricing Panel (after warehouse stock-in) ---
+    private Products pricingProduct;
+    private BigDecimal publishSellingPrice;
+
     // --- Discount / Voucher ---
     private Discounts discountForm = new Discounts();
     private boolean editingDiscount;
@@ -65,7 +70,8 @@ public class AdminCatalogMB implements Serializable {
 
     @PostConstruct
     public void init() {
-        productForm.setActive(true);
+        productForm.setActive(false);
+        productForm.setSellingPrice(BigDecimal.ZERO);
         productForm.setIsSerialized(true);
         discountForm.setDiscountType("PERCENT");
         discountForm.setMinOrderAmount(BigDecimal.ZERO);
@@ -211,9 +217,127 @@ public class AdminCatalogMB implements Serializable {
                 .filter(p -> filterBrand == null || "ALL".equals(filterBrand)
                         || (p.getBrandName() != null && filterBrand.equalsIgnoreCase(p.getBrandName())))
                 .filter(p -> "ALL".equals(filterProductStatus)
-                        || ("ACTIVE".equals(filterProductStatus) && p.getActive())
+                        || ("ACTIVE".equals(filterProductStatus) && "SELLING".equals(getProductLifecycleStatus(p)))
+                        || ("READY_TO_PRICE".equals(filterProductStatus) && "READY_TO_PRICE".equals(getProductLifecycleStatus(p)))
+                        || ("WAITING_STOCK".equals(filterProductStatus) && "WAITING_STOCK".equals(getProductLifecycleStatus(p)))
                         || ("INACTIVE".equals(filterProductStatus) && !p.getActive()))
                 .collect(Collectors.toList());
+    }
+
+    public String getProductLifecycleStatus(Products p) {
+        if (p == null) return "WAITING_STOCK";
+        int stock = getProductStock(p);
+        boolean approved = "Approved".equalsIgnoreCase(p.getApprovalStatus());
+        boolean hasPrice = p.getSellingPrice() != null && p.getSellingPrice().compareTo(BigDecimal.ZERO) > 0;
+        if (p.getActive() && approved && hasPrice) {
+            return "SELLING";
+        }
+        if (stock <= 0 && (!approved || !hasPrice)) {
+            return "WAITING_STOCK";
+        }
+        if (stock > 0 && (!approved || !hasPrice)) {
+            return "READY_TO_PRICE";
+        }
+        return "HIDDEN";
+    }
+
+    public long getWaitingStockCount() {
+        return productsFacade.findAll().stream()
+                .filter(p -> "WAITING_STOCK".equals(getProductLifecycleStatus(p)))
+                .count();
+    }
+
+    public long getReadyToPriceCount() {
+        return productsFacade.findAll().stream()
+                .filter(p -> "READY_TO_PRICE".equals(getProductLifecycleStatus(p)))
+                .count();
+    }
+
+    public BigDecimal getLatestImportCost(Products p) {
+        if (p == null || p.getProductId() == null) return null;
+        return goodsReceiptDetailsFacade.findAll().stream()
+                .filter(d -> d.getProductId() != null && p.getProductId().equals(d.getProductId().getProductId()))
+                .sorted((a, b) -> {
+                    Date da = a.getReceiptId() != null ? a.getReceiptId().getReceiptDate() : null;
+                    Date db = b.getReceiptId() != null ? b.getReceiptId().getReceiptDate() : null;
+                    if (da == null && db == null) return 0;
+                    if (da == null) return 1;
+                    if (db == null) return -1;
+                    return db.compareTo(da);
+                })
+                .map(GoodsReceiptDetails::getUnitCost)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void openPublishPricing(Products p) {
+        if (p == null) return;
+        int stock = getProductStock(p);
+        if (stock <= 0) {
+            addMsg(FacesMessage.SEVERITY_WARN, "Sản phẩm '" + p.getProductName()
+                    + "' hiện có tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước khi định giá & đưa lên bán.");
+            return;
+        }
+        this.pricingProduct = productsFacade.find(p.getProductId());
+        if (this.pricingProduct != null) {
+            BigDecimal curPrice = this.pricingProduct.getSellingPrice();
+            if (curPrice != null && curPrice.compareTo(BigDecimal.ZERO) > 0) {
+                this.publishSellingPrice = curPrice;
+            } else {
+                BigDecimal cost = getLatestImportCost(this.pricingProduct);
+                this.publishSellingPrice = cost != null ? cost.multiply(new BigDecimal("1.15")).setScale(0, java.math.RoundingMode.HALF_UP) : null;
+            }
+        }
+    }
+
+    public void cancelPublishPricing() {
+        this.pricingProduct = null;
+        this.publishSellingPrice = null;
+    }
+
+    public void confirmPublishProduct() {
+        if (pricingProduct == null) return;
+        try {
+            Products live = productsFacade.find(pricingProduct.getProductId());
+            if (live == null) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Không tìm thấy sản phẩm trong hệ thống.");
+                return;
+            }
+            int stock = getProductStock(live);
+            if (stock <= 0) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Không thể đưa lên trang bán vì tồn kho hiện tại = 0. Cần Nhân viên kho nhập hàng trước.");
+                return;
+            }
+            if (publishSellingPrice == null || publishSellingPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập giá bán lớn hơn 0 VNĐ.");
+                return;
+            }
+
+            BigDecimal oldPrice = live.getSellingPrice() != null ? live.getSellingPrice() : BigDecimal.ZERO;
+            if (oldPrice.compareTo(publishSellingPrice) != 0) {
+                PriceHistory ph = new PriceHistory();
+                ph.setHistoryId("PH" + String.format("%06d", System.currentTimeMillis() % 1000000L));
+                ph.setProductId(live);
+                ph.setOldPrice(oldPrice);
+                ph.setNewPrice(publishSellingPrice);
+                ph.setDayApply(new Date());
+                ph.setApprovalStatus("Approved");
+                priceHistoryFacade.create(ph);
+            }
+
+            live.setSellingPrice(publishSellingPrice);
+            live.setApprovalStatus("Approved");
+            live.setApprovalAt(new Date());
+            live.setActive(true);
+            productsFacade.edit(live);
+
+            addMsg(FacesMessage.SEVERITY_INFO, "Đã duyệt giá bán "
+                    + String.format("%,d", publishSellingPrice.longValue()).replace(',', '.')
+                    + " đ và đưa sản phẩm '" + live.getProductName() + "' (tồn: " + stock + ") lên trang bán!");
+            cancelPublishPricing();
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi duyệt đưa sản phẩm lên bán: " + e.getMessage());
+        }
     }
 
     public int getProductStock(Products p) {
@@ -271,7 +395,8 @@ public class AdminCatalogMB implements Serializable {
             }
         } else if (!editingProduct) {
             if (productForm.getProductId() == null) {
-                productForm.setActive(true);
+                productForm.setActive(false);
+                productForm.setSellingPrice(BigDecimal.ZERO);
                 productForm.setIsSerialized(true);
             }
         }
@@ -306,9 +431,24 @@ public class AdminCatalogMB implements Serializable {
                 addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập thương hiệu sản phẩm.");
                 return null;
             }
-            if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Giá niêm yết / giá bán phải lớn hơn 0 VNĐ.");
-                return null;
+            if (editingProduct) {
+                int currentStock = getProductStock(productForm);
+                if (productForm.getActive()) {
+                    if (currentStock <= 0) {
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Không thể đưa sản phẩm lên trang bán khi tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước.");
+                        return null;
+                    }
+                    if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập giá bán lớn hơn 0 VNĐ trước khi đưa sản phẩm lên trang bán.");
+                        return null;
+                    }
+                } else if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) < 0) {
+                    productForm.setSellingPrice(BigDecimal.ZERO);
+                }
+            } else {
+                // Tạo sản phẩm mới: tồn kho = 0, chưa bán ngay, chờ Nhân viên kho nhập hàng rồi Admin định giá
+                productForm.setSellingPrice(BigDecimal.ZERO);
+                productForm.setActive(false);
             }
 
             Categories cat = (selectedCategoryId != null && !selectedCategoryId.isBlank())
@@ -362,8 +502,10 @@ public class AdminCatalogMB implements Serializable {
                     return null;
                 }
                 productForm.setProductId(pid);
-                productForm.setApprovalStatus("Approved");
-                productForm.setApprovalAt(new Date());
+                productForm.setSellingPrice(BigDecimal.ZERO);
+                productForm.setActive(false);
+                productForm.setApprovalStatus("Pending");
+                productForm.setApprovalAt(null);
                 productsFacade.create(productForm);
 
                 Inventory inv = new Inventory();
@@ -375,12 +517,13 @@ public class AdminCatalogMB implements Serializable {
                 inventoryFacade.create(inv);
 
                 FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã lưu sản phẩm mới '" + productForm.getProductName()
-                        + "' (" + pid + ") — Trạng thái: " + (productForm.getActive() ? "Đang kinh doanh" : "Ẩn / Ngừng kinh doanh") + ".");
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã tạo sản phẩm mới '" + productForm.getProductName()
+                        + "' (" + pid + ") với tồn kho = 0 (Chờ Nhân viên kho nhập hàng).");
             } else {
                 Products old = productsFacade.find(productForm.getProductId());
                 if (old != null && old.getSellingPrice() != null && productForm.getSellingPrice() != null
-                        && old.getSellingPrice().compareTo(productForm.getSellingPrice()) != 0) {
+                        && old.getSellingPrice().compareTo(productForm.getSellingPrice()) != 0
+                        && productForm.getSellingPrice().compareTo(BigDecimal.ZERO) > 0) {
                     PriceHistory ph = new PriceHistory();
                     ph.setHistoryId("PH" + String.format("%06d", System.currentTimeMillis() % 1000000L));
                     ph.setProductId(productForm);
@@ -390,13 +533,19 @@ public class AdminCatalogMB implements Serializable {
                     ph.setApprovalStatus("Approved");
                     priceHistoryFacade.create(ph);
                 }
-                if (productForm.getApprovalStatus() == null || productForm.getApprovalStatus().isBlank()) {
+                if (productForm.getActive() && productForm.getSellingPrice() != null
+                        && productForm.getSellingPrice().compareTo(BigDecimal.ZERO) > 0) {
                     productForm.setApprovalStatus("Approved");
+                    productForm.setApprovalAt(new Date());
+                } else if (productForm.getApprovalStatus() == null || productForm.getApprovalStatus().isBlank()) {
+                    productForm.setApprovalStatus("Pending");
                 }
                 productsFacade.edit(productForm);
 
                 FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật sản phẩm '" + productForm.getProductName() + "' lên gian hàng.");
+                addMsg(FacesMessage.SEVERITY_INFO, productForm.getActive()
+                        ? "Đã cập nhật giá bán và đưa sản phẩm '" + productForm.getProductName() + "' lên trang bán."
+                        : "Đã cập nhật thông tin sản phẩm '" + productForm.getProductName() + "'.");
             }
             return "/admin/products.xhtml?faces-redirect=true";
         } catch (Exception e) {
@@ -406,6 +555,20 @@ public class AdminCatalogMB implements Serializable {
     }
 
     public void toggleProduct(Products p) {
+        if (!p.getActive()) {
+            int stock = getProductStock(p);
+            if (stock <= 0) {
+                addMsg(FacesMessage.SEVERITY_WARN, "Chưa thể mở bán '" + p.getProductName()
+                        + "' vì tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước.");
+                return;
+            }
+            if (p.getSellingPrice() == null || p.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0
+                    || !"Approved".equalsIgnoreCase(p.getApprovalStatus())) {
+                openPublishPricing(p);
+                addMsg(FacesMessage.SEVERITY_INFO, "Vui lòng nhập giá bán để duyệt đưa '" + p.getProductName() + "' lên trang bán.");
+                return;
+            }
+        }
         p.setActive(!p.getActive());
         productsFacade.edit(p);
         addMsg(FacesMessage.SEVERITY_INFO, p.getActive()
@@ -683,6 +846,9 @@ public class AdminCatalogMB implements Serializable {
     public void setSpecVariant(String specVariant) { this.specVariant = specVariant; }
     public String getSpecDetails() { return specDetails; }
     public void setSpecDetails(String specDetails) { this.specDetails = specDetails; }
+    public Products getPricingProduct() { return pricingProduct; }
+    public BigDecimal getPublishSellingPrice() { return publishSellingPrice; }
+    public void setPublishSellingPrice(BigDecimal publishSellingPrice) { this.publishSellingPrice = publishSellingPrice; }
 
     public Discounts getDiscountForm() { return discountForm; }
     public void setDiscountForm(Discounts discountForm) { this.discountForm = discountForm; }

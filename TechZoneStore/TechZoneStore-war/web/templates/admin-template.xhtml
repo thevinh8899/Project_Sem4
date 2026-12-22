@@ -98,7 +98,18 @@
                     <i class="ti ti-chevron-right adm-nav-chevron"></i>
                 </h:link>
 
+                <h:link outcome="/admin/stock-in.xhtml"
+                        rendered="#{authMB.admin or authMB.warehouse}"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/stock-in.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-package-import"></i>
+                        <span>Nhập kho hàng</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
                 <h:link outcome="/admin/categories.xhtml"
+                        rendered="#{authMB.admin}"
                         styleClass="adm-nav-item #{view.viewId eq '/admin/categories.xhtml' ? 'active' : ''}">
                     <span class="adm-nav-left">
                         <i class="ti ti-folder"></i>
@@ -108,6 +119,7 @@
                 </h:link>
 
                 <h:link outcome="/admin/vouchers.xhtml"
+                        rendered="#{authMB.admin}"
                         styleClass="adm-nav-item #{view.viewId eq '/admin/vouchers.xhtml' ? 'active' : ''}">
                     <span class="adm-nav-left">
                         <i class="ti ti-gift"></i>
@@ -117,6 +129,7 @@
                 </h:link>
 
                 <h:link outcome="/admin/banners.xhtml"
+                        rendered="#{authMB.admin}"
                         styleClass="adm-nav-item #{view.viewId eq '/admin/banners.xhtml' ? 'active' : ''}">
                     <span class="adm-nav-left">
                         <i class="ti ti-photo-edit"></i>
@@ -126,6 +139,7 @@
                 </h:link>
 
                 <h:link outcome="/admin/users.xhtml"
+                        rendered="#{authMB.admin}"
                         styleClass="adm-nav-item #{view.viewId eq '/admin/users.xhtml' ? 'active' : ''}">
                     <span class="adm-nav-left">
                         <i class="ti ti-shield-check"></i>
@@ -134,14 +148,16 @@
                     <i class="ti ti-chevron-right adm-nav-chevron"></i>
                 </h:link>
 
-                <a href="#{request.contextPath}/faces/admin/index.xhtml#reportsSection"
-                   class="adm-nav-item">
-                    <span class="adm-nav-left">
-                        <i class="ti ti-chart-bar"></i>
-                        <span>Thống kê báo cáo</span>
-                    </span>
-                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
-                </a>
+                <h:panelGroup rendered="#{authMB.admin}">
+                    <a href="#{request.contextPath}/faces/admin/index.xhtml#reportsSection"
+                       class="adm-nav-item">
+                        <span class="adm-nav-left">
+                            <i class="ti ti-chart-bar"></i>
+                            <span>Thống kê báo cáo</span>
+                        </span>
+                        <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                    </a>
+                </h:panelGroup>
             </nav>
 
             <!-- BOTTOM SIDEBAR ACTIONS -->

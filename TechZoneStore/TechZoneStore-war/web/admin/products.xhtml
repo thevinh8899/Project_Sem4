@@ -15,16 +15,83 @@
                 <h2 class="m-page-title">Danh sách sản phẩm kinh doanh</h2>
             </div>
             <div class="m-btn-group">
-                <h:link outcome="/admin/categories.xhtml" styleClass="m-btn m-btn-default">
+                <h:link outcome="/admin/stock-in.xhtml" styleClass="m-btn m-btn-light">
+                    <i class="ti ti-package-import"></i>
+                    <span>Nhập kho hàng</span>
+                </h:link>
+                <h:link outcome="/admin/categories.xhtml" styleClass="m-btn m-btn-default" rendered="#{authMB.admin}">
                     <i class="ti ti-category-2"></i>
                     <span>Quản lý danh mục</span>
                 </h:link>
-                <h:link outcome="/admin/product-form.xhtml" styleClass="m-btn m-btn-filled">
+                <h:link outcome="/admin/product-form.xhtml" styleClass="m-btn m-btn-filled" rendered="#{authMB.admin}">
                     <i class="ti ti-plus"></i>
                     <span>Thêm sản phẩm mới</span>
                 </h:link>
             </div>
         </div>
+
+        <!-- QUICK PRICING & PUBLISH PANEL (Appears when Admin clicks "Định giá & Đăng bán") -->
+        <h:panelGroup rendered="#{authMB.admin and adminCatalogMB.pricingProduct != null}" layout="block" styleClass="m-paper" style="border:2px solid #228BE6; background:#F8FBFF;">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title" style="color:#1864AB;">
+                    <i class="ti ti-tag"></i>
+                    Định giá bán &amp; Đưa sản phẩm lên trang bán
+                </h3>
+                <span class="m-badge m-badge-green">
+                    Tồn kho: #{adminCatalogMB.getProductStock(adminCatalogMB.pricingProduct)} sản phẩm
+                </span>
+            </div>
+
+            <h:form id="publishPriceForm">
+                <div class="m-form-grid">
+                    <div class="m-field">
+                        <label class="m-label">Sản phẩm được duyệt</label>
+                        <div class="m-input" style="background:#FFFFFF; font-weight:600; color:#212529;">
+                            #{adminCatalogMB.pricingProduct.productId} — #{adminCatalogMB.pricingProduct.productName}
+                        </div>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label">Giá nhập gần nhất từ kho</label>
+                        <div class="m-input" style="background:#FFFFFF; font-weight:700; color:#495057;">
+                            <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.pricingProduct) != null}">
+                                <h:outputText value="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.pricingProduct)}">
+                                    <f:convertNumber pattern="#,##0"/>
+                                </h:outputText> đ
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.pricingProduct) == null}">
+                                Chưa có phiếu nhập
+                            </h:panelGroup>
+                        </div>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="publishPriceForm:pubPrice">
+                            Giá bán lên cửa hàng (VNĐ) <span class="m-required">*</span>
+                        </label>
+                        <h:inputText id="pubPrice" value="#{adminCatalogMB.publishSellingPrice}"
+                                     styleClass="m-input" required="true"
+                                     requiredMessage="Vui lòng nhập giá bán trước khi đưa lên trang bán."
+                                     converterMessage="Giá bán phải là số hợp lệ.">
+                            <f:passThroughAttribute name="placeholder" value="VD: 34990000"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field" style="justify-content:flex-end;">
+                        <div class="m-btn-group">
+                            <h:commandLink action="#{adminCatalogMB.confirmPublishProduct}" styleClass="m-btn m-btn-filled">
+                                <i class="ti ti-rocket"></i>
+                                <span>Duyệt giá &amp; Đưa lên trang bán</span>
+                            </h:commandLink>
+                            <h:commandLink action="#{adminCatalogMB.cancelPublishPricing}" immediate="true" styleClass="m-btn m-btn-default">
+                                <i class="ti ti-x"></i>
+                                <span>Hủy</span>
+                            </h:commandLink>
+                        </div>
+                    </div>
+                </div>
+            </h:form>
+        </h:panelGroup>
 
         <div class="m-paper">
             <div class="m-paper-header">
@@ -32,7 +99,15 @@
                     <i class="ti ti-devices"></i>
                     Kho danh mục sản phẩm
                 </h3>
-                <span class="m-badge m-badge-blue">Hiển thị: #{adminCatalogMB.adminProducts.size()} sản phẩm</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <h:panelGroup rendered="#{adminCatalogMB.readyToPriceCount gt 0}">
+                        <span class="m-badge m-badge-orange">Chờ định giá &amp; lên kệ: #{adminCatalogMB.readyToPriceCount}</span>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{adminCatalogMB.waitingStockCount gt 0}">
+                        <span class="m-badge m-badge-gray">Chờ nhập kho: #{adminCatalogMB.waitingStockCount}</span>
+                    </h:panelGroup>
+                    <span class="m-badge m-badge-blue">Hiển thị: #{adminCatalogMB.adminProducts.size()} sản phẩm</span>
+                </div>
             </div>
 
             <!-- FILTER BAR -->
@@ -55,8 +130,10 @@
                 </h:selectOneMenu>
                 <h:selectOneMenu value="#{adminCatalogMB.filterProductStatus}" styleClass="m-select">
                     <f:selectItem itemValue="ALL" itemLabel="Tất cả trạng thái"/>
-                    <f:selectItem itemValue="ACTIVE" itemLabel="Đang kinh doanh"/>
-                    <f:selectItem itemValue="INACTIVE" itemLabel="Ẩn / Ngừng kinh doanh"/>
+                    <f:selectItem itemValue="READY_TO_PRICE" itemLabel="Có hàng · Chờ định giá"/>
+                    <f:selectItem itemValue="WAITING_STOCK" itemLabel="Chờ nhập kho (Tồn = 0)"/>
+                    <f:selectItem itemValue="ACTIVE" itemLabel="Đang bán trên cửa hàng"/>
+                    <f:selectItem itemValue="INACTIVE" itemLabel="Đang ẩn / Chưa bán"/>
                 </h:selectOneMenu>
                 <h:commandLink styleClass="m-btn m-btn-light">
                     <i class="ti ti-filter"></i>
@@ -70,15 +147,15 @@
                     <table class="m-table">
                         <thead>
                             <tr>
-                                <th style="width:66px;">Ảnh</th>
-                                <th style="width:105px;">Mã SP</th>
+                                <th style="width:62px;">Ảnh</th>
+                                <th style="width:98px;">Mã SP</th>
                                 <th>Tên sản phẩm &amp; Phiên bản</th>
                                 <th>Hãng</th>
-                                <th>Danh mục</th>
-                                <th class="m-num">Giá niêm yết</th>
+                                <th class="m-num">Giá nhập</th>
+                                <th class="m-num">Giá bán</th>
                                 <th class="m-center">Tồn</th>
                                 <th class="m-center">Trạng thái</th>
-                                <th class="m-center" style="width:170px;">Thao tác</th>
+                                <th class="m-center" style="width:210px;">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -95,39 +172,74 @@
                                     <td><span class="m-code">#{p.productId}</span></td>
                                     <td>
                                         <div style="font-weight:600; color:#212529;">#{p.productName}</div>
-                                        <div style="font-size:12px; color:#868E96; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            #{empty p.productDescription ? 'Chưa cập nhật mô tả thông số' : p.productDescription}
+                                        <div style="font-size:12px; color:#868E96; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                            #{p.categoryId != null ? p.categoryId.categoryName : '—'} &#183; #{empty p.productDescription ? 'Chưa có mô tả' : p.productDescription}
                                         </div>
                                     </td>
                                     <td><span class="m-badge m-badge-blue">#{p.brandName}</span></td>
-                                    <td>#{p.categoryId != null ? p.categoryId.categoryName : '—'}</td>
+                                    <td class="m-num" style="color:#495057;">
+                                        <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(p) != null}">
+                                            <h:outputText value="#{adminCatalogMB.getLatestImportCost(p)}">
+                                                <f:convertNumber pattern="#,##0"/>
+                                            </h:outputText> đ
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(p) == null}">
+                                            <span style="color:#ADB5BD;">Chưa nhập</span>
+                                        </h:panelGroup>
+                                    </td>
                                     <td class="m-num" style="color:#1864AB;">
-                                        <h:outputText value="#{p.sellingPrice}">
-                                            <f:convertNumber pattern="#,##0"/>
-                                        </h:outputText> đ
+                                        <h:panelGroup rendered="#{p.sellingPrice != null and p.sellingPrice.unscaledValue() gt 0}">
+                                            <h:outputText value="#{p.sellingPrice}">
+                                                <f:convertNumber pattern="#,##0"/>
+                                            </h:outputText> đ
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{p.sellingPrice == null or p.sellingPrice.unscaledValue() le 0}">
+                                            <span style="color:#E8590C; font-weight:600;">Chưa định giá</span>
+                                        </h:panelGroup>
                                     </td>
                                     <td class="m-center">
-                                        <span class="m-badge #{adminCatalogMB.getProductStock(p) le 5 ? 'm-badge-orange' : 'm-badge-gray'}">
+                                        <span class="m-badge #{adminCatalogMB.getProductStock(p) le 0 ? 'm-badge-red' : (adminCatalogMB.getProductStock(p) le 5 ? 'm-badge-orange' : 'm-badge-green')}">
                                             #{adminCatalogMB.getProductStock(p)}
                                         </span>
                                     </td>
                                     <td class="m-center">
-                                        <h:panelGroup rendered="#{p.active}">
-                                            <span class="m-badge m-badge-green">Đang kinh doanh</span>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getProductLifecycleStatus(p) eq 'SELLING'}">
+                                            <span class="m-badge m-badge-green">Đang bán</span>
                                         </h:panelGroup>
-                                        <h:panelGroup rendered="#{!p.active}">
-                                            <span class="m-badge m-badge-red">Ẩn / Ngừng KD</span>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getProductLifecycleStatus(p) eq 'READY_TO_PRICE'}">
+                                            <span class="m-badge m-badge-orange">Chờ định giá</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getProductLifecycleStatus(p) eq 'WAITING_STOCK'}">
+                                            <span class="m-badge m-badge-gray">Chờ nhập kho</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getProductLifecycleStatus(p) eq 'HIDDEN'}">
+                                            <span class="m-badge m-badge-red">Đang ẩn</span>
                                         </h:panelGroup>
                                     </td>
                                     <td class="m-center">
                                         <div class="m-table-actions">
-                                            <h:link outcome="/admin/product-form.xhtml" styleClass="m-btn m-btn-light m-btn-xs">
+                                            <h:commandLink action="#{adminCatalogMB.openPublishPricing(p)}"
+                                                           rendered="#{authMB.admin and adminCatalogMB.getProductLifecycleStatus(p) eq 'READY_TO_PRICE'}"
+                                                           styleClass="m-btn m-btn-filled m-btn-xs">
+                                                <i class="ti ti-rocket"></i>
+                                                <span>Định giá &amp; Bán</span>
+                                            </h:commandLink>
+                                            <h:link outcome="/admin/stock-in.xhtml"
+                                                    rendered="#{adminCatalogMB.getProductLifecycleStatus(p) eq 'WAITING_STOCK'}"
+                                                    styleClass="m-btn m-btn-light m-btn-xs">
+                                                <i class="ti ti-package-import"></i>
+                                                <span>Nhập kho</span>
+                                            </h:link>
+                                            <h:link outcome="/admin/product-form.xhtml"
+                                                    rendered="#{authMB.admin}"
+                                                    styleClass="m-btn m-btn-light m-btn-xs">
                                                 <f:param name="id" value="#{p.productId}"/>
                                                 <i class="ti ti-edit"></i>
                                                 <span>Sửa</span>
                                             </h:link>
                                             <h:commandLink action="#{adminCatalogMB.toggleProduct(p)}"
-                                                           title="#{p.active ? 'Chuyển sang Ẩn / Ngừng kinh doanh' : 'Mở bán lại sản phẩm'}"
+                                                           rendered="#{authMB.admin and adminCatalogMB.getProductLifecycleStatus(p) ne 'WAITING_STOCK' and adminCatalogMB.getProductLifecycleStatus(p) ne 'READY_TO_PRICE'}"
+                                                           title="#{p.active ? 'Ẩn khỏi trang bán' : 'Mở bán lại'}"
                                                            styleClass="m-action-icon m-action-icon-sm #{p.active ? 'danger' : 'success'}">
                                                 <i class="ti #{p.active ? 'ti-eye-off' : 'ti-check'}"></i>
                                             </h:commandLink>

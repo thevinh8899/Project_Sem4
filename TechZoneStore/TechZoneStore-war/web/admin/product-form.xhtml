@@ -120,29 +120,59 @@
                 <div class="m-col-4">
                     <div class="m-paper">
                         <h4 class="m-form-section-title">
-                            <i class="ti ti-tag"></i> 3. Cấu hình giá bán &amp; Trạng thái
+                            <i class="ti ti-tag"></i> 3. Tồn kho, Giá bán &amp; Trạng thái
                         </h4>
 
-                        <div class="m-field">
-                            <label class="m-label" for="productForm:sellingPrice">
-                                Giá niêm yết / Giá bán (VNĐ) <span class="m-required">*</span>
-                            </label>
-                            <h:inputText id="sellingPrice" value="#{adminCatalogMB.productForm.sellingPrice}"
-                                         styleClass="m-input" required="true"
-                                         requiredMessage="Vui lòng nhập giá bán niêm yết."
-                                         converterMessage="Giá bán phải là số hợp lệ.">
-                                <f:passThroughAttribute name="placeholder" value="VD: 34990000"/>
-                            </h:inputText>
-                            <span class="m-help">Thay đổi giá sẽ tự động lưu lịch sử vào Price History.</span>
-                        </div>
+                        <!-- NEW PRODUCT NOTICE: STOCK = 0, WAITING FOR WAREHOUSE -->
+                        <h:panelGroup rendered="#{!adminCatalogMB.editingProduct}" layout="block" styleClass="m-alert info" style="margin-bottom:14px;">
+                            <i class="ti ti-package-import" style="font-size:18px;"></i>
+                            <span>Sản phẩm mới khởi tạo với <strong>tồn kho = 0</strong> (chưa hiển thị trên trang bán). Sau khi <strong>Nhân viên kho nhập hàng</strong>, Admin nhập giá bán và duyệt đưa lên cửa hàng.</span>
+                        </h:panelGroup>
 
-                        <div class="m-field">
-                            <label class="m-label" for="productForm:statusSelect">Trạng thái hiển thị gian hàng</label>
-                            <h:selectOneMenu id="statusSelect" value="#{adminCatalogMB.productForm.active}" styleClass="m-select">
-                                <f:selectItem itemValue="#{true}" itemLabel="Đang kinh doanh (Hiển thị)"/>
-                                <f:selectItem itemValue="#{false}" itemLabel="Ẩn / Ngừng kinh doanh"/>
-                            </h:selectOneMenu>
-                        </div>
+                        <!-- EDIT PRODUCT: SHOW LIVE STOCK + LATEST IMPORT COST -->
+                        <h:panelGroup rendered="#{adminCatalogMB.editingProduct}" layout="block">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                                <div style="padding:10px 12px; border-radius:8px; background:#F8F9FA; border:1px solid #E9ECEF;">
+                                    <div style="font-size:11.5px; color:#868E96;">Tồn kho hiện tại</div>
+                                    <div style="font-size:17px; font-weight:700; color:#{adminCatalogMB.getProductStock(adminCatalogMB.productForm) gt 0 ? '#2B8A3E' : '#C92A2A'};">
+                                        #{adminCatalogMB.getProductStock(adminCatalogMB.productForm)} cái
+                                    </div>
+                                </div>
+                                <div style="padding:10px 12px; border-radius:8px; background:#F8F9FA; border:1px solid #E9ECEF;">
+                                    <div style="font-size:11.5px; color:#868E96;">Giá nhập gần nhất</div>
+                                    <div style="font-size:15px; font-weight:700; color:#1864AB;">
+                                        <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.productForm) != null}">
+                                            <h:outputText value="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.productForm)}">
+                                                <f:convertNumber pattern="#,##0"/>
+                                            </h:outputText> đ
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getLatestImportCost(adminCatalogMB.productForm) == null}">
+                                            Chưa nhập
+                                        </h:panelGroup>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:sellingPrice">
+                                    Giá bán lên cửa hàng (VNĐ)
+                                </label>
+                                <h:inputText id="sellingPrice" value="#{adminCatalogMB.productForm.sellingPrice}"
+                                             styleClass="m-input"
+                                             converterMessage="Giá bán phải là số hợp lệ.">
+                                    <f:passThroughAttribute name="placeholder" value="VD: 34990000"/>
+                                </h:inputText>
+                                <span class="m-help">Thay đổi giá bán sẽ tự động lưu lịch sử vào Price History.</span>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:statusSelect">Trạng thái hiển thị trang bán</label>
+                                <h:selectOneMenu id="statusSelect" value="#{adminCatalogMB.productForm.active}" styleClass="m-select">
+                                    <f:selectItem itemValue="#{true}" itemLabel="Đưa lên trang bán (yêu cầu tồn &gt; 0 &amp; giá &gt; 0)"/>
+                                    <f:selectItem itemValue="#{false}" itemLabel="Ẩn / Chưa đưa lên bán"/>
+                                </h:selectOneMenu>
+                            </div>
+                        </h:panelGroup>
 
                         <div class="m-field">
                             <label class="m-label">Quản lý tồn kho theo IMEI / Serial</label>
@@ -165,7 +195,7 @@
                         <div class="m-btn-group" style="margin-top:18px; width:100%;">
                             <h:commandLink action="#{adminCatalogMB.saveProduct}" styleClass="m-btn m-btn-filled m-btn-full">
                                 <i class="ti ti-device-floppy"></i>
-                                <span>#{adminCatalogMB.editingProduct ? 'Lưu &amp; Cập nhật gian hàng' : 'Lưu sản phẩm mới'}</span>
+                                <span>#{adminCatalogMB.editingProduct ? 'Lưu giá bán &amp; Cập nhật' : 'Tạo sản phẩm (Tồn = 0)'}</span>
                             </h:commandLink>
                             <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-default m-btn-full">
                                 <i class="ti ti-x"></i>

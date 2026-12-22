@@ -191,6 +191,8 @@ public class StoreApiServlet extends HttpServlet {
         int seqId = 1;
         for (Products p : productsFacade.findAll()) {
             if (!p.getActive()) continue;
+            if (!"Approved".equalsIgnoreCase(p.getApprovalStatus())) continue;
+            if (p.getSellingPrice() == null || p.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0) continue;
             if (p.getCategoryId() != null && !p.getCategoryId().getActive()) continue;
             if (!firstProd) sb.append(",");
             firstProd = false;
