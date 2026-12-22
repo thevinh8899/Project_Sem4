@@ -17,6 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </h:head>
 <h:body styleClass="adm-body">
+    <div id="admTopProgress" class="adm-top-progress" aria-hidden="true"></div>
     <!-- FULL-WIDTH DARK TOP HEADER (REFERENCE STYLE — TECHZONE BLUE ACCENT) -->
     <header class="adm-topbar">
         <div class="adm-topbar-left">
@@ -36,7 +37,7 @@
         <div class="adm-topbar-right">
             <div class="adm-top-search">
                 <i class="ti ti-search"></i>
-                <input type="text" placeholder="Tìm kiếm..." onkeydown="if(event.key==='Enter'){ window.location.href='#{request.contextPath}/faces/admin/products.xhtml'; }"/>
+                <input type="text" placeholder="Tìm kiếm..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); if(window.admNavigate){ admNavigate('#{request.contextPath}/faces/admin/products.xhtml'); } else { window.location.href='#{request.contextPath}/faces/admin/products.xhtml'; } }"/>
             </div>
 
             <h:link outcome="/admin/index.xhtml" styleClass="adm-bell-btn" title="Thông báo hệ thống">
@@ -160,7 +161,7 @@
 
         <!-- MAIN WORKSPACE -->
         <div class="adm-main-wrap">
-            <main class="adm-content">
+            <main id="admMainContent" class="adm-content">
                 <h:messages globalOnly="false"
                             styleClass="m-messages"
                             infoClass="m-msg-info"
@@ -174,6 +175,8 @@
     </div>
 
     <h:outputScript library="js" name="admin-ui.js"/>
-    <ui:insert name="pageScripts"/>
+    <div id="admPageScripts">
+        <ui:insert name="pageScripts"/>
+    </div>
 </h:body>
 </html>

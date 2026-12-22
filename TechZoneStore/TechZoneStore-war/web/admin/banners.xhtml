@@ -195,15 +195,16 @@
 
     <ui:define name="pageScripts">
         <script type="text/javascript">
-            let currentSlideIdx = 0;
+            window.currentSlideIdx = 0;
             function stepBanner(delta) {
                 const slides = document.querySelectorAll('.banner-slide-img');
                 if (!slides.length) return;
-                slides[currentSlideIdx].style.display = 'none';
-                currentSlideIdx = (currentSlideIdx + delta + slides.length) % slides.length;
-                slides[currentSlideIdx].style.display = 'block';
+                if (window.currentSlideIdx >= slides.length) window.currentSlideIdx = 0;
+                slides[window.currentSlideIdx].style.display = 'none';
+                window.currentSlideIdx = (window.currentSlideIdx + delta + slides.length) % slides.length;
+                slides[window.currentSlideIdx].style.display = 'block';
                 const counter = document.getElementById('bannerCounter');
-                if (counter) counter.textContent = 'Banner ' + (currentSlideIdx + 1) + ' / ' + slides.length;
+                if (counter) counter.textContent = 'Banner ' + (window.currentSlideIdx + 1) + ' / ' + slides.length;
             }
 
             function openBannerModal(bannerId, titleText, currentSrc) {

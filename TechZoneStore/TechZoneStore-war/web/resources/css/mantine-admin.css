@@ -2558,3 +2558,53 @@ body.adm-body {
         display: none;
     }
 }
+
+/* ==========================================================================
+   SMOOTH PJAX PAGE TRANSITION & TOP PROGRESS BAR
+   ========================================================================== */
+
+.adm-top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, #228BE6 0%, #4DABF7 100%);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.adm-top-progress.loading {
+    width: 78%;
+    opacity: 1;
+}
+
+.adm-top-progress.done {
+    width: 100%;
+    opacity: 0;
+}
+
+.adm-content {
+    transition: opacity 0.14s ease;
+}
+
+.adm-content.adm-content-fading {
+    opacity: 0.55;
+}
+
+.adm-content.adm-content-enter {
+    animation: admContentFadeIn 0.18s ease-out;
+}
+
+@keyframes admContentFadeIn {
+    from {
+        opacity: 0.25;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
