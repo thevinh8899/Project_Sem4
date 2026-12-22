@@ -45,7 +45,8 @@ let bannerIndex = 0, bannerTimer = null, bannerHover = false, bannerFocus = fals
 const reduceMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 let bannerPaused = reduceMotion();
 function bannerArt(id, position) {
-    const p = pBy(id);
+    const p = products.find(x => String(x.id) === String(id)) || products[Math.abs(Number(id) || 0) % products.length];
+    if (!p) return '';
     return '<div class="banner-product banner-product-' + position + '">' + visual(p).replace('class="product-image"', 'class="banner-image"').replace('class="accessory-photo"', 'class="accessory-photo banner-accessory"').replace('loading="lazy"', 'loading="eager"') + '<strong>' + esc(p.name) + '</strong></div>';
 }
 function bannerMarkup() {

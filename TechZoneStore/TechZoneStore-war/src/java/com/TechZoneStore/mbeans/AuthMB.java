@@ -77,11 +77,17 @@ public class AuthMB implements Serializable {
         HttpSession session = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(true);
         session.setAttribute("loggedUser", matched);
 
-        if (isInternalStaff()) {
+        if (isAdmin() || isWarehouse()) {
             return "/admin/index.xhtml?faces-redirect=true";
         }
-        addMsg(FacesMessage.SEVERITY_WARN, "Tài khoản này không có quyền truy cập khu vực quản trị Admin.");
-        return null;
+        try {
+            var ext = FacesContext.getCurrentInstance().getExternalContext();
+            ext.redirect(ext.getRequestContextPath() + "/store/index.jsp");
+            FacesContext.getCurrentInstance().responseComplete();
+            return null;
+        } catch (Exception e) {
+            return "/admin/index.xhtml?faces-redirect=true";
+        }
     }
 
     public String register() {

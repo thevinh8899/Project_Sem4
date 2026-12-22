@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const money = n => Number(n || 0).toLocaleString("vi-VN") + " ₫";
 const esc = v => String(v??"").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const date = () => new Date().toISOString().slice(0, 10);
-const products = [
+let products = [
     {
         "id": 1,
         "name": "iPhone 16 Pro Max",
@@ -450,7 +450,7 @@ const products = [
         "tile": 15
     }
 ];
-const vouchers = [{code: "TECHZONE500", amount: 500000, min: 5000000, text: "Giảm 500.000 ₫ cho đơn từ 5.000.000 ₫"}, {code: "WELCOME100", amount: 100000, min: 1000000, text: "Giảm 100.000 ₫ cho đơn từ 1.000.000 ₫"}];
+let vouchers = [{code: "TECHZONE500", amount: 500000, min: 5000000, text: "Giảm 500.000 ₫ cho đơn từ 5.000.000 ₫"}, {code: "WELCOME100", amount: 100000, min: 1000000, text: "Giảm 100.000 ₫ cho đơn từ 1.000.000 ₫"}];
 const seed = {profile: {name: "Bùi Mỹ Nguyên", email: "nguyen@example.com", phone: "0901234567", birth: "", gender: ""}, addresses: [{id: 1, name: "Bùi Mỹ Nguyên", phone: "0901234567", city: "Cần Thơ", ward: "Ninh Kiều", street: "Đường 30/4", def: true}], cards: [{id: 1, name: "Ví TechZone", last: "1234", balance: 30000000, def: true}], cart: [], orders: [
         {id: "TZ260012", items: [{id: 3, variant: "128 GB / Xanh", qty: 1, price: 4990000}], total: 4990000, discount: 0, status: "Pending", pay: "COD", paid: false, day: "2026-12-18", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ"},
         {id: "TZ260008", items: [{id: 6, variant: "Trắng", qty: 1, price: 390000}], total: 390000, discount: 0, status: "Delivering", pay: "COD", paid: false, evidence: true, day: "2026-12-15", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ"},
@@ -463,9 +463,10 @@ try {
 } catch {
     state = structuredClone(seed)
 }
-let role = "customer", page = "catalog", filter = {q: "", brand: "", cat: "", price: "", sort: "default"}, orderFilter = "", staffFilter = "Pending", period = "all", feedbackFilter = "", reviewFilter = "", auth = true, toastTimer, processing = false;
+let serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};
+let role = "customer", page = "catalog", filter = {q: "", brand: "", cat: "", price: "", sort: "default"}, orderFilter = "", staffFilter = "Pending", period = "all", feedbackFilter = "", reviewFilter = "", auth = false, toastTimer, processing = false;
 const app = $("app"), dialog = $("modal");
-const pBy = id => products.find(p => p.id === Number(id));
+const pBy = id => products.find(p => String(p.id) === String(id)) || products[0];
 const cardDefault = () => state.cards.find(c => c.def) || state.cards[0];
 const addrDefault = () => state.addresses.find(a => a.def) || state.addresses[0];
 const idGen = prefix => prefix + Date.now().toString().slice(-9) + Math.floor(Math.random() * 90 + 10);
@@ -548,8 +549,9 @@ function render() {
     const nav = role === "staff" ? staffNav : customerNav, count = state.cart.reduce((a, b) => a + b.qty, 0);
     const oldScroll = app.querySelector?.('#nav-scroll')?.scrollLeft || 0;
     const restoreFocus = Boolean(document.activeElement?.classList?.contains('nav-tab'));
+    const guestAllowed = page === "catalog" || page === "vouchers" || page === "feedback";
     let content;
-    if (!auth)
+    if (!auth && !guestAllowed)
         content = loginPage();
     else {
         const views = {catalog, cart, orders, vouchers: voucherPage, warranty, statistics, feedback, account, notifications, approval, moderation, staffFeedback, kpi};
@@ -557,7 +559,17 @@ function render() {
     }
     const viewKey = role + '|' + page + '|' + auth, enter = viewKey !== lastRenderedView;
     lastRenderedView = viewKey;
-    app.innerHTML = '<header class="store-header"><div class="top"><button type="button" class="brand" aria-label="TechZone – Trang chủ" onclick="go(\'' + (role === "staff" ? "approval" : "catalog") + '\')"><span class="brand-mark">T</span><span>TechZone</span></button><div class="top-actions">' + select("role", [["customer", "Khách hàng"], ["staff", "Nhân viên duyệt đơn"]], role, 'aria-label="Khu vực tài khoản" onchange="changeRole(this.value)"') + btn('Trang Admin', "window.location.href='../faces/admin/index.xhtml'", "outline small") + (auth ? (role === "customer" ? btn(uiIcon('bell') + ' Thông báo (' + state.notifications.length + ')', "go(\'notifications\')", "outline small") + btn(uiIcon('cart') + ' Giỏ hàng (' + count + ')', "go(\'cart\')", "primary small") : "") + btn(uiIcon('logout') + ' Đăng xuất', "logout()", "outline small") : btn(uiIcon('login') + ' Đăng nhập', "render()", "outline small")) + '</div></div>' + (auth ? navMarkup(nav) : '') + '</header><main class="' + (enter ? 'page-enter' : '') + '">' + content + '</main>';
+    const roleSwitcher = (serverUser.isAdmin || serverUser.isStaff)
+        ? select("role", [["customer", "Khách hàng"], ["staff", "Nhân viên duyệt đơn"]], role, 'aria-label="Khu vực tài khoản" onchange="changeRole(this.value)"')
+        : '';
+    const adminBtn = serverUser.isAdmin ? btn('Trang Admin', "window.location.href='../faces/admin/index.xhtml'", "outline small") : '';
+    const authButtons = auth
+        ? '<span style="font-size:13px;font-weight:600;color:#1864AB;padding:0 6px;">' + esc(serverUser.fullName || state.profile.name) + '</span>'
+          + (role === "customer" ? btn(uiIcon('bell') + ' Thông báo (' + state.notifications.length + ')', "go('notifications')", "outline small") + btn(uiIcon('cart') + ' Giỏ hàng (' + count + ')', "go('cart')", "primary small") : "")
+          + btn(uiIcon('logout') + ' Đăng xuất', "logout()", "outline small")
+        : btn(uiIcon('login') + ' Đăng nhập', "window.location.href='../faces/login.xhtml'", "outline small")
+          + btn('Đăng ký', "window.location.href='../faces/register.xhtml'", "primary small");
+    app.innerHTML = '<header class="store-header"><div class="top"><button type="button" class="brand" aria-label="TechZone – Trang chủ" onclick="go(\'' + (role === "staff" ? "approval" : "catalog") + '\')"><span class="brand-mark">T</span><span>TechZone</span></button><div class="top-actions">' + roleSwitcher + adminBtn + authButtons + '</div></div>' + navMarkup(nav) + '</header><main class="' + (enter ? 'page-enter' : '') + '">' + content + '</main>';
     enhanceMantine(app);
     mountFooter();
     wireNav(oldScroll, restoreFocus);
@@ -1082,44 +1094,66 @@ function kpi() {
     return h("Thống kê KPI – Bùi Mỹ Nguyên", "Chỉ số cá nhân của nhân viên duyệt đơn và xử lý phản hồi.") + metrics([["Đơn đã duyệt", a.length, "Đơn bạn đã xử lý"], ["Đơn đã hủy", c.length, "Đơn bạn đã xử lý"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên đơn đã xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
 }
 function logout() {
-    auth = false;
-    render();
-    toast("Đã đăng xuất.")
+    fetch('../api/store/logout', {method: 'POST', credentials: 'same-origin'})
+        .finally(() => {
+            auth = false;
+            window.location.href = '../faces/login.xhtml';
+        });
 }
-let registerMode = false;
 function loginPage() {
-    return '<div class="panel" style="max-width:500px;margin:35px auto">' + h(registerMode ? "Đăng ký tài khoản" : "Đăng nhập TechZone", "Quản lý đơn hàng, ưu đãi và tài khoản của bạn.") + '<form onsubmit="event.preventDefault();loginSubmit(this)">' + (registerMode ? field("Họ tên", input("fullname", "", "text", "required")) : "") + field("Email", input("email", registerMode ? "" : state.profile.email, "email", "required")) + (registerMode ? field("Số điện thoại", input("phone", "", "tel", "required")) : "") + field("Mật khẩu", input("password", "", "password", 'required minlength="8"')) + (registerMode ? field("Xác nhận mật khẩu", input("confirm", "", "password", 'required minlength="8"')) : "") + '<p class="notice">Sử dụng mật khẩu thử nghiệm từ 8 ký tự. Không nhập mật khẩu thật.</p><div class="form-footer"><button class="btn">' + (registerMode ? "Đăng ký" : "Đăng nhập") + '</button>' + btn(registerMode ? "Đã có tài khoản" : "Tạo tài khoản", "registerMode=!registerMode;render()", "secondary") + '</div></form></div>'
-}
-function loginSubmit(f) {
-    if (registerMode) {
-        if (f.password.value !== f.confirm.value)
-            return toast("Xác nhận mật khẩu không khớp.", true);
-        if (f.email.value === state.profile.email)
-            return toast("Email đã tồn tại.", true);
-        state.profile = {name: f.fullname.value, email: f.email.value, phone: f.phone.value, birth: "", gender: ""};
-        state.addresses = [];
-        state.cards = [];
-        state.cart = [];
-        state.orders = [];
-        state.warranty = [];
-        state.transactions = [];
-        state.savedVouchers = [];
-        state.notifications = [];
-        state.tickets = [];
-        state.voucher = "";
-        save();
-        registerMode = false;
-        render();
-        toast("Đã tạo tài khoản nội bộ. Hãy đăng nhập.");
-        return
-    }
-    auth = true;
-    go(role === "staff" ? "approval" : "catalog");
-    toast("Chào mừng bạn đến TechZone.")
+    setTimeout(() => { window.location.href = '../faces/login.xhtml'; }, 50);
+    return '<div class="panel" style="max-width:480px;margin:40px auto;text-align:center">'
+        + h("Yêu cầu đăng nhập", "Vui lòng sử dụng cổng đăng nhập chung của TechZone Store.")
+        + '<div class="form-footer" style="justify-content:center;gap:10px;">'
+        + btn('Đi tới trang Đăng nhập', "window.location.href='../faces/login.xhtml'", "primary")
+        + btn('Tạo tài khoản mới', "window.location.href='../faces/register.xhtml'", "outline")
+        + '</div></div>';
 }
 dialog.addEventListener("cancel", e => {
     if (processing)
         e.preventDefault()
 });
 dialog.addEventListener("close", scheduleBanner);
-render();
+async function bootstrapFromServer() {
+    try {
+        const res = await fetch('../api/store/bootstrap', {credentials: 'same-origin', cache: 'no-store'});
+        if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.products) && data.products.length > 0) {
+                products = data.products;
+            }
+            if (Array.isArray(data.vouchers) && data.vouchers.length > 0) {
+                vouchers = data.vouchers;
+            }
+            if (data.user && data.user.loggedIn) {
+                serverUser = data.user;
+                auth = true;
+                state.profile = {
+                    name: data.user.fullName || data.user.username,
+                    email: data.user.email || "",
+                    phone: data.user.phone || "",
+                    birth: "",
+                    gender: ""
+                };
+                if (data.user.address) {
+                    state.addresses = [{id: 1, name: state.profile.name, phone: state.profile.phone, city: "", ward: "", street: data.user.address, def: true}];
+                }
+                if (Array.isArray(data.orders) && data.orders.length > 0) {
+                    state.orders = data.orders;
+                }
+                role = data.user.role === "staff" ? "staff" : "customer";
+                page = role === "staff" ? "approval" : "catalog";
+                save();
+            } else {
+                serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};
+                auth = false;
+                role = "customer";
+                page = "catalog";
+            }
+        }
+    } catch (e) {
+        console.warn("Store bootstrap error:", e);
+    }
+    render();
+}
+bootstrapFromServer();
