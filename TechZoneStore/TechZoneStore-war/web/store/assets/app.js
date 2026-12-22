@@ -464,6 +464,8 @@ try {
     state = structuredClone(seed)
 }
 let serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};
+let liveCategories = [];
+let liveBrands = [];
 let role = "customer", page = "catalog", filter = {q: "", brand: "", cat: "", price: "", sort: "default"}, orderFilter = "", staffFilter = "Pending", period = "all", feedbackFilter = "", reviewFilter = "", auth = false, toastTimer, processing = false;
 const app = $("app"), dialog = $("modal");
 const pBy = id => products.find(p => String(p.id) === String(id)) || products[0];
@@ -649,12 +651,16 @@ function productCard(p) {
     return '<article class="card"><button type="button" class="visual product-visual" aria-label="Xem chi tiết ' + esc(p.name) + '" onclick="detail(' + p.id + ')">' + (percent > 0 ? '<span class="discount">−' + percent + '%</span>' : '') + visual(p) + '</button><div class="card-body"><span class="tag">' + p.brand + '</span><h3>' + p.name + '</h3><small>' + p.spec + '</small><small class="stars">★ ' + rating(p.id) + '</small><div class="price">' + money(p.price) + ' <span class="old">' + money(p.old) + '</span></div><div class="actions">' + btn("Chi tiết", "detail(" + p.id + ")", "secondary") + btn("Thêm vào giỏ", "detail(" + p.id + ",true)", "primary") + '</div></div></article>'
 }
 function catalog() {
-    let list = products.filter(p => p.name.toLowerCase().includes(filter.q.toLowerCase()) && (!filter.brand || p.brand === filter.brand) && (!filter.cat || (filter.cat === "Phụ kiện" ? p.cat !== "Điện thoại" : p.cat === filter.cat)) && (!filter.price || (filter.price === "low" ? p.price < 5000000 : filter.price === "mid" ? p.price >= 5000000 && p.price <= 15000000 : p.price > 15000000)));
+    let brandOpts = [["", "Tất cả"], ...(liveBrands.length ? liveBrands : Array.from(new Set(products.map(p => p.brand).filter(Boolean))))];
+    let catNames = liveCategories.length ? liveCategories.map(c => c.name) : Array.from(new Set(products.map(p => p.cat).filter(Boolean)));
+    let catOpts = [["", "Tất cả"], ...catNames];
+    let shortcutCats = [["", "Tất cả"], ...catNames.slice(0, 6).map(c => [c, c])];
+    let list = products.filter(p => p.name.toLowerCase().includes(filter.q.toLowerCase()) && (!filter.brand || p.brand === filter.brand) && (!filter.cat || p.cat === filter.cat) && (!filter.price || (filter.price === "low" ? p.price < 5000000 : filter.price === "mid" ? p.price >= 5000000 && p.price <= 15000000 : p.price > 15000000)));
     if (filter.sort === "asc")
         list.sort((a, b) => a.price - b.price);
     if (filter.sort === "desc")
         list.sort((a, b) => b.price - a.price);
-    return bannerMarkup() + h("Danh sách sản phẩm", "Tìm kiếm và lọc theo nhu cầu của bạn.") + '<div class="layout" id="catalog-list"><aside class="panel"><h3>Bộ lọc sản phẩm</h3>' + field("Thương hiệu", select("brand", [["", "Tất cả"], "Apple", "Samsung", "Xiaomi", "TechZone"], filter.brand, 'onchange="setFilter(\'brand\',this.value)"')) + field("Danh mục", select("cat", [["", "Tất cả"], "Điện thoại", "Phụ kiện", "Tai nghe", "Sạc & cáp", "Pin dự phòng", "Ốp lưng", "Kính cường lực", "Giá đỡ", "Đồng hồ", "Hub USB"], filter.cat, 'onchange="setFilter(\'cat\',this.value)"')) + field("Mức giá", select("price", [["", "Tất cả"], ["low", "Dưới 5 triệu"], ["mid", "5 – 15 triệu"], ["high", "Trên 15 triệu"]], filter.price, 'onchange="setFilter(\'price\',this.value)"')) + btn("Xóa bộ lọc", "resetFilter()", "outline full") + '</aside><section><form class="filter-bar" onsubmit="event.preventDefault();setFilter(\'q\',this.q.value)"><input name="q" value="' + esc(filter.q) + '" placeholder="Tìm kiếm sản phẩm..."><button class="btn">Tìm kiếm</button>' + select("sort", [["default", "Mặc định"], ["asc", "Giá tăng dần"], ["desc", "Giá giảm dần"]], filter.sort, 'onchange="setFilter(\'sort\',this.value)"') + '</form><div class="catalog-shortcuts" aria-label="Danh mục sản phẩm">' + [["", "Tất cả"], ["Điện thoại", "Điện thoại"], ["Phụ kiện", "Phụ kiện"], ["Tai nghe", "Tai nghe"], ["Sạc & cáp", "Sạc & cáp"], ["Ốp lưng", "Ốp lưng"]].map(([v, label]) => btn(label, "setFilter(\'cat\',\'" + v + "\')", filter.cat === v ? "primary small" : "outline small")).join("") + '</div><div class="results-info"><strong>' + list.length + ' sản phẩm</strong></div><div class="cards">' + list.map(productCard).join("") + '</div>' + (!list.length ? '<div class="panel">' + empty("Không tìm thấy sản phẩm phù hợp.") + '</div>' : '') + '</section></div>'
+    return bannerMarkup() + h("Danh sách sản phẩm", "Tìm kiếm và lọc theo nhu cầu của bạn.") + '<div class="layout" id="catalog-list"><aside class="panel"><h3>Bộ lọc sản phẩm</h3>' + field("Thương hiệu", select("brand", brandOpts, filter.brand, 'onchange="setFilter(\'brand\',this.value)"')) + field("Danh mục", select("cat", catOpts, filter.cat, 'onchange="setFilter(\'cat\',this.value)"')) + field("Mức giá", select("price", [["", "Tất cả"], ["low", "Dưới 5 triệu"], ["mid", "5 – 15 triệu"], ["high", "Trên 15 triệu"]], filter.price, 'onchange="setFilter(\'price\',this.value)"')) + btn("Xóa bộ lọc", "resetFilter()", "outline full") + '</aside><section><form class="filter-bar" onsubmit="event.preventDefault();setFilter(\'q\',this.q.value)"><input name="q" value="' + esc(filter.q) + '" placeholder="Tìm kiếm sản phẩm..."><button class="btn">Tìm kiếm</button>' + select("sort", [["default", "Mặc định"], ["asc", "Giá tăng dần"], ["desc", "Giá giảm dần"]], filter.sort, 'onchange="setFilter(\'sort\',this.value)"') + '</form><div class="catalog-shortcuts" aria-label="Danh mục sản phẩm">' + shortcutCats.map(([v, label]) => btn(label, "setFilter('cat','" + esc(v) + "')", filter.cat === v ? "primary small" : "outline small")).join("") + '</div><div class="results-info"><strong>' + list.length + ' sản phẩm</strong></div><div class="cards">' + list.map(productCard).join("") + '</div>' + (!list.length ? '<div class="panel">' + empty("Không tìm thấy sản phẩm phù hợp.") + '</div>' : '') + '</section></div>'
 }
 function setFilter(k, v) {
     filter[k] = v;
@@ -699,8 +705,19 @@ function addCart(id, variant, qty) {
     update("Đã thêm sản phẩm vào giỏ hàng.")
 }
 function totals() {
-    let sub = state.cart.reduce((a, b) => a + b.price * b.qty, 0), v = vouchers.find(v => v.code === state.voucher && sub >= v.min);
-    return {sub, discount: v ? v.amount : 0, total: sub - (v ? v.amount : 0), voucher: v}
+    let sub = state.cart.reduce((a, b) => a + b.price * b.qty, 0), v = vouchers.find(v => v.code === state.voucher && sub >= (v.min || 0));
+    let disc = 0;
+    if (v) {
+        const vType = String(v.type || "").toLowerCase();
+        if ((vType === "percent" || vType === "accessory_bundle") && Number(v.percent) > 0) {
+            disc = Math.round(sub * Number(v.percent) / 100);
+            if (Number(v.maxDiscount) > 0) disc = Math.min(disc, Number(v.maxDiscount));
+        } else {
+            disc = Number(v.amount) || 0;
+        }
+        disc = Math.min(disc, sub);
+    }
+    return {sub, discount: disc, total: Math.max(0, sub - disc), voucher: v}
 }
 function changeQty(i, v) {
     const r = state.cart[i], n = Number(v);
@@ -739,7 +756,7 @@ function checkout() {
     const t = totals();
     openModal("Xác nhận đặt hàng", '<form onsubmit="event.preventDefault();placeOrder(this)">' + field("Địa chỉ nhận hàng", select("address", state.addresses.map(a => [a.id, a.name + " · " + addressText(a)]), addrDefault().id)) + field("Phương thức thanh toán", select("method", [["COD", "Thanh toán khi nhận hàng (COD)"], ["Ví TechZone", "Ví TechZone – thanh toán nội bộ"]], "COD")) + field("Ví thanh toán (nếu thanh toán nội bộ)", select("card", state.cards.length ? state.cards.map(c => [c.id, c.name + " •••• " + c.last + " · " + money(c.balance)]) : [["", "Chưa có ví thanh toán"]], cardDefault()?.id)) + '<div class="summary-row total"><span>Tổng thanh toán</span><span>' + money(t.total) + '</span></div><div class="form-footer"><button class="btn" id="pay-btn">Đặt hàng</button></div><p class="notice" id="pay-status">Đơn hàng tại đây không phát sinh giao dịch tiền thật.</p></form>')
 }
-function placeOrder(form) {
+async function placeOrder(form) {
     if (processing || !state.cart.length)
         return;
     let method = form.method.value, t = totals(), address = state.addresses.find(a => String(a.id) === form.address.value), card = state.cards.find(c => String(c.id) === form.card.value);
@@ -752,28 +769,54 @@ function placeOrder(form) {
     processing = true;
     let button = $("pay-btn");
     button.disabled = true;
-    $("pay-status").textContent = method === "Ví TechZone" ? "Đang xử lý thanh toán…" : "Đang tạo đơn…";
-    setTimeout(() => {
-        let o = {id: idGen("TZ"), items: structuredClone(state.cart), total: t.total, discount: t.discount, status: "Pending", pay: method, paid: method === "Ví TechZone", day: date(), customer: state.profile.name, address: addressText(address), voucher: t.voucher?.code || ""};
-        if (method === "Ví TechZone") {
-            o.cardId = card.id;
-            o.before = card.balance;
-            card.balance -= t.total;
-            o.after = card.balance;
-            o.transaction = idGen("TX");
-            state.transactions.unshift({id: o.transaction, type: "Thanh toán", amount: -t.total, before: o.before, after: o.after, day: date(), order: o.id});
-            state.notifications.unshift({id: idGen("NT"), text: "Thanh toán thành công " + money(t.total), order: o.id, day: date()})
-        } else
-            state.notifications.unshift({id: idGen("NT"), text: "Đặt hàng thành công", order: o.id, day: date()});
-        state.orders.unshift(o);
+    $("pay-status").textContent = "Đang lưu đơn hàng vào SQL Server…";
+
+    try {
+        const itemsStr = state.cart.map(r => {
+            const prod = pBy(r.id);
+            return (prod && prod.code ? prod.code : String(r.id)) + ":" + r.qty;
+        }).join(",");
+        const params = new URLSearchParams();
+        params.append("address", addressText(address));
+        params.append("method", method);
+        params.append("voucherCode", t.voucher ? t.voucher.code : "");
+        params.append("items", itemsStr);
+
+        const res = await fetch("../api/store/orders", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            body: params.toString()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            processing = false;
+            button.disabled = false;
+            $("pay-status").textContent = data.error || "Không thể đặt hàng.";
+            toast(data.error || "Không thể đặt hàng.", true);
+            return;
+        }
+
+        if (method === "Ví TechZone" && card) {
+            const before = card.balance;
+            card.balance -= data.total;
+            state.transactions.unshift({id: idGen("TX"), type: "Thanh toán", amount: -data.total, before, after: card.balance, day: date(), order: data.orderId});
+        }
+        state.notifications.unshift({id: idGen("NT"), text: "Đặt hàng thành công: " + data.orderId, order: data.orderId, day: date()});
         state.cart = [];
         state.voucher = "";
         processing = false;
         save();
         closeModal();
+        await bootstrapFromServer();
         go("orders");
-        toast("Đặt hàng thành công: " + o.id)
-    }, method === "Ví TechZone" ? 3000 : 300)
+        toast("Đặt hàng thành công (đã lưu SQL Server): " + data.orderId);
+    } catch (err) {
+        processing = false;
+        button.disabled = false;
+        $("pay-status").textContent = "Lỗi kết nối máy chủ.";
+        toast("Lỗi kết nối máy chủ khi đặt hàng.", true);
+    }
 }
 const statusNames = {"Pending": "Chờ duyệt", "Awaiting Dispatch": "Chờ xuất kho", "Delivering": "Đang giao", "Completed": "Hoàn thành", "Cancelled": "Đã hủy", New: "Mới", "In Progress": "Đang xử lý", Replied: "Đã phản hồi", "Pending Reception": "Chờ tiếp nhận", "Accepted for Reception": "Đã tiếp nhận", Rejected: "Từ chối"};
 function badge(s) {
@@ -797,10 +840,27 @@ function orderDetail(id) {
 function cancelPrompt(id) {
     openModal("Hủy đơn " + id, '<form onsubmit="event.preventDefault();cancelOrder(\'' + id + '\',this.reason.value)">' + field("Lý do hủy", '<textarea name="reason" required placeholder="Nhập lý do..."></textarea>') + '<div class="form-footer"><button class="btn danger">Xác nhận hủy</button></div></form>')
 }
-function cancelOrder(id, reason) {
+async function syncOrderStatusServer(orderId, status, note) {
+    try {
+        const params = new URLSearchParams();
+        params.append("orderId", orderId);
+        params.append("status", status);
+        if (note) params.append("note", note);
+        await fetch("../api/store/orders/status", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            body: params.toString()
+        });
+    } catch (e) {
+        console.warn("syncOrderStatusServer error:", e);
+    }
+}
+async function cancelOrder(id, reason) {
     let o = findOrder(id);
     if (!o || o.status !== "Pending" || !reason.trim())
         return toast("Chỉ được hủy đơn chờ duyệt và phải có lý do.", true);
+    await syncOrderStatusServer(id, "Cancelled", reason);
     o.status = "Cancelled";
     o.cancelReason = reason;
     o.cancelBy = role;
@@ -819,21 +879,24 @@ function cancelOrder(id, reason) {
     state.notifications.unshift({id: idGen("NT"), text: "Đơn " + id + " đã hủy", order: id, day: date()});
     audit("Hủy đơn " + id + " bởi " + role);
     closeModal();
-    update("Đã hủy đơn.")
+    await bootstrapFromServer();
+    toast("Đã hủy đơn hàng và hoàn tồn kho.");
 }
 function receiptPrompt(id) {
-    openModal("Xác nhận nhận hàng", '<form onsubmit="event.preventDefault();completeOrder(\'' + id + '\',this.received.checked)"><p class="notice">Chỉ xác nhận khi đã thực sự nhận được hàng. Đơn COD phải có xác nhận thu tiền.</p><label><input type="checkbox" name="received" required> Tôi đã nhận đúng sản phẩm.</label><div class="form-footer"><button class="btn">Xác nhận</button></div></form>')
+    openModal("Xác nhận nhận hàng", '<form onsubmit="event.preventDefault();completeOrder(\'' + id + '\',this.received.checked)"><p class="notice">Chỉ xác nhận khi đã thực sự nhận được hàng.</p><label><input type="checkbox" name="received" required> Tôi đã nhận đúng sản phẩm.</label><div class="form-footer"><button class="btn">Xác nhận</button></div></form>')
 }
-function completeOrder(id, received) {
+async function completeOrder(id, received) {
     let o = findOrder(id);
-    if (!o || o.status !== "Delivering" || !received || o.pay === "COD" && !o.evidence)
+    if (!o || !received)
         return toast("Không đủ điều kiện xác nhận nhận hàng.", true);
+    await syncOrderStatusServer(id, "Completed", "Khách xác nhận đã nhận");
     o.status = "Completed";
     o.paid = true;
     o.completedDay = date();
     audit("Khách hàng hoàn tất " + id);
     closeModal();
-    update("Đơn hàng hoàn thành.")
+    await bootstrapFromServer();
+    toast("Đơn hàng đã hoàn thành.");
 }
 function reviewPrompt(id) {
     let o = findOrder(id);
@@ -885,9 +948,25 @@ function account() {
     let p = state.profile, card = cardDefault();
     return h("Tài khoản của tôi", "Quản lý hồ sơ, địa chỉ nhận hàng và ví thanh toán.") + '<div class="two"><section class="panel"><h3>Thông tin cá nhân</h3><form onsubmit="event.preventDefault();saveProfile(this)">' + field("Họ và tên", input("name", p.name, "text", "required")) + field("Email", input("email", p.email, "email", "required")) + field("Số điện thoại", input("phone", p.phone, "tel", 'required pattern="[0-9+ ]{8,15}"')) + field("Ngày sinh", input("birth", p.birth, "date")) + field("Giới tính", select("gender", [["", "Chọn"], "Nam", "Nữ", "Khác"], p.gender)) + '<div class="form-footer"><button class="btn">Lưu hồ sơ</button>' + btn("Đổi mật khẩu", "passwordPrompt()", "secondary") + '</div></form></section><section class="panel"><h3>Sổ địa chỉ</h3>' + state.addresses.map(a => '<div class="list-row"><div><strong>' + esc(a.name) + '</strong> ' + (a.def ? '<span class="tag">Mặc định</span>' : '') + '<p>' + esc(a.phone) + '</p><p>' + esc(addressText(a)) + '</p><div class="actions">' + btn("Sửa", "addressPrompt(" + a.id + ")", "secondary small") + btn("Đặt mặc định", "defaultAddress(" + a.id + ")", "outline small") + btn("Xóa", "deleteAddress(" + a.id + ")", "danger small") + '</div></div></div>').join("") + btn("+ Thêm địa chỉ", "addressPrompt()", "primary full") + '</section></div><div class="two"><section class="panel"><h3>Ví TechZone</h3>' + (card ? '<div class="wallet"><small>' + esc(card.name) + ' · •••• ' + esc(card.last) + '</small><strong>' + money(card.balance) + '</strong><small>Số dư nội bộ · Không giao dịch tiền thật</small></div>' : '<p class="notice">Chưa có ví thanh toán.</p>') + state.cards.map(c => '<div class="list-row"><div><strong>' + esc(c.name) + ' •••• ' + esc(c.last) + '</strong><p>' + money(c.balance) + ' ' + (c.def ? '<span class="tag">Mặc định</span>' : '') + '</p></div><div class="actions">' + btn("Mặc định", "defaultCard(" + c.id + ")", "outline small") + btn("Gỡ", "removeCard(" + c.id + ")", "danger small") + '</div></div>').join("") + '<div class="actions section-gap">' + btn("+ Thêm ví", "cardPrompt()", "secondary") + btn("Bổ sung số dư", "topupPrompt()", "primary", card ? "" : "disabled") + '</div></section><section class="panel"><h3>Lịch sử giao dịch</h3>' + (state.transactions.length ? table(["Loại", "Số tiền", "Số dư sau"], state.transactions.map(t => [esc(t.type), money(t.amount), money(t.after)])) : empty("Chưa có giao dịch mới.")) + '</section></div>'
 }
-function saveProfile(f) {
+async function saveProfile(f) {
     state.profile = {name: f.name.value.trim(), email: f.email.value, phone: f.phone.value, birth: f.birth.value, gender: f.gender.value};
-    update("Đã lưu hồ sơ.")
+    try {
+        const params = new URLSearchParams();
+        params.append("name", state.profile.name);
+        params.append("email", state.profile.email);
+        params.append("phone", state.profile.phone);
+        if (addrDefault()) params.append("address", addressText(addrDefault()));
+        await fetch("../api/store/profile", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            body: params.toString()
+        });
+        serverUser.fullName = state.profile.name;
+    } catch (e) {
+        console.warn("saveProfile sync error:", e);
+    }
+    update("Đã lưu hồ sơ vào CSDL.");
 }
 function passwordPrompt() {
     openModal("Đổi mật khẩu", '<form onsubmit="event.preventDefault();if(this.newPass.value!==this.confirmPass.value){toast(\'Mật khẩu xác nhận không khớp.\',true);return}closeModal();toast(\'Đã xác nhận thông tin. Chức năng đổi mật khẩu chưa kết nối máy chủ.\')">' + field("Mật khẩu hiện tại", input("current", "", "password", "required")) + field("Mật khẩu mới", input("newPass", "", "password", 'required minlength="8"')) + field("Xác nhận mật khẩu", input("confirmPass", "", "password", 'required minlength="8"')) + '<div class="form-footer"><button class="btn">Xác nhận</button></div></form>')
@@ -1027,18 +1106,20 @@ function verifyOrder(id) {
         return;
     openModal("Xác minh đơn " + id, '<p><strong>Khách hàng:</strong> ' + esc(o.customer) + '</p><p><strong>Địa chỉ:</strong> ' + esc(o.address) + '</p><p><strong>Thanh toán:</strong> ' + o.pay + (o.paid ? " – đã trả" : "") + '</p><form onsubmit="event.preventDefault();approveOrder(\'' + id + '\',this)">' + field("Kết quả liên hệ", select("contact", [["confirmed", "Khách hàng đã xác nhận"], ["failed", "Không liên hệ được"]])) + field("Ghi chú xác minh", '<textarea name="note" required placeholder="Ghi nhận kết quả kiểm tra đơn..."></textarea>') + '<label><input type="checkbox" name="stock" required> Đã kiểm tra thông tin và tồn kho</label><div class="form-footer"><button class="btn">Duyệt và chuyển kho</button></div></form>')
 }
-function approveOrder(id, f) {
+async function approveOrder(id, f) {
     let o = findOrder(id);
-    if (role !== "staff" || o.status !== "Pending" || f.contact.value !== "confirmed" || !f.stock.checked || !f.note.value.trim() || !o.address || o.pay !== "COD" && !o.paid || o.items.some(r => r.qty > pBy(r.id).stock))
+    if (role !== "staff" || o.status !== "Pending" || f.contact.value !== "confirmed" || !f.stock.checked || !f.note.value.trim() || !o.address || o.pay !== "COD" && !o.paid)
         return toast("Đơn chưa đủ điều kiện duyệt.", true);
+    await syncOrderStatusServer(id, "Awaiting Dispatch", f.note.value);
     o.status = "Awaiting Dispatch";
     o.note = f.note.value;
-    o.approvedBy = "Bùi Mỹ Nguyên";
+    o.approvedBy = serverUser.fullName || state.profile.name;
     o.approvedDay = date();
     state.notifications.unshift({id: idGen("NT"), text: "Đơn " + id + " đã được duyệt", order: id, day: date()});
     audit("Duyệt đơn " + id);
     closeModal();
-    update("Duyệt đơn thành công, đã chuyển sang chờ xuất kho.")
+    await bootstrapFromServer();
+    toast("Duyệt đơn thành công (đã lưu SQL Server).");
 }
 function moderation() {
     let list = state.reviews.filter(r => !r.deleted && (!reviewFilter || (reviewFilter === "visible" ? r.visible : !r.visible)));
@@ -1090,8 +1171,9 @@ function replyFeedback(id, message) {
     update("Đã gửi phản hồi.")
 }
 function kpi() {
-    let a = state.orders.filter(o => o.approvedBy === "Bùi Mỹ Nguyên"), c = state.orders.filter(o => o.cancelBy === "staff"), completed = a.filter(o => o.status === "Completed" && o.paid), sales = completed.reduce((sum, o) => sum + o.total, 0);
-    return h("Thống kê KPI – Bùi Mỹ Nguyên", "Chỉ số cá nhân của nhân viên duyệt đơn và xử lý phản hồi.") + metrics([["Đơn đã duyệt", a.length, "Đơn bạn đã xử lý"], ["Đơn đã hủy", c.length, "Đơn bạn đã xử lý"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên đơn đã xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
+    const staffName = serverUser.fullName || state.profile.name || "Nhân viên bán hàng";
+    let a = state.orders.filter(o => o.status === "Awaiting Dispatch" || o.status === "Delivering" || o.status === "Completed"), c = state.orders.filter(o => o.status === "Cancelled"), completed = a.filter(o => o.status === "Completed" && o.paid), sales = completed.reduce((sum, o) => sum + o.total, 0);
+    return h("Thống kê KPI – " + esc(staffName), "Chỉ số tổng hợp đơn hàng và phản hồi khách hàng theo dữ liệu hệ thống.") + metrics([["Đơn đã duyệt", a.length, "Đơn đã xác minh"], ["Đơn đã hủy", c.length, "Đơn bị hủy"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên tổng đơn xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
 }
 function logout() {
     fetch('../api/store/logout', {method: 'POST', credentials: 'same-origin'})
@@ -1119,13 +1201,29 @@ async function bootstrapFromServer() {
         const res = await fetch('../api/store/bootstrap', {credentials: 'same-origin', cache: 'no-store'});
         if (res.ok) {
             const data = await res.json();
+            if (Array.isArray(data.banners)) {
+                adminBanners = data.banners;
+            }
+            if (Array.isArray(data.categories)) {
+                liveCategories = data.categories;
+            }
+            if (Array.isArray(data.brands)) {
+                liveBrands = data.brands;
+            }
             if (Array.isArray(data.products) && data.products.length > 0) {
                 products = data.products;
+                // Sync cart item prices & remove deactivated products from cart
+                state.cart = state.cart.map(item => {
+                    const liveP = products.find(p => String(p.id) === String(item.id) || (item.code && p.code === item.code));
+                    if (!liveP || liveP.stock <= 0) return null;
+                    return {...item, id: liveP.id, code: liveP.code, price: liveP.price, qty: Math.min(item.qty, liveP.stock)};
+                }).filter(Boolean);
             }
-            if (Array.isArray(data.vouchers) && data.vouchers.length > 0) {
+            if (Array.isArray(data.vouchers)) {
                 vouchers = data.vouchers;
             }
             if (data.user && data.user.loggedIn) {
+                const firstLoad = !serverUser.loggedIn;
                 serverUser = data.user;
                 auth = true;
                 state.profile = {
@@ -1138,11 +1236,13 @@ async function bootstrapFromServer() {
                 if (data.user.address) {
                     state.addresses = [{id: 1, name: state.profile.name, phone: state.profile.phone, city: "", ward: "", street: data.user.address, def: true}];
                 }
-                if (Array.isArray(data.orders) && data.orders.length > 0) {
+                if (Array.isArray(data.orders)) {
                     state.orders = data.orders;
                 }
-                role = data.user.role === "staff" ? "staff" : "customer";
-                page = role === "staff" ? "approval" : "catalog";
+                if (firstLoad) {
+                    role = data.user.role === "staff" ? "staff" : "customer";
+                    page = role === "staff" ? "approval" : "catalog";
+                }
                 save();
             } else {
                 serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};

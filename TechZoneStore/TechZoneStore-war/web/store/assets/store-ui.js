@@ -41,7 +41,11 @@ const bannerSlides = [
     {theme: 'galaxy', tag: 'SAMSUNG', title: 'Galaxy thế hệ mới', description: 'Từ Galaxy S24 Ultra đến dòng điện thoại gập. Tìm chiếc Galaxy phù hợp với bạn.', product: 2, art: [11, 2], cta: 'Xem Galaxy S24 Ultra', action: 'detail(2)', more: 'Khám phá Samsung', moreAction: "browseBanner('Samsung','')"},
     {theme: 'accessories', tag: 'PHỤ KIỆN', title: 'Kết nối không giới hạn', description: 'Tai nghe, sạc nhanh, pin dự phòng và phụ kiện cho thiết bị mỗi ngày.', product: null, art: [17, 5], cta: 'Mua sắm phụ kiện', action: "browseBanner('','Phụ kiện')", more: 'Xem voucher', moreAction: "go('vouchers')"}
 ];
+let adminBanners = [];
 let bannerIndex = 0, bannerTimer = null, bannerHover = false, bannerFocus = false;
+function activeBannerCount() {
+    return adminBanners.length > 0 ? adminBanners.length : bannerSlides.length;
+}
 const reduceMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 let bannerPaused = reduceMotion();
 function bannerArt(id, position) {
@@ -50,6 +54,13 @@ function bannerArt(id, position) {
     return '<div class="banner-product banner-product-' + position + '">' + visual(p).replace('class="product-image"', 'class="banner-image"').replace('class="accessory-photo"', 'class="accessory-photo banner-accessory"').replace('loading="lazy"', 'loading="eager"') + '<strong>' + esc(p.name) + '</strong></div>';
 }
 function bannerMarkup() {
+    if (adminBanners.length > 0) {
+        if (bannerIndex >= adminBanners.length) bannerIndex = 0;
+        return '<section id="store-banner" class="store-banner" aria-label="Banner khuyến mãi" aria-roledescription="carousel"><div class="banner-viewport"><div id="banner-track" class="banner-track" style="transform:translateX(-' + (bannerIndex * 100) + '%)">' + adminBanners.map((b, i) => {
+            const active = i === bannerIndex;
+            return '<article class="banner-slide' + (active ? ' is-active' : '') + '" style="padding:0;min-height:320px;max-height:380px;overflow:hidden;background:#1971C2;" aria-roledescription="slide" aria-label="' + esc(b.label) + '" aria-hidden="' + (!active) + '" ' + (active ? '' : 'inert') + '><img src="' + esc(b.imageUrl) + '" alt="' + esc(b.label) + '" style="width:100%;height:360px;object-fit:cover;display:block;"></article>';
+        }).join('') + '</div></div><div class="banner-controls"><div class="banner-dots" aria-label="Chọn banner">' + adminBanners.map((b, i) => '<button type="button" class="banner-dot' + (i === bannerIndex ? ' active' : '') + '" aria-label="' + esc(b.label) + '" aria-pressed="' + (i === bannerIndex) + '" onclick="setBanner(' + i + ')"></button>').join('') + '</div><div class="banner-arrows"><button type="button" class="btn ui-icon-button banner-glass small" aria-label="Banner trước" onclick="setBanner(bannerIndex-1)">' + uiIcon('left') + '</button><button type="button" class="btn ui-icon-button banner-glass small" id="banner-pause" aria-label="' + (bannerPaused ? 'Phát tự động' : 'Tạm dừng') + '" aria-pressed="' + bannerPaused + '" onclick="toggleBannerPause()">' + uiIcon(bannerPaused ? 'play' : 'pause') + '</button><button type="button" class="btn ui-icon-button banner-glass small" aria-label="Banner tiếp theo" onclick="setBanner(bannerIndex+1)">' + uiIcon('right') + '</button></div></div><span class="sr-only" id="banner-status" aria-live="polite"></span></section>';
+    }
     return '<section id="store-banner" class="store-banner" aria-label="Sản phẩm nổi bật" aria-roledescription="carousel"><div class="banner-viewport"><div id="banner-track" class="banner-track" style="transform:translateX(-' + (bannerIndex * 100) + '%)">' + bannerSlides.map((s, i) => {
         const active = i === bannerIndex;
         return '<article class="banner-slide banner-' + s.theme + (active ? ' is-active' : '') + '" aria-roledescription="slide" aria-label="' + esc(s.title) + '" aria-hidden="' + (!active) + '" ' + (active ? '' : 'inert') + '><div class="banner-copy"><span class="banner-brand">' + esc(s.tag) + '</span><h1>' + esc(s.title) + '</h1><p>' + esc(s.description) + '</p>' + (s.product ? '<div class="banner-price">' + money(pBy(s.product).price) + '</div>' : '') + '<div class="banner-actions">' + btn(esc(s.cta) + ' ' + uiIcon('arrow'), s.action, 'banner-action banner-white') + btn(esc(s.more), s.moreAction, 'banner-action banner-glass') + '</div></div><div class="banner-art" aria-hidden="true"><div class="banner-orbit orbit-one"></div><div class="banner-orbit orbit-two"></div>' + bannerArt(s.art[0], 'back') + bannerArt(s.art[1], 'front') + '</div></article>';
@@ -71,7 +82,9 @@ function scheduleBanner() {
     }, 5500);
 }
 function setBanner(index, manual = true) {
-    bannerIndex = ((index % bannerSlides.length) + bannerSlides.length) % bannerSlides.length;
+    const totalSlides = activeBannerCount();
+    if (!totalSlides) return;
+    bannerIndex = ((index % totalSlides) + totalSlides) % totalSlides;
     const root = app.querySelector?.('#store-banner');
     if (!root)
         return;
@@ -88,7 +101,8 @@ function setBanner(index, manual = true) {
         el.setAttribute('aria-pressed', String(active));
     });
     if (manual) {
-        root.querySelector('#banner-status').textContent = bannerSlides[bannerIndex].title;
+        const curLabel = adminBanners.length > 0 ? adminBanners[bannerIndex].label : bannerSlides[bannerIndex].title;
+        root.querySelector('#banner-status').textContent = curLabel;
         if (document.activeElement?.closest('.banner-slide[aria-hidden="true"]'))
             root.querySelector('.banner-dot.active').focus({preventScroll: true});
     }

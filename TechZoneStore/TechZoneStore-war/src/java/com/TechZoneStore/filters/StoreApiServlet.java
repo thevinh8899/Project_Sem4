@@ -1,6 +1,7 @@
 package com.TechZoneStore.filters;
 
 import com.TechZoneStore.ebeans.*;
+import com.TechZoneStore.mbeans.AdminBannerMB;
 import com.TechZoneStore.sbeans.*;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -12,21 +13,28 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
- * API JSON nội bộ (/api/store/bootstrap, /api/store/logout) dùng chung cho giao diện /store/index.jsp.
- * Đọc trực tiếp phiên đăng nhập (HttpSession.loggedUser) và dữ liệu thật từ SQL Server qua EJB.
+ * API đồng bộ 2 chiều (/api/store/*) giữa giao diện Khách hàng/Sales (/store/index.jsp)
+ * và hệ thống Quản trị Admin (/faces/admin/*) thông qua SQL Server + EJB + AdminBannerMB.
  */
 @WebServlet(urlPatterns = {"/api/store/*"})
 public class StoreApiServlet extends HttpServlet {
 
     @EJB private AccountsFacadeLocal accountsFacade;
+    @EJB private CustomersFacadeLocal customersFacade;
+    @EJB private CategoriesFacadeLocal categoriesFacade;
     @EJB private ProductsFacadeLocal productsFacade;
     @EJB private InventoryFacadeLocal inventoryFacade;
     @EJB private DiscountsFacadeLocal discountsFacade;
     @EJB private OrdersFacadeLocal ordersFacade;
+    @EJB private OrderDetailsFacadeLocal orderDetailsFacade;
+    @EJB private PaymentsFacadeLocal paymentsFacade;
+    @EJB private PaymentMethodsFacadeLocal paymentMethodsFacade;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -44,38 +52,44 @@ public class StoreApiServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
         resp.setContentType("application/json;charset=UTF-8");
+        resp.setHeader("Cache-Control", "no-store");
+
         String path = req.getPathInfo() != null ? req.getPathInfo() : "";
         if ("/logout".equals(path)) {
             HttpSession session = req.getSession(false);
-            if (session != null) {
-                session.invalidate();
-            }
+            if (session != null) session.invalidate();
             resp.getWriter().write("{\"ok\":true}");
             return;
         }
+        if ("/orders".equals(path)) {
+            handleCreateOrder(req, resp);
+            return;
+        }
+        if ("/orders/status".equals(path)) {
+            handleUpdateOrderStatus(req, resp);
+            return;
+        }
+        if ("/profile".equals(path)) {
+            handleUpdateProfile(req, resp);
+            return;
+        }
+
         resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
         resp.getWriter().write("{\"error\":\"Not found\"}");
     }
 
-    private String buildBootstrapJson(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        Accounts logged = session != null ? (Accounts) session.getAttribute("loggedUser") : null;
-        if (logged != null && logged.getAccountId() != null) {
-            Accounts fresh = accountsFacade.find(logged.getAccountId());
-            if (fresh == null || !fresh.getActive()) {
-                session.invalidate();
-                logged = null;
-            } else {
-                logged = fresh;
-                session.setAttribute("loggedUser", fresh);
-            }
-        }
+    // ==================== 1. BOOTSTRAP (LIVE READ FROM SQL SERVER + BANNERS) ====================
 
-        StringBuilder sb = new StringBuilder(4096);
+    private String buildBootstrapJson(HttpServletRequest req) {
+        String ctx = req.getContextPath();
+        Accounts logged = resolveLiveSessionAccount(req);
+
+        StringBuilder sb = new StringBuilder(8192);
         sb.append("{");
 
-        // 1. User session info
+        // 1A. User session
         sb.append("\"user\":");
         if (logged == null) {
             sb.append("{\"loggedIn\":false,\"role\":\"guest\",\"isAdmin\":false,\"isStaff\":false}");
@@ -129,7 +143,40 @@ public class StoreApiServlet extends HttpServlet {
               .append("}");
         }
 
-        // 2. Live products from SQL Server
+        // 1B. Live active banners from AdminBannerMB
+        sb.append(",\"banners\":[");
+        boolean firstBanner = true;
+        for (AdminBannerMB.BannerItem b : AdminBannerMB.readMetaListStatic()) {
+            if (!b.isActive()) continue;
+            if (!firstBanner) sb.append(",");
+            firstBanner = false;
+            String imgPath = safe(b.getImagePath());
+            String resolved = (imgPath.startsWith("http://") || imgPath.startsWith("https://"))
+                    ? imgPath
+                    : (ctx + (imgPath.startsWith("/") ? imgPath : "/" + imgPath));
+            sb.append("{")
+              .append("\"id\":").append(jstr(b.getId())).append(",")
+              .append("\"label\":").append(jstr(b.getLabel())).append(",")
+              .append("\"imageUrl\":").append(jstr(resolved))
+              .append("}");
+        }
+        sb.append("]");
+
+        // 1C. Live active categories from SQL Server
+        sb.append(",\"categories\":[");
+        boolean firstCat = true;
+        for (Categories c : categoriesFacade.findAll()) {
+            if (!c.getActive()) continue;
+            if (!firstCat) sb.append(",");
+            firstCat = false;
+            sb.append("{")
+              .append("\"id\":").append(jstr(c.getCategoryId())).append(",")
+              .append("\"name\":").append(jstr(c.getCategoryName()))
+              .append("}");
+        }
+        sb.append("]");
+
+        // 1D. Live active products + real Inventory stock
         Map<String, Integer> stockMap = new HashMap<>();
         for (Inventory inv : inventoryFacade.findAll()) {
             if (inv.getProductId() != null) {
@@ -137,19 +184,28 @@ public class StoreApiServlet extends HttpServlet {
             }
         }
 
+        Map<String, Integer> prodCodeToSeq = new HashMap<>();
+        Set<String> brandsSet = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         sb.append(",\"products\":[");
         boolean firstProd = true;
         int seqId = 1;
         for (Products p : productsFacade.findAll()) {
             if (!p.getActive()) continue;
+            if (p.getCategoryId() != null && !p.getCategoryId().getActive()) continue;
             if (!firstProd) sb.append(",");
             firstProd = false;
+
+            int mySeq = seqId++;
+            prodCodeToSeq.put(p.getProductId(), mySeq);
+            if (p.getBrandName() != null && !p.getBrandName().isBlank()) {
+                brandsSet.add(p.getBrandName().trim());
+            }
 
             long price = p.getSellingPrice() != null ? p.getSellingPrice().longValue() : 0L;
             long oldPrice = Math.round(price * 1.12);
             int stock = stockMap.getOrDefault(p.getProductId(), 0);
             String catName = p.getCategoryId() != null && p.getCategoryId().getCategoryName() != null
-                    ? p.getCategoryId().getCategoryName() : "Điện thoại";
+                    ? p.getCategoryId().getCategoryName().trim() : "Điện thoại";
             boolean isAccessory = !p.getIsSerialized()
                     || catName.toLowerCase().contains("phụ kiện")
                     || catName.toLowerCase().contains("sạc")
@@ -161,12 +217,11 @@ public class StoreApiServlet extends HttpServlet {
                     : (safe(p.getBrandName()) + " chính hãng · Mã " + p.getProductId());
 
             sb.append("{")
-              .append("\"id\":").append(seqId++).append(",")
+              .append("\"id\":").append(mySeq).append(",")
               .append("\"code\":").append(jstr(p.getProductId())).append(",")
               .append("\"name\":").append(jstr(p.getProductName())).append(",")
               .append("\"brand\":").append(jstr(p.getBrandName())).append(",")
-              .append("\"cat\":").append(jstr(isAccessory ? "Phụ kiện" : "Điện thoại")).append(",")
-              .append("\"catLabel\":").append(jstr(catName)).append(",")
+              .append("\"cat\":").append(jstr(catName)).append(",")
               .append("\"price\":").append(price).append(",")
               .append("\"old\":").append(oldPrice).append(",")
               .append("\"stock\":").append(stock).append(",")
@@ -178,66 +233,431 @@ public class StoreApiServlet extends HttpServlet {
         }
         sb.append("]");
 
-        // 3. Live active vouchers from SQL Server
+        sb.append(",\"brands\":[");
+        boolean firstBr = true;
+        for (String br : brandsSet) {
+            if (!firstBr) sb.append(",");
+            firstBr = false;
+            sb.append(jstr(br));
+        }
+        sb.append("]");
+
+        // 1E. Live active vouchers from SQL Server
         Date now = new Date();
         sb.append(",\"vouchers\":[");
         boolean firstV = true;
         for (Discounts d : discountsFacade.findAll()) {
             if (!d.getActive()) continue;
             if (d.getUsedCount() >= d.getUsageLimit()) continue;
+            if (d.getStartDate() != null && now.before(d.getStartDate())) continue;
             if (d.getEndDate() != null && now.after(d.getEndDate())) continue;
             if (!firstV) sb.append(",");
             firstV = false;
 
             long minOrder = d.getMinOrderAmount() != null ? d.getMinOrderAmount().longValue() : 0L;
-            long amount = 0L;
-            if (d.getDiscountAmount() != null && d.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0) {
-                amount = d.getDiscountAmount().longValue();
-            } else if (d.getMaxDiscountAmount() != null && d.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) > 0) {
-                amount = d.getMaxDiscountAmount().longValue();
-            } else if (d.getDiscountPercent() != null) {
-                amount = d.getDiscountPercent().longValue() * 50000L;
+            long amount = d.getDiscountAmount() != null ? d.getDiscountAmount().longValue() : 0L;
+            double percent = d.getDiscountPercent() != null ? d.getDiscountPercent().doubleValue() : 0.0;
+            long maxDisc = d.getMaxDiscountAmount() != null ? d.getMaxDiscountAmount().longValue() : 0L;
+            String desc = safe(d.getDiscountDescription());
+            if (desc.isEmpty()) {
+                if (("PERCENT".equalsIgnoreCase(d.getDiscountType()) || "ACCESSORY_BUNDLE".equalsIgnoreCase(d.getDiscountType())) && percent > 0) {
+                    desc = "Giảm " + (percent == Math.floor(percent) ? String.valueOf((long) percent) : String.valueOf(percent)) + "%"
+                            + (maxDisc > 0 ? " (tối đa " + String.format("%,d", maxDisc).replace(',', '.') + " ₫)" : "")
+                            + (minOrder > 0 ? " cho đơn từ " + String.format("%,d", minOrder).replace(',', '.') + " ₫" : "");
+                } else {
+                    desc = "Giảm " + String.format("%,d", amount).replace(',', '.') + " ₫"
+                            + (minOrder > 0 ? " cho đơn từ " + String.format("%,d", minOrder).replace(',', '.') + " ₫" : "");
+                }
             }
             sb.append("{")
               .append("\"code\":").append(jstr(d.getDiscountCode())).append(",")
+              .append("\"type\":").append(jstr(d.getDiscountType())).append(",")
+              .append("\"percent\":").append(percent).append(",")
               .append("\"amount\":").append(amount).append(",")
+              .append("\"maxDiscount\":").append(maxDisc).append(",")
               .append("\"min\":").append(minOrder).append(",")
-              .append("\"text\":").append(jstr(d.getDiscountDescription()))
+              .append("\"usedCount\":").append(d.getUsedCount()).append(",")
+              .append("\"usageLimit\":").append(d.getUsageLimit()).append(",")
+              .append("\"text\":").append(jstr(desc))
               .append("}");
         }
         sb.append("]");
 
-        // 4. Live orders from SQL Server (filtered by customer unless staff/admin)
+        // 1F. Live orders + OrderDetails + Payments from SQL Server
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+        List<OrderDetails> allDetails = orderDetailsFacade.findAll();
+        Map<String, List<OrderDetails>> detailsByOrder = allDetails.stream()
+                .filter(d -> d.getOrderId() != null)
+                .collect(Collectors.groupingBy(d -> d.getOrderId().getOrderId()));
+        Map<String, Payments> paymentByOrder = new HashMap<>();
+        for (Payments pay : paymentsFacade.findAll()) {
+            if (pay.getOrderId() != null) {
+                paymentByOrder.put(pay.getOrderId().getOrderId(), pay);
+            }
+        }
+
         sb.append(",\"orders\":[");
         boolean firstO = true;
         if (logged != null) {
             boolean seeAll = logged.getAdminId() != null || logged.getEmployeeId() != null;
             String cusId = logged.getCustomerId() != null ? logged.getCustomerId().getCustomerId() : null;
-            for (Orders o : ordersFacade.findAll()) {
+            List<Orders> sortedOrders = ordersFacade.findAll().stream()
+                    .sorted(Comparator.comparing(Orders::getOrderDate, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .collect(Collectors.toList());
+
+            for (Orders o : sortedOrders) {
                 if (!seeAll && (o.getCustomerId() == null || !o.getCustomerId().getCustomerId().equals(cusId))) {
                     continue;
                 }
                 if (!firstO) sb.append(",");
                 firstO = false;
+
+                Payments pay = paymentByOrder.get(o.getOrderId());
+                String payLabel = (pay != null && pay.getPaymentProvider() != null && !pay.getPaymentProvider().isBlank())
+                        ? pay.getPaymentProvider()
+                        : (pay != null && pay.getPaymentMethodId() != null ? safe(pay.getPaymentMethodId().getMethodName()) : "COD");
+                if (payLabel.isEmpty()) payLabel = "COD";
+                boolean isPaid = "Completed".equalsIgnoreCase(o.getOrderStatus())
+                        || (pay != null && "Paid".equalsIgnoreCase(pay.getPaymentStatus()));
+
+                List<OrderDetails> ods = detailsByOrder.getOrDefault(o.getOrderId(), Collections.emptyList());
                 sb.append("{")
                   .append("\"id\":").append(jstr(o.getOrderId())).append(",")
                   .append("\"total\":").append(o.getTotalAmount() != null ? o.getTotalAmount().longValue() : 0L).append(",")
                   .append("\"discount\":").append(o.getDiscountAmount() != null ? o.getDiscountAmount().longValue() : 0L).append(",")
                   .append("\"status\":").append(jstr(o.getOrderStatus() != null ? o.getOrderStatus() : "Pending")).append(",")
-                  .append("\"pay\":\"COD\",")
-                  .append("\"paid\":false,")
+                  .append("\"pay\":").append(jstr(payLabel)).append(",")
+                  .append("\"paid\":").append(isPaid).append(",")
                   .append("\"day\":").append(jstr(o.getOrderDate() != null ? df.format(o.getOrderDate()) : "")).append(",")
                   .append("\"customer\":").append(jstr(o.getCustomerId() != null ? o.getCustomerId().getCustomerFullName() : "Khách hàng")).append(",")
                   .append("\"address\":").append(jstr(o.getOrderAddress() != null ? o.getOrderAddress() : "")).append(",")
-                  .append("\"items\":[]")
-                  .append("}");
+                  .append("\"voucher\":").append(jstr(o.getDiscountId() != null ? o.getDiscountId().getDiscountCode() : "")).append(",")
+                  .append("\"items\":[");
+
+                boolean firstOd = true;
+                for (OrderDetails od : ods) {
+                    if (od.getProductId() == null) continue;
+                    if (!firstOd) sb.append(",");
+                    firstOd = false;
+                    int itemSeq = prodCodeToSeq.getOrDefault(od.getProductId().getProductId(), 1);
+                    sb.append("{")
+                      .append("\"id\":").append(itemSeq).append(",")
+                      .append("\"code\":").append(jstr(od.getProductId().getProductId())).append(",")
+                      .append("\"name\":").append(jstr(od.getProductId().getProductName())).append(",")
+                      .append("\"variant\":\"Chính hãng\",")
+                      .append("\"qty\":").append(od.getQuantity()).append(",")
+                      .append("\"price\":").append(od.getPrice() != null ? od.getPrice().longValue() : 0L)
+                      .append("}");
+                }
+                sb.append("]}");
             }
         }
         sb.append("]");
 
         sb.append("}");
         return sb.toString();
+    }
+
+    // ==================== 2. CREATE ORDER -> SQL SERVER (Orders + OrderDetails + Payments + Inventory) ====================
+
+    private void handleCreateOrder(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Accounts logged = resolveLiveSessionAccount(req);
+        if (logged == null) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Vui lòng đăng nhập để đặt hàng.\"}");
+            return;
+        }
+
+        String address = safe(req.getParameter("address"));
+        String method = safe(req.getParameter("method"));
+        String voucherCode = safe(req.getParameter("voucherCode")).toUpperCase();
+        String itemsParam = safe(req.getParameter("items")); // format: PRD001:1,PRD002:2
+
+        if (address.isEmpty()) address = "Nhận tại cửa hàng TechZone";
+        if (itemsParam.isEmpty()) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Giỏ hàng trống.\"}");
+            return;
+        }
+
+        try {
+            // Resolve Customer (use logged customer, or fallback to first customer if Admin is testing checkout)
+            Customers customer = logged.getCustomerId();
+            if (customer == null) {
+                List<Customers> allCus = customersFacade.findAll();
+                if (allCus.isEmpty()) {
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    resp.getWriter().write("{\"ok\":false,\"error\":\"Chưa có hồ sơ khách hàng để gán đơn.\"}");
+                    return;
+                }
+                customer = allCus.get(0);
+            }
+
+            // Parse & validate items against real SQL Server Products & Inventory
+            Map<Products, Integer> orderLines = new LinkedHashMap<>();
+            BigDecimal subTotal = BigDecimal.ZERO;
+
+            for (String token : itemsParam.split(",")) {
+                String[] kv = token.trim().split(":");
+                if (kv.length != 2) continue;
+                Products prod = productsFacade.find(kv[0].trim());
+                int qty = Integer.parseInt(kv[1].trim());
+                if (prod == null || !prod.getActive() || qty <= 0) continue;
+
+                Inventory inv = findInventoryByProduct(prod.getProductId());
+                int avail = inv != null ? Math.max(0, inv.getInStock() - inv.getReservedStock()) : 0;
+                if (inv != null && qty > avail) {
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    resp.getWriter().write("{\"ok\":false,\"error\":" + jstr("Sản phẩm " + prod.getProductName() + " chỉ còn " + avail + " trong kho.") + "}");
+                    return;
+                }
+                orderLines.put(prod, qty);
+                if (prod.getSellingPrice() != null) {
+                    subTotal = subTotal.add(prod.getSellingPrice().multiply(BigDecimal.valueOf(qty)));
+                }
+            }
+
+            if (orderLines.isEmpty()) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.getWriter().write("{\"ok\":false,\"error\":\"Không tìm thấy sản phẩm hợp lệ trong CSDL.\"}");
+                return;
+            }
+
+            // Validate & apply Discount from SQL Server
+            Discounts applied = null;
+            BigDecimal discountAmt = BigDecimal.ZERO;
+            if (!voucherCode.isEmpty()) {
+                Date now = new Date();
+                for (Discounts d : discountsFacade.findAll()) {
+                    if (d.getActive() && d.getDiscountCode() != null && d.getDiscountCode().equalsIgnoreCase(voucherCode)
+                            && d.getUsedCount() < d.getUsageLimit()
+                            && (d.getStartDate() == null || !now.before(d.getStartDate()))
+                            && (d.getEndDate() == null || !now.after(d.getEndDate()))
+                            && (d.getMinOrderAmount() == null || subTotal.compareTo(d.getMinOrderAmount()) >= 0)) {
+                        applied = d;
+                        break;
+                    }
+                }
+                if (applied != null) {
+                    if (("PERCENT".equalsIgnoreCase(applied.getDiscountType()) || "ACCESSORY_BUNDLE".equalsIgnoreCase(applied.getDiscountType()))
+                            && applied.getDiscountPercent() != null) {
+                        discountAmt = subTotal.multiply(applied.getDiscountPercent())
+                                .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+                        if (applied.getMaxDiscountAmount() != null && applied.getMaxDiscountAmount().compareTo(BigDecimal.ZERO) > 0) {
+                            discountAmt = discountAmt.min(applied.getMaxDiscountAmount());
+                        }
+                    } else if (applied.getDiscountAmount() != null) {
+                        discountAmt = applied.getDiscountAmount();
+                    }
+                    discountAmt = discountAmt.min(subTotal);
+                }
+            }
+
+            BigDecimal grandTotal = subTotal.subtract(discountAmt).max(BigDecimal.ZERO);
+            String suffix = String.format("%06d", System.currentTimeMillis() % 1000000L);
+            String orderId = "ORD" + suffix;
+
+            Orders order = new Orders();
+            order.setOrderId(orderId);
+            order.setOrderDate(new Date());
+            order.setOrderAddress(address.length() > 255 ? address.substring(0, 255) : address);
+            order.setOrderType("Online");
+            order.setOrderStatus("Pending");
+            order.setSubTotal(subTotal);
+            order.setDiscountAmount(discountAmt);
+            order.setTotalAmount(grandTotal);
+            order.setCustomerId(customer);
+            order.setDiscountId(applied);
+            ordersFacade.create(order);
+
+            int idx = 1;
+            for (Map.Entry<Products, Integer> entry : orderLines.entrySet()) {
+                Products p = entry.getKey();
+                int qty = entry.getValue();
+
+                OrderDetails od = new OrderDetails();
+                od.setOrderDetailId("OD" + suffix + String.format("%02d", idx++));
+                od.setOrderId(order);
+                od.setProductId(p);
+                od.setQuantity(qty);
+                od.setPrice(p.getSellingPrice() != null ? p.getSellingPrice() : BigDecimal.ZERO);
+                orderDetailsFacade.create(od);
+
+                // Deduct real stock in Inventory
+                Inventory inv = findInventoryByProduct(p.getProductId());
+                if (inv != null) {
+                    inv.setInStock(Math.max(0, inv.getInStock() - qty));
+                    inv.setUpdatedAt(new Date());
+                    inventoryFacade.edit(inv);
+                }
+            }
+
+            if (applied != null) {
+                applied.setUsedCount(applied.getUsedCount() + 1);
+                discountsFacade.edit(applied);
+            }
+
+            // Create Payment record if PaymentMethods exists
+            List<PaymentMethods> pms = paymentMethodsFacade.findAll();
+            if (!pms.isEmpty()) {
+                PaymentMethods pm = pms.get(0);
+                for (PaymentMethods cand : pms) {
+                    if (cand.getIsActive() && cand.getMethodName() != null
+                            && ((method.contains("Ví") && !cand.getMethodName().toLowerCase().contains("cod"))
+                                || (!method.contains("Ví") && cand.getMethodName().toLowerCase().contains("cod")))) {
+                        pm = cand;
+                        break;
+                    }
+                }
+                Payments pay = new Payments();
+                pay.setPaymentId("PM" + suffix);
+                pay.setOrderId(order);
+                pay.setPaymentMethodId(pm);
+                pay.setPaymentAmount(grandTotal);
+                pay.setPaymentStatus(method.contains("Ví") ? "Paid" : "Unpaid");
+                pay.setPaymentDate(new Date());
+                pay.setTransactionCode("TX" + suffix);
+                pay.setPaymentProvider(method.isEmpty() ? "COD" : method);
+                paymentsFacade.create(pay);
+            }
+
+            resp.getWriter().write("{\"ok\":true,\"orderId\":" + jstr(orderId)
+                    + ",\"total\":" + grandTotal.longValue()
+                    + ",\"discount\":" + discountAmt.longValue() + "}");
+        } catch (Exception e) {
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            resp.getWriter().write("{\"ok\":false,\"error\":" + jstr("Lỗi lưu đơn hàng: " + e.getMessage()) + "}");
+        }
+    }
+
+    // ==================== 3. UPDATE ORDER STATUS -> SQL SERVER ====================
+
+    private void handleUpdateOrderStatus(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Accounts logged = resolveLiveSessionAccount(req);
+        if (logged == null) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Chưa đăng nhập.\"}");
+            return;
+        }
+        String orderId = safe(req.getParameter("orderId"));
+        String nextStatus = safe(req.getParameter("status"));
+        if (orderId.isEmpty() || nextStatus.isEmpty()) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Thiếu mã đơn hoặc trạng thái.\"}");
+            return;
+        }
+
+        Orders o = ordersFacade.find(orderId);
+        if (o == null) {
+            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Không tìm thấy đơn hàng.\"}");
+            return;
+        }
+
+        boolean isStaffOrAdmin = logged.getAdminId() != null || logged.getEmployeeId() != null;
+        if (!isStaffOrAdmin) {
+            String myCusId = logged.getCustomerId() != null ? logged.getCustomerId().getCustomerId() : "";
+            String orderCusId = o.getCustomerId() != null ? o.getCustomerId().getCustomerId() : "";
+            if (!myCusId.equals(orderCusId) || (!"Cancelled".equalsIgnoreCase(nextStatus) && !"Completed".equalsIgnoreCase(nextStatus))) {
+                resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                resp.getWriter().write("{\"ok\":false,\"error\":\"Không có quyền cập nhật trạng thái đơn này.\"}");
+                return;
+            }
+        }
+
+        String oldStatus = o.getOrderStatus() != null ? o.getOrderStatus() : "";
+        o.setOrderStatus(nextStatus);
+        if (logged.getEmployeeId() != null) {
+            o.setEmployeeId(logged.getEmployeeId());
+        }
+        ordersFacade.edit(o);
+
+        // Sync Payment status when order completes or cancels
+        for (Payments pay : paymentsFacade.findAll()) {
+            if (pay.getOrderId() != null && orderId.equals(pay.getOrderId().getOrderId())) {
+                if ("Completed".equalsIgnoreCase(nextStatus) && !"Paid".equalsIgnoreCase(pay.getPaymentStatus())) {
+                    pay.setPaymentStatus("Paid");
+                    paymentsFacade.edit(pay);
+                } else if ("Cancelled".equalsIgnoreCase(nextStatus) && "Paid".equalsIgnoreCase(pay.getPaymentStatus())) {
+                    pay.setPaymentStatus("Refunded");
+                    paymentsFacade.edit(pay);
+                }
+            }
+        }
+
+        // If cancelling from non-cancelled state, restore Inventory stock
+        if ("Cancelled".equalsIgnoreCase(nextStatus) && !"Cancelled".equalsIgnoreCase(oldStatus)) {
+            for (OrderDetails od : orderDetailsFacade.findAll()) {
+                if (od.getOrderId() != null && orderId.equals(od.getOrderId().getOrderId()) && od.getProductId() != null) {
+                    Inventory inv = findInventoryByProduct(od.getProductId().getProductId());
+                    if (inv != null) {
+                        inv.setInStock(inv.getInStock() + od.getQuantity());
+                        inv.setUpdatedAt(new Date());
+                        inventoryFacade.edit(inv);
+                    }
+                }
+            }
+        }
+
+        resp.getWriter().write("{\"ok\":true,\"orderId\":" + jstr(orderId) + ",\"status\":" + jstr(nextStatus) + "}");
+    }
+
+    // ==================== 4. UPDATE CUSTOMER PROFILE -> SQL SERVER ====================
+
+    private void handleUpdateProfile(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Accounts logged = resolveLiveSessionAccount(req);
+        if (logged == null) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getWriter().write("{\"ok\":false,\"error\":\"Chưa đăng nhập.\"}");
+            return;
+        }
+        String name = safe(req.getParameter("name"));
+        String email = safe(req.getParameter("email"));
+        String phone = safe(req.getParameter("phone"));
+        String address = safe(req.getParameter("address"));
+
+        try {
+            if (logged.getCustomerId() != null) {
+                Customers cus = customersFacade.find(logged.getCustomerId().getCustomerId());
+                if (cus != null) {
+                    if (!name.isEmpty()) cus.setCustomerFullName(name);
+                    if (!email.isEmpty()) cus.setCustomerEmail(email);
+                    if (!phone.isEmpty() && phone.length() <= 15) cus.setCustomerPhone(phone);
+                    if (!address.isEmpty()) cus.setCustomerAddress(address);
+                    customersFacade.edit(cus);
+                }
+            }
+            resp.getWriter().write("{\"ok\":true}");
+        } catch (Exception e) {
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            resp.getWriter().write("{\"ok\":false,\"error\":" + jstr("Lỗi cập nhật hồ sơ: " + e.getMessage()) + "}");
+        }
+    }
+
+    // ==================== HELPERS ====================
+
+    private Accounts resolveLiveSessionAccount(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        Accounts logged = session != null ? (Accounts) session.getAttribute("loggedUser") : null;
+        if (logged != null && logged.getAccountId() != null) {
+            Accounts fresh = accountsFacade.find(logged.getAccountId());
+            if (fresh == null || !fresh.getActive()) {
+                session.invalidate();
+                return null;
+            }
+            session.setAttribute("loggedUser", fresh);
+            return fresh;
+        }
+        return logged;
+    }
+
+    private Inventory findInventoryByProduct(String productId) {
+        for (Inventory inv : inventoryFacade.findAll()) {
+            if (inv.getProductId() != null && productId.equals(inv.getProductId().getProductId())) {
+                return inv;
+            }
+        }
+        return null;
     }
 
     private String mapProductImage(Products p) {
