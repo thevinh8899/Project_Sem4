@@ -62,6 +62,9 @@
                     <h:link outcome="/admin/users.xhtml" styleClass="m-dropdown-item">
                         <i class="ti ti-user-shield"></i> Tài khoản &amp; Phân quyền RBAC
                     </h:link>
+                    <a href="#{request.contextPath}/store/index.jsp" class="m-dropdown-item">
+                        <i class="ti ti-building-store"></i> Trang khách hàng
+                    </a>
                     <hr class="m-divider" style="margin:6px 0;"/>
                     <h:form style="margin:0;">
                         <h:commandLink action="#{authMB.logout}" styleClass="m-dropdown-item danger">
@@ -142,6 +145,10 @@
 
             <!-- BOTTOM SIDEBAR ACTIONS -->
             <div class="adm-sidebar-bottom">
+                <a href="#{request.contextPath}/store/index.jsp" class="adm-store-btn" style="height:38px;">
+                    <i class="ti ti-building-store"></i>
+                    <span>Trang khách hàng</span>
+                </a>
                 <h:form style="margin:0;">
                     <h:commandLink action="#{authMB.logout}" styleClass="adm-logout-btn">
                         <i class="ti ti-logout"></i>

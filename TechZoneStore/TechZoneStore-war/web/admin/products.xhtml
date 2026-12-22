@@ -85,10 +85,10 @@
                             <ui:repeat value="#{adminCatalogMB.adminProducts}" var="p">
                                 <tr>
                                     <td>
-                                        <h:panelGroup rendered="#{not empty p.imageUrl and (p.imageUrl.startsWith('http') or p.imageUrl.startsWith('/'))}">
-                                            <img src="#{p.imageUrl}" alt="#{p.productName}" class="m-thumb" onerror="handleBrokenImg(this)"/>
+                                        <h:panelGroup rendered="#{not empty adminCatalogMB.resolveProductImage(p)}">
+                                            <img src="#{adminCatalogMB.resolveProductImage(p)}" alt="#{p.productName}" class="m-thumb" onerror="handleBrokenImg(this)"/>
                                         </h:panelGroup>
-                                        <h:panelGroup rendered="#{empty p.imageUrl or (!p.imageUrl.startsWith('http') and !p.imageUrl.startsWith('/'))}">
+                                        <h:panelGroup rendered="#{empty adminCatalogMB.resolveProductImage(p)}">
                                             <span class="m-thumb-placeholder"><i class="ti ti-device-mobile"></i></span>
                                         </h:panelGroup>
                                     </td>

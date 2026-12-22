@@ -227,6 +227,38 @@ public class AdminCatalogMB implements Serializable {
         return 0;
     }
 
+    /**
+     * Chuẩn hóa đường dẫn ảnh sản phẩm, tự động dùng chung bộ 16 ảnh sản phẩm trong /store/assets/images/
+     * khi sản phẩm trong CSDL lưu tên ảnh ngắn hoặc trùng dòng máy.
+     */
+    public String resolveProductImage(Products p) {
+        if (p == null) return "";
+        String ctx = FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath();
+        String raw = p.getImageUrl() != null ? p.getImageUrl().trim() : "";
+        if (raw.startsWith("http://") || raw.startsWith("https://")) {
+            return raw;
+        }
+        if (raw.startsWith("/")) {
+            return ctx + raw;
+        }
+        String key = (raw + " " + (p.getProductName() != null ? p.getProductName() : "")).toLowerCase();
+        String mapped = null;
+        if (key.contains("16 pro") || key.contains("17 pro")) mapped = "Apple_iPhone_16_Pro_Max.jpg";
+        else if (key.contains("15 pro")) mapped = "Apple_iPhone_15_Pro.jpg";
+        else if (key.contains("14 pro")) mapped = "Apple_iPhone_14_Pro.jpg";
+        else if (key.contains("iphone 15") || key.contains("iphone")) mapped = "Apple_iPhone_15.jpg";
+        else if (key.contains("s24")) mapped = "Samsung_Galaxy_S24_Ultra.jpg";
+        else if (key.contains("s23")) mapped = "Samsung_Galaxy_S23_Ultra.jpg";
+        else if (key.contains("flip")) mapped = "Samsung_Galaxy_Z_Flip6.jpg";
+        else if (key.contains("fold")) mapped = "Samsung_Galaxy_Z_Fold6.jpg";
+        else if (key.contains("14 ultra")) mapped = "Xiaomi_14_Ultra.jpg";
+        else if (key.contains("14t") || key.contains("xiaomi 14")) mapped = "Xiaomi_14.jpg";
+        else if (key.contains("13 pro")) mapped = "Xiaomi_13_Pro.jpg";
+        else if (key.contains("redmi") || key.contains("xiaomi")) mapped = "Xiaomi_Redmi_Note_13_Pro.jpg";
+        else if (key.contains("anker") || key.contains("sạc") || key.contains("airpods") || key.contains("tai nghe") || key.contains("phụ kiện")) mapped = "Accessories_Catalog.png";
+        return mapped != null ? (ctx + "/store/assets/images/" + mapped) : "";
+    }
+
     public void loadProductForEdit() {
         if (editProductId != null && !editProductId.isBlank()) {
             Products found = productsFacade.find(editProductId);
