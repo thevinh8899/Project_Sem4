@@ -648,7 +648,17 @@ function rating(id) {
 }
 function productCard(p) {
     let percent = Math.round((p.old - p.price) / p.old * 100);
-    return '<article class="card"><button type="button" class="visual product-visual" aria-label="Xem chi tiết ' + esc(p.name) + '" onclick="detail(' + p.id + ')">' + (percent > 0 ? '<span class="discount">−' + percent + '%</span>' : '') + visual(p) + '</button><div class="card-body"><span class="tag">' + p.brand + '</span><h3>' + p.name + '</h3><small>' + p.spec + '</small><small class="stars">★ ' + rating(p.id) + '</small><div class="price">' + money(p.price) + ' <span class="old">' + money(p.old) + '</span></div><div class="actions">' + btn("Chi tiết", "detail(" + p.id + ")", "secondary") + btn("Thêm vào giỏ", "detail(" + p.id + ",true)", "primary") + '</div></div></article>'
+    return '<article class="card"><button type="button" class="visual product-visual" aria-label="Xem chi tiết ' + esc(p.name) + '" onclick="detail(' + p.id + ')">' + (percent > 0 ? '<span class="discount">−' + percent + '%</span>' : '') + visual(p) + '</button><div class="card-body"><span class="tag">' + p.brand + '</span><h3>' + p.name + '</h3><small>' + p.spec + '</small><small class="stars">★ ' + rating(p.id) + '</small><div class="price">' + money(p.price) + ' <span class="old">' + money(p.old) + '</span></div><div class="actions">' + btn("Chi tiết", "detail(" + p.id + ")", "secondary") + btn("Thêm vào giỏ", "requestAddCart(" + p.id + ")", "primary") + '</div></div></article>'
+}
+function requireLoginModal(reason = "thêm sản phẩm vào giỏ hàng và đặt mua") {
+    openModal("Yêu cầu đăng nhập", '<div style="text-align:center;padding:8px 4px 12px;"><p style="font-size:15px;color:#343A40;margin:0 0 8px;">Vui lòng <strong>đăng nhập</strong> để ' + esc(reason) + '.</p><p class="muted" style="margin:0 0 20px;">Nếu bạn chưa có tài khoản TechZone Store, hãy đăng ký miễn phí ngay bên dưới.</p><div class="actions center" style="gap:10px;flex-wrap:wrap;">' + btn("Đăng nhập ngay", "window.location.href='../faces/login.xhtml'", "primary") + btn("Đăng ký tài khoản", "window.location.href='../faces/register.xhtml'", "secondary") + btn("Tiếp tục xem sản phẩm", "closeModal()", "outline") + '</div></div>');
+}
+function requestAddCart(id) {
+    if (!auth) {
+        requireLoginModal("thêm sản phẩm vào giỏ hàng và đặt mua");
+        return;
+    }
+    detail(id, true);
 }
 function catalog() {
     let brandOpts = [["", "Tất cả"], ...(liveBrands.length ? liveBrands : Array.from(new Set(products.map(p => p.brand).filter(Boolean))))];
@@ -688,6 +698,10 @@ function detail(id, toCart = false) {
     openModal(p.name, '<div class="two"><div class="visual detail-visual" id="detail-product-image">' + variantVisual(p, p.variants[0]) + '</div><div><span class="tag">' + p.brand + '</span><p class="price section-gap">' + money(p.price) + '</p><p id="detail-product-spec" aria-live="polite">' + esc(variantSpec(p, p.variants[0])) + '</p><p class="muted">Còn ' + p.stock + ' sản phẩm</p><form class="section-gap" onsubmit="event.preventDefault();addCart(' + id + ',this.variant.value,Number(this.qty.value))">' + field("Phiên bản", select("variant", p.variants, p.variants[0], 'aria-label="Phiên bản" onchange="changeVariant(' + id + ',this.value)"')) + field("Số lượng", input("qty", 1, "number", 'required min="1" max="' + p.stock + '"')) + '<button class="btn full">Thêm vào giỏ hàng</button></form></div></div><h3 class="subtitle">Đánh giá sản phẩm · ' + rating(id) + '</h3>' + (reviews.length ? reviews.map(r => '<div class="list-row"><div><strong>' + esc(r.author) + '</strong><p class="stars">' + "★".repeat(r.stars) + '</p><p>' + esc(r.comment) + '</p>' + (r.reply ? '<p class="notice">TechZone: ' + esc(r.reply) + '</p>' : '') + '</div></div>').join("") : empty("Chưa có đánh giá.")))
 }
 function addCart(id, variant, qty) {
+    if (!auth) {
+        requireLoginModal("thêm sản phẩm vào giỏ hàng và đặt mua");
+        return;
+    }
     if (!Number.isInteger(qty) || qty < 1)
         return toast("Số lượng không hợp lệ.", true);
     let p = pBy(id);
@@ -708,8 +722,7 @@ function totals() {
     let sub = state.cart.reduce((a, b) => a + b.price * b.qty, 0), v = vouchers.find(v => v.code === state.voucher && sub >= (v.min || 0));
     let disc = 0;
     if (v) {
-        const vType = String(v.type || "").toLowerCase();
-        if ((vType === "percent" || vType === "accessory_bundle") && Number(v.percent) > 0) {
+        if ((v.type === "PERCENT" || v.type === "ACCESSORY_BUNDLE") && Number(v.percent) > 0) {
             disc = Math.round(sub * Number(v.percent) / 100);
             if (Number(v.maxDiscount) > 0) disc = Math.min(disc, Number(v.maxDiscount));
         } else {
@@ -936,11 +949,19 @@ function voucherPage() {
     return h("Kho voucher", "Lưu voucher và áp dụng khi thanh toán đơn đủ điều kiện.") + '<div class="two">' + vouchers.map(v => '<article class="voucher"><span class="tag">Voucher mua sắm</span><strong>' + v.code + '</strong><p>' + v.text + '</p><div class="actions">' + btn(state.savedVouchers.includes(v.code) ? "Đã lưu" : "Lưu voucher", "saveVoucher(\''+v.code+'\')", "primary", state.savedVouchers.includes(v.code) ? "disabled" : "") + btn("Dùng khi thanh toán", "useVoucher(\''+v.code+'\')", "secondary") + '</div></article>').join("") + '</div>'
 }
 function saveVoucher(code) {
+    if (!auth) {
+        requireLoginModal("lưu voucher vào tài khoản");
+        return;
+    }
     if (!state.savedVouchers.includes(code))
         state.savedVouchers.push(code);
     update("Đã lưu voucher.")
 }
 function useVoucher(code) {
+    if (!auth) {
+        requireLoginModal("áp dụng voucher và mua hàng");
+        return;
+    }
     go("cart");
     applyVoucher(code)
 }
@@ -1171,9 +1192,8 @@ function replyFeedback(id, message) {
     update("Đã gửi phản hồi.")
 }
 function kpi() {
-    const staffName = serverUser.fullName || state.profile.name || "Nhân viên bán hàng";
-    let a = state.orders.filter(o => o.status === "Awaiting Dispatch" || o.status === "Delivering" || o.status === "Completed"), c = state.orders.filter(o => o.status === "Cancelled"), completed = a.filter(o => o.status === "Completed" && o.paid), sales = completed.reduce((sum, o) => sum + o.total, 0);
-    return h("Thống kê KPI – " + esc(staffName), "Chỉ số tổng hợp đơn hàng và phản hồi khách hàng theo dữ liệu hệ thống.") + metrics([["Đơn đã duyệt", a.length, "Đơn đã xác minh"], ["Đơn đã hủy", c.length, "Đơn bị hủy"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên tổng đơn xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
+    let a = state.orders.filter(o => o.approvedBy === "Bùi Mỹ Nguyên"), c = state.orders.filter(o => o.cancelBy === "staff"), completed = a.filter(o => o.status === "Completed" && o.paid), sales = completed.reduce((sum, o) => sum + o.total, 0);
+    return h("Thống kê KPI – Bùi Mỹ Nguyên", "Chỉ số cá nhân của nhân viên duyệt đơn và xử lý phản hồi.") + metrics([["Đơn đã duyệt", a.length, "Đơn bạn đã xử lý"], ["Đơn đã hủy", c.length, "Đơn bạn đã xử lý"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên đơn đã xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
 }
 function logout() {
     fetch('../api/store/logout', {method: 'POST', credentials: 'same-origin'})
@@ -1183,12 +1203,12 @@ function logout() {
         });
 }
 function loginPage() {
-    setTimeout(() => { window.location.href = '../faces/login.xhtml'; }, 50);
-    return '<div class="panel" style="max-width:480px;margin:40px auto;text-align:center">'
-        + h("Yêu cầu đăng nhập", "Vui lòng sử dụng cổng đăng nhập chung của TechZone Store.")
-        + '<div class="form-footer" style="justify-content:center;gap:10px;">'
-        + btn('Đi tới trang Đăng nhập', "window.location.href='../faces/login.xhtml'", "primary")
-        + btn('Tạo tài khoản mới', "window.location.href='../faces/register.xhtml'", "outline")
+    return '<div class="panel" style="max-width:520px;margin:40px auto;text-align:center">'
+        + h("Đăng nhập để tiếp tục", "Bạn có thể xem toàn bộ sản phẩm tự do. Vui lòng đăng nhập hoặc đăng ký tài khoản để mua hàng và quản lý đơn.")
+        + '<div class="form-footer" style="justify-content:center;gap:10px;flex-wrap:wrap;">'
+        + btn('Đăng nhập ngay', "window.location.href='../faces/login.xhtml'", "primary")
+        + btn('Đăng ký tài khoản', "window.location.href='../faces/register.xhtml'", "secondary")
+        + btn('Quay lại xem sản phẩm', "go('catalog')", "outline")
         + '</div></div>';
 }
 dialog.addEventListener("cancel", e => {
@@ -1212,12 +1232,6 @@ async function bootstrapFromServer() {
             }
             if (Array.isArray(data.products) && data.products.length > 0) {
                 products = data.products;
-                // Sync cart item prices & remove deactivated products from cart
-                state.cart = state.cart.map(item => {
-                    const liveP = products.find(p => String(p.id) === String(item.id) || (item.code && p.code === item.code));
-                    if (!liveP || liveP.stock <= 0) return null;
-                    return {...item, id: liveP.id, code: liveP.code, price: liveP.price, qty: Math.min(item.qty, liveP.stock)};
-                }).filter(Boolean);
             }
             if (Array.isArray(data.vouchers)) {
                 vouchers = data.vouchers;

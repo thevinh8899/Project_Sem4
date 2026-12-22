@@ -258,17 +258,6 @@ public class StoreApiServlet extends HttpServlet {
             long amount = d.getDiscountAmount() != null ? d.getDiscountAmount().longValue() : 0L;
             double percent = d.getDiscountPercent() != null ? d.getDiscountPercent().doubleValue() : 0.0;
             long maxDisc = d.getMaxDiscountAmount() != null ? d.getMaxDiscountAmount().longValue() : 0L;
-            String desc = safe(d.getDiscountDescription());
-            if (desc.isEmpty()) {
-                if (("PERCENT".equalsIgnoreCase(d.getDiscountType()) || "ACCESSORY_BUNDLE".equalsIgnoreCase(d.getDiscountType())) && percent > 0) {
-                    desc = "Giảm " + (percent == Math.floor(percent) ? String.valueOf((long) percent) : String.valueOf(percent)) + "%"
-                            + (maxDisc > 0 ? " (tối đa " + String.format("%,d", maxDisc).replace(',', '.') + " ₫)" : "")
-                            + (minOrder > 0 ? " cho đơn từ " + String.format("%,d", minOrder).replace(',', '.') + " ₫" : "");
-                } else {
-                    desc = "Giảm " + String.format("%,d", amount).replace(',', '.') + " ₫"
-                            + (minOrder > 0 ? " cho đơn từ " + String.format("%,d", minOrder).replace(',', '.') + " ₫" : "");
-                }
-            }
             sb.append("{")
               .append("\"code\":").append(jstr(d.getDiscountCode())).append(",")
               .append("\"type\":").append(jstr(d.getDiscountType())).append(",")
@@ -278,23 +267,17 @@ public class StoreApiServlet extends HttpServlet {
               .append("\"min\":").append(minOrder).append(",")
               .append("\"usedCount\":").append(d.getUsedCount()).append(",")
               .append("\"usageLimit\":").append(d.getUsageLimit()).append(",")
-              .append("\"text\":").append(jstr(desc))
+              .append("\"text\":").append(jstr(d.getDiscountDescription()))
               .append("}");
         }
         sb.append("]");
 
-        // 1F. Live orders + OrderDetails + Payments from SQL Server
+        // 1F. Live orders + OrderDetails from SQL Server
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
         List<OrderDetails> allDetails = orderDetailsFacade.findAll();
         Map<String, List<OrderDetails>> detailsByOrder = allDetails.stream()
                 .filter(d -> d.getOrderId() != null)
                 .collect(Collectors.groupingBy(d -> d.getOrderId().getOrderId()));
-        Map<String, Payments> paymentByOrder = new HashMap<>();
-        for (Payments pay : paymentsFacade.findAll()) {
-            if (pay.getOrderId() != null) {
-                paymentByOrder.put(pay.getOrderId().getOrderId(), pay);
-            }
-        }
 
         sb.append(",\"orders\":[");
         boolean firstO = true;
@@ -312,22 +295,14 @@ public class StoreApiServlet extends HttpServlet {
                 if (!firstO) sb.append(",");
                 firstO = false;
 
-                Payments pay = paymentByOrder.get(o.getOrderId());
-                String payLabel = (pay != null && pay.getPaymentProvider() != null && !pay.getPaymentProvider().isBlank())
-                        ? pay.getPaymentProvider()
-                        : (pay != null && pay.getPaymentMethodId() != null ? safe(pay.getPaymentMethodId().getMethodName()) : "COD");
-                if (payLabel.isEmpty()) payLabel = "COD";
-                boolean isPaid = "Completed".equalsIgnoreCase(o.getOrderStatus())
-                        || (pay != null && "Paid".equalsIgnoreCase(pay.getPaymentStatus()));
-
                 List<OrderDetails> ods = detailsByOrder.getOrDefault(o.getOrderId(), Collections.emptyList());
                 sb.append("{")
                   .append("\"id\":").append(jstr(o.getOrderId())).append(",")
                   .append("\"total\":").append(o.getTotalAmount() != null ? o.getTotalAmount().longValue() : 0L).append(",")
                   .append("\"discount\":").append(o.getDiscountAmount() != null ? o.getDiscountAmount().longValue() : 0L).append(",")
                   .append("\"status\":").append(jstr(o.getOrderStatus() != null ? o.getOrderStatus() : "Pending")).append(",")
-                  .append("\"pay\":").append(jstr(payLabel)).append(",")
-                  .append("\"paid\":").append(isPaid).append(",")
+                  .append("\"pay\":\"COD\",")
+                  .append("\"paid\":").append("Completed".equalsIgnoreCase(o.getOrderStatus())).append(",")
                   .append("\"day\":").append(jstr(o.getOrderDate() != null ? df.format(o.getOrderDate()) : "")).append(",")
                   .append("\"customer\":").append(jstr(o.getCustomerId() != null ? o.getCustomerId().getCustomerFullName() : "Khách hàng")).append(",")
                   .append("\"address\":").append(jstr(o.getOrderAddress() != null ? o.getOrderAddress() : "")).append(",")
@@ -514,7 +489,7 @@ public class StoreApiServlet extends HttpServlet {
                 pay.setOrderId(order);
                 pay.setPaymentMethodId(pm);
                 pay.setPaymentAmount(grandTotal);
-                pay.setPaymentStatus(method.contains("Ví") ? "Paid" : "Unpaid");
+                pay.setPaymentStatus(method.contains("Ví") ? "Paid" : "Pending");
                 pay.setPaymentDate(new Date());
                 pay.setTransactionCode("TX" + suffix);
                 pay.setPaymentProvider(method.isEmpty() ? "COD" : method);
@@ -554,36 +529,12 @@ public class StoreApiServlet extends HttpServlet {
             return;
         }
 
-        boolean isStaffOrAdmin = logged.getAdminId() != null || logged.getEmployeeId() != null;
-        if (!isStaffOrAdmin) {
-            String myCusId = logged.getCustomerId() != null ? logged.getCustomerId().getCustomerId() : "";
-            String orderCusId = o.getCustomerId() != null ? o.getCustomerId().getCustomerId() : "";
-            if (!myCusId.equals(orderCusId) || (!"Cancelled".equalsIgnoreCase(nextStatus) && !"Completed".equalsIgnoreCase(nextStatus))) {
-                resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                resp.getWriter().write("{\"ok\":false,\"error\":\"Không có quyền cập nhật trạng thái đơn này.\"}");
-                return;
-            }
-        }
-
         String oldStatus = o.getOrderStatus() != null ? o.getOrderStatus() : "";
         o.setOrderStatus(nextStatus);
         if (logged.getEmployeeId() != null) {
             o.setEmployeeId(logged.getEmployeeId());
         }
         ordersFacade.edit(o);
-
-        // Sync Payment status when order completes or cancels
-        for (Payments pay : paymentsFacade.findAll()) {
-            if (pay.getOrderId() != null && orderId.equals(pay.getOrderId().getOrderId())) {
-                if ("Completed".equalsIgnoreCase(nextStatus) && !"Paid".equalsIgnoreCase(pay.getPaymentStatus())) {
-                    pay.setPaymentStatus("Paid");
-                    paymentsFacade.edit(pay);
-                } else if ("Cancelled".equalsIgnoreCase(nextStatus) && "Paid".equalsIgnoreCase(pay.getPaymentStatus())) {
-                    pay.setPaymentStatus("Refunded");
-                    paymentsFacade.edit(pay);
-                }
-            }
-        }
 
         // If cancelling from non-cancelled state, restore Inventory stock
         if ("Cancelled".equalsIgnoreCase(nextStatus) && !"Cancelled".equalsIgnoreCase(oldStatus)) {

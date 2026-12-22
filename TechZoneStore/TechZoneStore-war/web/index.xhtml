@@ -4,13 +4,13 @@
       lang="vi">
 <h:head>
     <meta charset="UTF-8"/>
-    <meta http-equiv="refresh" content="0; url=#{request.contextPath}/faces/admin/index.xhtml"/>
-    <title>TechZone Store Admin</title>
+    <meta http-equiv="refresh" content="0; url=#{request.contextPath}/store/index.jsp"/>
+    <title>TechZone Store</title>
 </h:head>
 <h:body>
     <p style="font-family:sans-serif; padding:24px;">
-        Đang chuyển hướng tới trang quản trị Admin...
-        <h:link outcome="/login.xhtml" value="Đăng nhập"/>
+        Đang chuyển tới gian hàng TechZone Store...
+        <a href="#{request.contextPath}/store/index.jsp">Xem sản phẩm ngay</a>
     </p>
 </h:body>
 </html>
