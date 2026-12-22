@@ -1,0 +1,669 @@
+package com.TechZoneStore.mbeans;
+
+import com.TechZoneStore.ebeans.*;
+import com.TechZoneStore.sbeans.*;
+import jakarta.annotation.PostConstruct;
+import jakarta.ejb.EJB;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Named;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Quản lý Quy trình 1 (Danh mục, Thương hiệu, Sản phẩm, Cấu hình giá bán)
+ * và Quy trình 2 (Chương trình khuyến mãi / Voucher).
+ */
+@Named("adminCatalogMB")
+@ViewScoped
+public class AdminCatalogMB implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @EJB private CategoriesFacadeLocal categoriesFacade;
+    @EJB private SuppliersFacadeLocal suppliersFacade;
+    @EJB private ProductsFacadeLocal productsFacade;
+    @EJB private InventoryFacadeLocal inventoryFacade;
+    @EJB private PriceHistoryFacadeLocal priceHistoryFacade;
+    @EJB private DiscountsFacadeLocal discountsFacade;
+
+    // --- Category ---
+    private Categories categoryForm = new Categories();
+    private boolean editingCategory;
+    private String categorySearch;
+    private String categoryStatusFilter = "ALL";
+
+    // --- Product ---
+    private String editProductId;
+    private Products productForm = new Products();
+    private boolean editingProduct;
+    private String selectedCategoryId;
+    private String selectedSupplierId;
+    private String searchKeyword;
+    private String filterCategoryId = "ALL";
+    private String filterBrand = "ALL";
+    private String filterProductStatus = "ALL";
+
+    // Additional structured spec fields merged cleanly with productDescription
+    private String specVariant; // RAM / ROM / Màu sắc
+    private String specDetails; // Thông số kỹ thuật
+
+    // --- Discount / Voucher ---
+    private Discounts discountForm = new Discounts();
+    private boolean editingDiscount;
+    private String startDateStr;
+    private String endDateStr;
+    private String voucherSearch;
+    private String voucherStatusFilter = "ALL";
+    private String voucherTypeFilter = "ALL";
+    private String conflictWarning;
+
+    @PostConstruct
+    public void init() {
+        productForm.setActive(true);
+        productForm.setIsSerialized(true);
+        discountForm.setDiscountType("PERCENT");
+        discountForm.setMinOrderAmount(BigDecimal.ZERO);
+        discountForm.setUsageLimit(100);
+        discountForm.setActive(true);
+    }
+
+    // ==================== CATEGORIES ====================
+
+    public List<Categories> getAllCategories() {
+        return categoriesFacade.findAll();
+    }
+
+    public List<Categories> getFilteredCategories() {
+        String kw = categorySearch != null ? categorySearch.trim().toLowerCase() : "";
+        return categoriesFacade.findAll().stream()
+                .filter(c -> kw.isEmpty()
+                        || (c.getCategoryName() != null && c.getCategoryName().toLowerCase().contains(kw))
+                        || (c.getCategoryId() != null && c.getCategoryId().toLowerCase().contains(kw)))
+                .filter(c -> "ALL".equals(categoryStatusFilter)
+                        || ("ACTIVE".equals(categoryStatusFilter) && c.getActive())
+                        || ("INACTIVE".equals(categoryStatusFilter) && !c.getActive()))
+                .collect(Collectors.toList());
+    }
+
+    public List<Suppliers> getAllSuppliers() {
+        return suppliersFacade.findAll();
+    }
+
+    public long countProductsInCategory(String categoryId) {
+        if (categoryId == null) return 0;
+        return productsFacade.findAll().stream()
+                .filter(p -> p.getCategoryId() != null && categoryId.equals(p.getCategoryId().getCategoryId()))
+                .count();
+    }
+
+    public void saveCategory() {
+        try {
+            if (categoryForm.getCategoryName() == null || categoryForm.getCategoryName().isBlank()) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên danh mục.");
+                return;
+            }
+            String cleanName = categoryForm.getCategoryName().trim();
+            categoryForm.setCategoryName(cleanName);
+
+            if (!editingCategory) {
+                String catId = categoryForm.getCategoryId();
+                if (catId == null || catId.isBlank()) {
+                    catId = "CT" + String.format("%05d", System.currentTimeMillis() % 100000L);
+                } else {
+                    catId = catId.trim().toUpperCase();
+                }
+                if (catId.length() > 10) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã danh mục tối đa 10 ký tự.");
+                    return;
+                }
+                if (categoriesFacade.find(catId) != null) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã danh mục '" + catId + "' đã tồn tại. Vui lòng nhập mã khác.");
+                    return;
+                }
+                for (Categories existing : categoriesFacade.findAll()) {
+                    if (existing.getCategoryName() != null && existing.getCategoryName().equalsIgnoreCase(cleanName)) {
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Tên danh mục '" + cleanName + "' đã tồn tại.");
+                        return;
+                    }
+                }
+                categoryForm.setCategoryId(catId);
+                categoryForm.setActive(true);
+                categoriesFacade.create(categoryForm);
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã tạo danh mục mới: " + cleanName + " (" + catId + ").");
+            } else {
+                categoriesFacade.edit(categoryForm);
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật danh mục: " + cleanName + ".");
+            }
+            cancelCategoryEdit();
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu danh mục: " + e.getMessage());
+        }
+    }
+
+    public void editCategory(Categories c) {
+        this.categoryForm = c;
+        this.editingCategory = true;
+    }
+
+    public void cancelCategoryEdit() {
+        this.categoryForm = new Categories();
+        this.categoryForm.setActive(true);
+        this.editingCategory = false;
+    }
+
+    public void toggleCategory(Categories c) {
+        c.setActive(!c.getActive());
+        categoriesFacade.edit(c);
+        addMsg(FacesMessage.SEVERITY_INFO, c.getActive()
+                ? "Đã kích hoạt danh mục " + c.getCategoryName()
+                : "Đã ẩn danh mục " + c.getCategoryName());
+    }
+
+    public void deleteCategory(Categories c) {
+        long used = countProductsInCategory(c.getCategoryId());
+        if (used > 0) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa danh mục '" + c.getCategoryName()
+                    + "' vì đang có " + used + " sản phẩm thuộc danh mục này. Hãy ẩn danh mục thay vì xóa.");
+            return;
+        }
+        try {
+            categoriesFacade.remove(c);
+            addMsg(FacesMessage.SEVERITY_INFO, "Đã xóa danh mục " + c.getCategoryName());
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa danh mục: " + e.getMessage());
+        }
+    }
+
+    // ==================== PRODUCTS & PRICING ====================
+
+    public List<String> getDistinctBrands() {
+        return productsFacade.findAll().stream()
+                .map(Products::getBrandName)
+                .filter(b -> b != null && !b.isBlank())
+                .map(String::trim)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    public long countProductsByBrand(String brand) {
+        if (brand == null) return 0;
+        return productsFacade.findAll().stream()
+                .filter(p -> p.getBrandName() != null && p.getBrandName().equalsIgnoreCase(brand))
+                .count();
+    }
+
+    public List<Products> getAdminProducts() {
+        String kw = searchKeyword != null ? searchKeyword.trim().toLowerCase() : "";
+        return productsFacade.findAll().stream()
+                .filter(p -> kw.isEmpty()
+                        || (p.getProductName() != null && p.getProductName().toLowerCase().contains(kw))
+                        || (p.getBrandName() != null && p.getBrandName().toLowerCase().contains(kw))
+                        || (p.getProductId() != null && p.getProductId().toLowerCase().contains(kw)))
+                .filter(p -> filterCategoryId == null || "ALL".equals(filterCategoryId)
+                        || (p.getCategoryId() != null && filterCategoryId.equals(p.getCategoryId().getCategoryId())))
+                .filter(p -> filterBrand == null || "ALL".equals(filterBrand)
+                        || (p.getBrandName() != null && filterBrand.equalsIgnoreCase(p.getBrandName())))
+                .filter(p -> "ALL".equals(filterProductStatus)
+                        || ("ACTIVE".equals(filterProductStatus) && p.getActive())
+                        || ("INACTIVE".equals(filterProductStatus) && !p.getActive()))
+                .collect(Collectors.toList());
+    }
+
+    public int getProductStock(Products p) {
+        if (p == null || p.getProductId() == null) return 0;
+        if (p.getInventory() != null) return p.getInventory().getInStock();
+        for (Inventory inv : inventoryFacade.findAll()) {
+            if (inv.getProductId() != null && p.getProductId().equals(inv.getProductId().getProductId())) {
+                return inv.getInStock();
+            }
+        }
+        return 0;
+    }
+
+    public void loadProductForEdit() {
+        if (editProductId != null && !editProductId.isBlank()) {
+            Products found = productsFacade.find(editProductId);
+            if (found != null) {
+                this.productForm = found;
+                this.editingProduct = true;
+                this.selectedCategoryId = found.getCategoryId() != null ? found.getCategoryId().getCategoryId() : null;
+                this.selectedSupplierId = found.getSupplierId() != null ? found.getSupplierId().getSupplierId() : null;
+                parseStructuredDescription(found.getProductDescription());
+            }
+        } else if (!editingProduct) {
+            if (productForm.getProductId() == null) {
+                productForm.setActive(true);
+                productForm.setIsSerialized(true);
+            }
+        }
+    }
+
+    private void parseStructuredDescription(String desc) {
+        if (desc == null) {
+            specVariant = "";
+            specDetails = "";
+            return;
+        }
+        if (desc.startsWith("[Phiên bản:")) {
+            int closeIdx = desc.indexOf("]");
+            if (closeIdx > 0) {
+                specVariant = desc.substring("[Phiên bản:".length(), closeIdx).trim();
+                specDetails = desc.substring(closeIdx + 1).trim();
+                return;
+            }
+        }
+        specVariant = "";
+        specDetails = desc;
+    }
+
+    public String saveProduct() {
+        try {
+            // 1. Validate required fields (Quy trình 1)
+            if (productForm.getProductName() == null || productForm.getProductName().isBlank()) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên sản phẩm.");
+                return null;
+            }
+            if (productForm.getBrandName() == null || productForm.getBrandName().isBlank()) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập thương hiệu sản phẩm.");
+                return null;
+            }
+            if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Giá niêm yết / giá bán phải lớn hơn 0 VNĐ.");
+                return null;
+            }
+
+            Categories cat = (selectedCategoryId != null && !selectedCategoryId.isBlank())
+                    ? categoriesFacade.find(selectedCategoryId) : null;
+            if (cat == null) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn danh mục sản phẩm (tạo mới ở mục Danh mục nếu chưa có).");
+                return null;
+            }
+            Suppliers sup = (selectedSupplierId != null && !selectedSupplierId.isBlank())
+                    ? suppliersFacade.find(selectedSupplierId) : null;
+            if (sup == null) {
+                List<Suppliers> allSup = suppliersFacade.findAll();
+                if (!allSup.isEmpty()) {
+                    sup = allSup.get(0);
+                } else {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn nhà cung cấp cho sản phẩm.");
+                    return null;
+                }
+            }
+
+            // Combine structured variant + spec description cleanly
+            StringBuilder fullDesc = new StringBuilder();
+            if (specVariant != null && !specVariant.isBlank()) {
+                fullDesc.append("[Phiên bản: ").append(specVariant.trim()).append("] ");
+            }
+            if (specDetails != null && !specDetails.isBlank()) {
+                fullDesc.append(specDetails.trim());
+            } else if (productForm.getProductDescription() != null) {
+                fullDesc.append(productForm.getProductDescription().trim());
+            }
+            productForm.setProductDescription(fullDesc.toString().trim());
+            productForm.setProductName(productForm.getProductName().trim());
+            productForm.setBrandName(productForm.getBrandName().trim());
+            productForm.setCategoryId(cat);
+            productForm.setSupplierId(sup);
+
+            if (!editingProduct) {
+                String pid = productForm.getProductId();
+                if (pid == null || pid.isBlank()) {
+                    pid = "PR" + String.format("%06d", System.currentTimeMillis() % 1000000L);
+                } else {
+                    pid = pid.trim().toUpperCase();
+                }
+                if (pid.length() > 15) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã sản phẩm tối đa 15 ký tự.");
+                    return null;
+                }
+                // Quy trình 1: Rẽ nhánh nếu trùng mã sản phẩm thì báo lỗi để chỉnh sửa
+                if (productsFacade.find(pid) != null) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã sản phẩm '" + pid + "' đã tồn tại trong hệ thống. Vui lòng nhập mã khác.");
+                    return null;
+                }
+                productForm.setProductId(pid);
+                productForm.setApprovalStatus("Approved");
+                productForm.setApprovalAt(new Date());
+                productsFacade.create(productForm);
+
+                Inventory inv = new Inventory();
+                inv.setInventoryId("IN" + String.format("%06d", System.currentTimeMillis() % 1000000L));
+                inv.setProductId(productForm);
+                inv.setInStock(0);
+                inv.setReservedStock(0);
+                inv.setUpdatedAt(new Date());
+                inventoryFacade.create(inv);
+
+                FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã lưu sản phẩm mới '" + productForm.getProductName()
+                        + "' (" + pid + ") — Trạng thái: " + (productForm.getActive() ? "Đang kinh doanh" : "Ẩn / Ngừng kinh doanh") + ".");
+            } else {
+                Products old = productsFacade.find(productForm.getProductId());
+                if (old != null && old.getSellingPrice() != null && productForm.getSellingPrice() != null
+                        && old.getSellingPrice().compareTo(productForm.getSellingPrice()) != 0) {
+                    PriceHistory ph = new PriceHistory();
+                    ph.setHistoryId("PH" + String.format("%06d", System.currentTimeMillis() % 1000000L));
+                    ph.setProductId(productForm);
+                    ph.setOldPrice(old.getSellingPrice());
+                    ph.setNewPrice(productForm.getSellingPrice());
+                    ph.setDayApply(new Date());
+                    ph.setApprovalStatus("Approved");
+                    priceHistoryFacade.create(ph);
+                }
+                if (productForm.getApprovalStatus() == null || productForm.getApprovalStatus().isBlank()) {
+                    productForm.setApprovalStatus("Approved");
+                }
+                productsFacade.edit(productForm);
+
+                FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật sản phẩm '" + productForm.getProductName() + "' lên gian hàng.");
+            }
+            return "/admin/products.xhtml?faces-redirect=true";
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu sản phẩm: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public void toggleProduct(Products p) {
+        p.setActive(!p.getActive());
+        productsFacade.edit(p);
+        addMsg(FacesMessage.SEVERITY_INFO, p.getActive()
+                ? "Sản phẩm '" + p.getProductName() + "' đã chuyển sang Đang kinh doanh."
+                : "Sản phẩm '" + p.getProductName() + "' đã chuyển sang Ẩn / Ngừng kinh doanh.");
+    }
+
+    public List<PriceHistory> getProductPriceHistories() {
+        if (!editingProduct || productForm.getProductId() == null) return Collections.emptyList();
+        return priceHistoryFacade.findAll().stream()
+                .filter(ph -> ph.getProductId() != null && productForm.getProductId().equals(ph.getProductId().getProductId()))
+                .sorted(Comparator.comparing(PriceHistory::getDayApply, Comparator.nullsLast(Comparator.reverseOrder())))
+                .collect(Collectors.toList());
+    }
+
+    // ==================== DISCOUNTS / VOUCHERS (QUY TRÌNH 2) ====================
+
+    public List<Discounts> getAllDiscounts() {
+        return discountsFacade.findAll();
+    }
+
+    public List<Discounts> getFilteredDiscounts() {
+        String kw = voucherSearch != null ? voucherSearch.trim().toLowerCase() : "";
+        return discountsFacade.findAll().stream()
+                .filter(d -> kw.isEmpty()
+                        || (d.getDiscountCode() != null && d.getDiscountCode().toLowerCase().contains(kw))
+                        || (d.getDiscountDescription() != null && d.getDiscountDescription().toLowerCase().contains(kw)))
+                .filter(d -> "ALL".equals(voucherTypeFilter)
+                        || (d.getDiscountType() != null && voucherTypeFilter.equalsIgnoreCase(d.getDiscountType())))
+                .filter(d -> "ALL".equals(voucherStatusFilter)
+                        || voucherStatusFilter.equals(getDiscountStatusCode(d)))
+                .collect(Collectors.toList());
+    }
+
+    public String getDiscountStatusCode(Discounts d) {
+        if (d == null) return "PAUSED";
+        Date now = new Date();
+        if (!d.getActive()) return "PAUSED";
+        if (d.getEndDate() != null && now.after(d.getEndDate())) return "ENDED";
+        if (d.getStartDate() != null && now.before(d.getStartDate())) return "UPCOMING";
+        return "RUNNING";
+    }
+
+    public String getDiscountStatusLabel(Discounts d) {
+        switch (getDiscountStatusCode(d)) {
+            case "RUNNING": return "Đang diễn ra";
+            case "UPCOMING": return "Sắp diễn ra";
+            case "ENDED": return "Đã kết thúc";
+            default: return "Tạm ngừng / Nháp";
+        }
+    }
+
+    public String getDiscountTypeLabel(String type) {
+        if (type == null) return "Khác";
+        switch (type.toUpperCase()) {
+            case "PERCENT": return "Giảm theo %";
+            case "FIXED": return "Giảm tiền mặt";
+            case "ACCESSORY_BUNDLE": return "Giảm phụ kiện mua kèm";
+            default: return type;
+        }
+    }
+
+    public void checkVoucherConflict() {
+        conflictWarning = detectConflictMessage(discountForm, startDateStr, endDateStr);
+        if (conflictWarning == null) {
+            addMsg(FacesMessage.SEVERITY_INFO, "Không phát hiện xung đột với các chương trình khuyến mãi đang hoạt động.");
+        } else {
+            addMsg(FacesMessage.SEVERITY_WARN, conflictWarning);
+        }
+    }
+
+    private String detectConflictMessage(Discounts candidate, String startStr, String endStr) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date start = (startStr != null && !startStr.isBlank()) ? sdf.parse(startStr) : candidate.getStartDate();
+            Date end = (endStr != null && !endStr.isBlank()) ? sdf.parse(endStr) : candidate.getEndDate();
+            if (start == null || end == null) return null;
+
+            String candCode = candidate.getDiscountCode() != null ? candidate.getDiscountCode().trim().toUpperCase() : "";
+            String candType = candidate.getDiscountType() != null ? candidate.getDiscountType().trim().toUpperCase() : "";
+
+            for (Discounts existing : discountsFacade.findAll()) {
+                if (editingDiscount && existing.getDiscountId().equals(candidate.getDiscountId())) continue;
+                if (!candCode.isEmpty() && existing.getDiscountCode() != null
+                        && existing.getDiscountCode().equalsIgnoreCase(candCode)) {
+                    return "Trùng mã khuyến mãi '" + candCode + "' đã tồn tại trên hệ thống.";
+                }
+                if (existing.getActive() && existing.getStartDate() != null && existing.getEndDate() != null) {
+                    boolean overlaps = !end.before(existing.getStartDate()) && !start.after(existing.getEndDate());
+                    if (overlaps && existing.getDiscountType() != null
+                            && existing.getDiscountType().equalsIgnoreCase(candType)) {
+                        return "Cảnh báo xung đột thời gian: Chiến dịch '" + existing.getDiscountCode()
+                                + "' cùng loại ưu đãi (" + getDiscountTypeLabel(candType)
+                                + ") đang hoạt động trong khoảng thời gian trùng lắp.";
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    public void saveDiscountAsDraft() {
+        saveDiscountInternal(false);
+    }
+
+    public void saveDiscount() {
+        saveDiscountInternal(true);
+    }
+
+    private void saveDiscountInternal(boolean publishNow) {
+        try {
+            conflictWarning = null;
+            if (discountForm.getDiscountCode() == null || discountForm.getDiscountCode().isBlank()) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập mã Voucher.");
+                return;
+            }
+            if (discountForm.getDiscountDescription() == null || discountForm.getDiscountDescription().isBlank()) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên / mô tả chương trình khuyến mãi.");
+                return;
+            }
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date start = (startDateStr != null && !startDateStr.isBlank())
+                    ? sdf.parse(startDateStr)
+                    : (discountForm.getStartDate() != null ? discountForm.getStartDate() : new Date());
+            Date end = (endDateStr != null && !endDateStr.isBlank())
+                    ? sdf.parse(endDateStr)
+                    : (discountForm.getEndDate() != null ? discountForm.getEndDate()
+                        : new Date(System.currentTimeMillis() + 30L * 86400000L));
+
+            if (end.before(start)) {
+                addMsg(FacesMessage.SEVERITY_ERROR, "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.");
+                return;
+            }
+
+            String type = discountForm.getDiscountType() != null ? discountForm.getDiscountType().trim().toUpperCase() : "PERCENT";
+            if ("PERCENT".equals(type) || "ACCESSORY_BUNDLE".equals(type)) {
+                if (discountForm.getDiscountPercent() == null
+                        || discountForm.getDiscountPercent().compareTo(BigDecimal.ZERO) <= 0
+                        || discountForm.getDiscountPercent().compareTo(BigDecimal.valueOf(100)) > 0) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mức giảm theo phần trăm phải nằm trong khoảng 1% – 100%.");
+                    return;
+                }
+                discountForm.setDiscountAmount(null);
+            } else {
+                if (discountForm.getDiscountAmount() == null || discountForm.getDiscountAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Số tiền giảm trực tiếp phải lớn hơn 0 VNĐ.");
+                    return;
+                }
+                discountForm.setDiscountPercent(null);
+            }
+
+            if (discountForm.getMinOrderAmount() == null) discountForm.setMinOrderAmount(BigDecimal.ZERO);
+            if (discountForm.getUsageLimit() <= 0) discountForm.setUsageLimit(100);
+
+            discountForm.setDiscountCode(discountForm.getDiscountCode().trim().toUpperCase());
+            discountForm.setDiscountDescription(discountForm.getDiscountDescription().trim());
+            discountForm.setDiscountType(type);
+            discountForm.setStartDate(start);
+            discountForm.setEndDate(end);
+
+            // Check duplicate code strictly
+            for (Discounts existing : discountsFacade.findAll()) {
+                if (editingDiscount && existing.getDiscountId().equals(discountForm.getDiscountId())) continue;
+                if (existing.getDiscountCode() != null
+                        && existing.getDiscountCode().equalsIgnoreCase(discountForm.getDiscountCode())) {
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã khuyến mãi '" + discountForm.getDiscountCode() + "' đã tồn tại.");
+                    return;
+                }
+            }
+
+            // Warn if overlapping active campaign when publishing
+            if (publishNow) {
+                String overlap = detectConflictMessage(discountForm, startDateStr, endDateStr);
+                if (overlap != null) {
+                    conflictWarning = overlap;
+                    addMsg(FacesMessage.SEVERITY_WARN, overlap + " (Chương trình vẫn được lưu, vui lòng kiểm tra lại mức ưu tiên).");
+                }
+            }
+
+            discountForm.setActive(publishNow);
+            if (!editingDiscount) {
+                discountForm.setDiscountId("DC" + String.format("%06d", System.currentTimeMillis() % 1000000L));
+                discountForm.setUsedCount(0);
+                discountsFacade.create(discountForm);
+                addMsg(FacesMessage.SEVERITY_INFO, publishNow
+                        ? "Đã phát hành chương trình khuyến mãi: " + discountForm.getDiscountCode()
+                        : "Đã lưu bản nháp chương trình: " + discountForm.getDiscountCode());
+            } else {
+                discountsFacade.edit(discountForm);
+                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật chương trình khuyến mãi: " + discountForm.getDiscountCode());
+            }
+            cancelDiscountEdit();
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu chương trình khuyến mãi: " + e.getMessage());
+        }
+    }
+
+    public void editDiscount(Discounts d) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        this.discountForm = d;
+        this.editingDiscount = true;
+        this.startDateStr = d.getStartDate() != null ? sdf.format(d.getStartDate()) : "";
+        this.endDateStr = d.getEndDate() != null ? sdf.format(d.getEndDate()) : "";
+        this.conflictWarning = null;
+    }
+
+    public void cancelDiscountEdit() {
+        this.discountForm = new Discounts();
+        this.discountForm.setDiscountType("PERCENT");
+        this.discountForm.setMinOrderAmount(BigDecimal.ZERO);
+        this.discountForm.setUsageLimit(100);
+        this.discountForm.setActive(true);
+        this.editingDiscount = false;
+        this.startDateStr = null;
+        this.endDateStr = null;
+        this.conflictWarning = null;
+    }
+
+    public void toggleDiscount(Discounts d) {
+        d.setActive(!d.getActive());
+        discountsFacade.edit(d);
+        addMsg(FacesMessage.SEVERITY_INFO, d.getActive()
+                ? "Đã phát hành / kích hoạt mã " + d.getDiscountCode()
+                : "Đã tạm ngừng mã khuyến mãi " + d.getDiscountCode());
+    }
+
+    public void deleteDiscount(Discounts d) {
+        if (d.getUsedCount() > 0) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa mã '" + d.getDiscountCode()
+                    + "' vì đã có " + d.getUsedCount() + " lượt sử dụng. Hãy chọn Tạm ngừng.");
+            return;
+        }
+        try {
+            discountsFacade.remove(d);
+            addMsg(FacesMessage.SEVERITY_INFO, "Đã xóa chương trình khuyến mãi " + d.getDiscountCode());
+        } catch (Exception e) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa mã khuyến mãi: " + e.getMessage());
+        }
+    }
+
+    private void addMsg(FacesMessage.Severity sev, String text) {
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(sev, text, null));
+    }
+
+    // ==================== GETTERS & SETTERS ====================
+
+    public Categories getCategoryForm() { return categoryForm; }
+    public void setCategoryForm(Categories categoryForm) { this.categoryForm = categoryForm; }
+    public boolean isEditingCategory() { return editingCategory; }
+    public String getCategorySearch() { return categorySearch; }
+    public void setCategorySearch(String categorySearch) { this.categorySearch = categorySearch; }
+    public String getCategoryStatusFilter() { return categoryStatusFilter; }
+    public void setCategoryStatusFilter(String categoryStatusFilter) { this.categoryStatusFilter = categoryStatusFilter; }
+
+    public String getEditProductId() { return editProductId; }
+    public void setEditProductId(String editProductId) { this.editProductId = editProductId; }
+    public Products getProductForm() { return productForm; }
+    public void setProductForm(Products productForm) { this.productForm = productForm; }
+    public boolean isEditingProduct() { return editingProduct; }
+    public String getSelectedCategoryId() { return selectedCategoryId; }
+    public void setSelectedCategoryId(String selectedCategoryId) { this.selectedCategoryId = selectedCategoryId; }
+    public String getSelectedSupplierId() { return selectedSupplierId; }
+    public void setSelectedSupplierId(String selectedSupplierId) { this.selectedSupplierId = selectedSupplierId; }
+    public String getSearchKeyword() { return searchKeyword; }
+    public void setSearchKeyword(String searchKeyword) { this.searchKeyword = searchKeyword; }
+    public String getFilterCategoryId() { return filterCategoryId; }
+    public void setFilterCategoryId(String filterCategoryId) { this.filterCategoryId = filterCategoryId; }
+    public String getFilterBrand() { return filterBrand; }
+    public void setFilterBrand(String filterBrand) { this.filterBrand = filterBrand; }
+    public String getFilterProductStatus() { return filterProductStatus; }
+    public void setFilterProductStatus(String filterProductStatus) { this.filterProductStatus = filterProductStatus; }
+    public String getSpecVariant() { return specVariant; }
+    public void setSpecVariant(String specVariant) { this.specVariant = specVariant; }
+    public String getSpecDetails() { return specDetails; }
+    public void setSpecDetails(String specDetails) { this.specDetails = specDetails; }
+
+    public Discounts getDiscountForm() { return discountForm; }
+    public void setDiscountForm(Discounts discountForm) { this.discountForm = discountForm; }
+    public boolean isEditingDiscount() { return editingDiscount; }
+    public String getStartDateStr() { return startDateStr; }
+    public void setStartDateStr(String startDateStr) { this.startDateStr = startDateStr; }
+    public String getEndDateStr() { return endDateStr; }
+    public void setEndDateStr(String endDateStr) { this.endDateStr = endDateStr; }
+    public String getVoucherSearch() { return voucherSearch; }
+    public void setVoucherSearch(String voucherSearch) { this.voucherSearch = voucherSearch; }
+    public String getVoucherStatusFilter() { return voucherStatusFilter; }
+    public void setVoucherStatusFilter(String voucherStatusFilter) { this.voucherStatusFilter = voucherStatusFilter; }
+    public String getVoucherTypeFilter() { return voucherTypeFilter; }
+    public void setVoucherTypeFilter(String voucherTypeFilter) { this.voucherTypeFilter = voucherTypeFilter; }
+    public String getConflictWarning() { return conflictWarning; }
+}

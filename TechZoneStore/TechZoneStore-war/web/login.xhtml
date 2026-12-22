@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="vi">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Đăng nhập — TechZone Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.24.0/dist/tabler-icons.min.css"/>
+    <link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/techzone-icon.png"/>
+    <h:outputStylesheet library="css" name="mantine-admin.css"/>
+</h:head>
+<h:body>
+    <div class="tz-login-bg">
+        <div class="tz-login-card">
+            <!-- Top-right subtle blue decorative curve -->
+            <span class="tz-corner-curve" aria-hidden="true"></span>
+
+            <!-- LEFT CURVED BLUE PANEL -->
+            <div class="tz-login-left">
+                <div class="tz-left-inner">
+                    <div class="tz-logo-circle">
+                        <h:graphicImage library="images" name="techzone-logo.png" alt="TechZone Store" styleClass="tz-logo-img"/>
+                    </div>
+                    <div class="tz-brand-caption">TechZone Store</div>
+
+                    <h2 class="tz-welcome-back">Chào mừng trở lại!</h2>
+                    <p class="tz-welcome-sub">
+                        Chưa có tài khoản? Tạo tài khoản mới để bắt đầu trải nghiệm.
+                    </p>
+
+                    <h:link outcome="/register.xhtml" styleClass="tz-pill-outline">
+                        ĐĂNG KÝ
+                    </h:link>
+                </div>
+                <span class="tz-bottom-cutout" aria-hidden="true"></span>
+            </div>
+
+            <!-- RIGHT WHITE LOGIN FORM PANEL -->
+            <div class="tz-login-right">
+                <div class="tz-form-box">
+                    <h1 class="tz-form-heading">Xin chào</h1>
+                    <p class="tz-form-sub">Đăng nhập vào tài khoản của bạn để tiếp tục</p>
+
+                    <h:panelGroup rendered="#{param.locked eq '1'}" layout="block" styleClass="m-alert warn" style="text-align:left;">
+                        <i class="ti ti-lock" style="font-size:17px;"></i>
+                        <span>Tài khoản đã bị vô hiệu hóa và phiên đăng nhập đã bị thu hồi.</span>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{param.denied eq '1'}" layout="block" styleClass="m-alert warn" style="text-align:left;">
+                        <i class="ti ti-shield-x" style="font-size:17px;"></i>
+                        <span>Tài khoản không có quyền truy cập khu vực quản trị.</span>
+                    </h:panelGroup>
+
+                    <h:messages globalOnly="false"
+                                styleClass="m-messages"
+                                infoClass="m-msg-info"
+                                warnClass="m-msg-warn"
+                                errorClass="m-msg-error"
+                                style="text-align:left;"/>
+
+                    <h:form id="loginForm">
+                        <div class="tz-pill-field">
+                            <i class="ti ti-user"></i>
+                            <h:inputText id="username" value="#{authMB.username}" styleClass="tz-pill-input"
+                                         required="true" requiredMessage="Vui lòng nhập tên đăng nhập hoặc email.">
+                                <f:passThroughAttribute name="placeholder" value="Tên đăng nhập hoặc Email"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="tz-pill-field">
+                            <i class="ti ti-lock"></i>
+                            <h:inputSecret id="password" value="#{authMB.password}" styleClass="tz-pill-input"
+                                           required="true" requiredMessage="Vui lòng nhập mật khẩu.">
+                                <f:passThroughAttribute name="placeholder" value="Mật khẩu"/>
+                            </h:inputSecret>
+                        </div>
+
+                        <div class="tz-forgot-row">
+                            <a href="javascript:void(0)" onclick="alert('Vui lòng liên hệ Quản trị viên hệ thống để cấp lại mật khẩu.');">
+                                Quên mật khẩu?
+                            </a>
+                        </div>
+
+                        <div class="tz-submit-row">
+                            <h:commandLink action="#{authMB.login}" styleClass="tz-pill-submit">
+                                <span>ĐĂNG NHẬP</span>
+                            </h:commandLink>
+                        </div>
+
+                        <div class="tz-switch-mobile">
+                            Chưa có tài khoản?
+                            <h:link outcome="/register.xhtml" style="color:#1971C2; font-weight:600;">Đăng ký</h:link>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+    </div>
+</h:body>
+</html>

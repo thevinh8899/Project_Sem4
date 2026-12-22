@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Quản lý Sản phẩm &amp; Giá bán — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Sản phẩm &amp; Giá bán</ui:define>
+    <ui:define name="headerTitle">Quản lý Sản phẩm &amp; Cấu hình Giá bán</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">Danh sách sản phẩm kinh doanh</h2>
+            </div>
+            <div class="m-btn-group">
+                <h:link outcome="/admin/categories.xhtml" styleClass="m-btn m-btn-default">
+                    <i class="ti ti-category-2"></i>
+                    <span>Quản lý danh mục</span>
+                </h:link>
+                <h:link outcome="/admin/product-form.xhtml" styleClass="m-btn m-btn-filled">
+                    <i class="ti ti-plus"></i>
+                    <span>Thêm sản phẩm mới</span>
+                </h:link>
+            </div>
+        </div>
+
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-devices"></i>
+                    Kho danh mục sản phẩm
+                </h3>
+                <span class="m-badge m-badge-blue">Hiển thị: #{adminCatalogMB.adminProducts.size()} sản phẩm</span>
+            </div>
+
+            <!-- FILTER BAR -->
+            <h:form id="productFilterForm" styleClass="m-filter-bar">
+                <div class="m-input-icon-wrap">
+                    <i class="ti ti-search"></i>
+                    <h:inputText value="#{adminCatalogMB.searchKeyword}" styleClass="m-input">
+                        <f:passThroughAttribute name="placeholder" value="Tìm theo tên máy, mã SP hoặc hãng..."/>
+                    </h:inputText>
+                </div>
+                <h:selectOneMenu value="#{adminCatalogMB.filterCategoryId}" styleClass="m-select">
+                    <f:selectItem itemValue="ALL" itemLabel="Tất cả danh mục"/>
+                    <f:selectItems value="#{adminCatalogMB.allCategories}" var="c"
+                                   itemValue="#{c.categoryId}" itemLabel="#{c.categoryName}"/>
+                </h:selectOneMenu>
+                <h:selectOneMenu value="#{adminCatalogMB.filterBrand}" styleClass="m-select">
+                    <f:selectItem itemValue="ALL" itemLabel="Tất cả thương hiệu"/>
+                    <f:selectItems value="#{adminCatalogMB.distinctBrands}" var="b"
+                                   itemValue="#{b}" itemLabel="#{b}"/>
+                </h:selectOneMenu>
+                <h:selectOneMenu value="#{adminCatalogMB.filterProductStatus}" styleClass="m-select">
+                    <f:selectItem itemValue="ALL" itemLabel="Tất cả trạng thái"/>
+                    <f:selectItem itemValue="ACTIVE" itemLabel="Đang kinh doanh"/>
+                    <f:selectItem itemValue="INACTIVE" itemLabel="Ẩn / Ngừng kinh doanh"/>
+                </h:selectOneMenu>
+                <h:commandLink styleClass="m-btn m-btn-light">
+                    <i class="ti ti-filter"></i>
+                    <span>Lọc dữ liệu</span>
+                </h:commandLink>
+            </h:form>
+
+            <!-- PRODUCT TABLE -->
+            <h:form id="productTableForm">
+                <div class="m-table-wrap">
+                    <table class="m-table">
+                        <thead>
+                            <tr>
+                                <th style="width:66px;">Ảnh</th>
+                                <th style="width:105px;">Mã SP</th>
+                                <th>Tên sản phẩm &amp; Phiên bản</th>
+                                <th>Hãng</th>
+                                <th>Danh mục</th>
+                                <th class="m-num">Giá niêm yết</th>
+                                <th class="m-center">Tồn</th>
+                                <th class="m-center">Trạng thái</th>
+                                <th class="m-center" style="width:170px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{adminCatalogMB.adminProducts}" var="p">
+                                <tr>
+                                    <td>
+                                        <h:panelGroup rendered="#{not empty p.imageUrl and (p.imageUrl.startsWith('http') or p.imageUrl.startsWith('/'))}">
+                                            <img src="#{p.imageUrl}" alt="#{p.productName}" class="m-thumb" onerror="handleBrokenImg(this)"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{empty p.imageUrl or (!p.imageUrl.startsWith('http') and !p.imageUrl.startsWith('/'))}">
+                                            <span class="m-thumb-placeholder"><i class="ti ti-device-mobile"></i></span>
+                                        </h:panelGroup>
+                                    </td>
+                                    <td><span class="m-code">#{p.productId}</span></td>
+                                    <td>
+                                        <div style="font-weight:600; color:#212529;">#{p.productName}</div>
+                                        <div style="font-size:12px; color:#868E96; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                            #{empty p.productDescription ? 'Chưa cập nhật mô tả thông số' : p.productDescription}
+                                        </div>
+                                    </td>
+                                    <td><span class="m-badge m-badge-blue">#{p.brandName}</span></td>
+                                    <td>#{p.categoryId != null ? p.categoryId.categoryName : '—'}</td>
+                                    <td class="m-num" style="color:#1864AB;">
+                                        <h:outputText value="#{p.sellingPrice}">
+                                            <f:convertNumber pattern="#,##0"/>
+                                        </h:outputText> đ
+                                    </td>
+                                    <td class="m-center">
+                                        <span class="m-badge #{adminCatalogMB.getProductStock(p) le 5 ? 'm-badge-orange' : 'm-badge-gray'}">
+                                            #{adminCatalogMB.getProductStock(p)}
+                                        </span>
+                                    </td>
+                                    <td class="m-center">
+                                        <h:panelGroup rendered="#{p.active}">
+                                            <span class="m-badge m-badge-green">Đang kinh doanh</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{!p.active}">
+                                            <span class="m-badge m-badge-red">Ẩn / Ngừng KD</span>
+                                        </h:panelGroup>
+                                    </td>
+                                    <td class="m-center">
+                                        <div class="m-table-actions">
+                                            <h:link outcome="/admin/product-form.xhtml" styleClass="m-btn m-btn-light m-btn-xs">
+                                                <f:param name="id" value="#{p.productId}"/>
+                                                <i class="ti ti-edit"></i>
+                                                <span>Sửa</span>
+                                            </h:link>
+                                            <h:commandLink action="#{adminCatalogMB.toggleProduct(p)}"
+                                                           title="#{p.active ? 'Chuyển sang Ẩn / Ngừng kinh doanh' : 'Mở bán lại sản phẩm'}"
+                                                           styleClass="m-action-icon m-action-icon-sm #{p.active ? 'danger' : 'success'}">
+                                                <i class="ti #{p.active ? 'ti-eye-off' : 'ti-check'}"></i>
+                                            </h:commandLink>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                            <h:panelGroup rendered="#{empty adminCatalogMB.adminProducts}">
+                                <tr>
+                                    <td colspan="9" class="m-empty">Chưa có sản phẩm nào phù hợp với điều kiện lọc.</td>
+                                </tr>
+                            </h:panelGroup>
+                        </tbody>
+                    </table>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

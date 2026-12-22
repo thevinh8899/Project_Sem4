@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      lang="vi">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title><ui:insert name="title">Trang quản trị Admin — TechZone Store</ui:insert></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.24.0/dist/tabler-icons.min.css"/>
+    <link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/techzone-icon.png"/>
+    <h:outputStylesheet library="css" name="mantine-admin.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</h:head>
+<h:body styleClass="adm-body">
+    <!-- FULL-WIDTH DARK TOP HEADER (REFERENCE STYLE — TECHZONE BLUE ACCENT) -->
+    <header class="adm-topbar">
+        <div class="adm-topbar-left">
+            <button type="button" class="adm-menu-toggle" onclick="toggleSidebar()" title="Thu gọn / Mở rộng menu">
+                <i class="ti ti-menu-2"></i>
+            </button>
+            <h:link outcome="/admin/index.xhtml" styleClass="adm-brand-link">
+                <span class="adm-brand-badge">
+                    <h:graphicImage library="images" name="techzone-icon.png" alt="TechZone" styleClass="m-brand-logo-img"/>
+                </span>
+                <span class="adm-brand-title">TECHZONE</span>
+            </h:link>
+            <span class="adm-brand-sep"></span>
+            <span class="adm-topbar-section">Trang quản trị Admin</span>
+        </div>
+
+        <div class="adm-topbar-right">
+            <div class="adm-top-search">
+                <i class="ti ti-search"></i>
+                <input type="text" placeholder="Tìm kiếm..." onkeydown="if(event.key==='Enter'){ window.location.href='#{request.contextPath}/faces/admin/products.xhtml'; }"/>
+            </div>
+
+            <h:link outcome="/admin/index.xhtml" styleClass="adm-bell-btn" title="Thông báo hệ thống">
+                <i class="ti ti-bell-filled"></i>
+                <span class="adm-bell-count">#{dashboardMB.lowStockInventories.size() gt 0 ? dashboardMB.lowStockInventories.size() : 3}</span>
+            </h:link>
+
+            <div class="m-user-menu">
+                <button type="button" class="adm-user-btn" onclick="toggleUserDropdown(event)">
+                    <span class="adm-avatar">NV</span>
+                    <span class="adm-user-label">#{empty authMB.displayName ? 'Nguyễn Thế Vinh' : authMB.displayName}</span>
+                    <i class="ti ti-chevron-down" style="font-size:15px; opacity:0.8;"></i>
+                </button>
+                <div id="userDropdown" class="m-user-dropdown">
+                    <div style="padding:8px 11px 10px; border-bottom:1px solid #E9ECEF; margin-bottom:6px;">
+                        <div style="font-weight:700; font-size:13.5px; color:#212529;">
+                            #{empty authMB.displayName ? 'Nguyễn Thế Vinh' : authMB.displayName}
+                        </div>
+                        <div style="font-size:11.5px; color:#868E96;">
+                            #{empty authMB.roleName ? 'Quản trị viên hệ thống' : authMB.roleName}
+                        </div>
+                    </div>
+                    <h:link outcome="/admin/users.xhtml" styleClass="m-dropdown-item">
+                        <i class="ti ti-user-shield"></i> Tài khoản &amp; Phân quyền RBAC
+                    </h:link>
+                    <hr class="m-divider" style="margin:6px 0;"/>
+                    <h:form style="margin:0;">
+                        <h:commandLink action="#{authMB.logout}" styleClass="m-dropdown-item danger">
+                            <i class="ti ti-logout"></i> Đăng xuất hệ thống
+                        </h:commandLink>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="appShell" class="adm-shell">
+        <!-- FIXED DARK LEFT SIDEBAR -->
+        <aside class="adm-sidebar">
+            <nav class="adm-nav">
+                <h:link outcome="/admin/index.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/index.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-home-filled"></i>
+                        <span>Dashboard</span>
+                    </span>
+                </h:link>
+
+                <h:link outcome="/admin/products.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/products.xhtml' or view.viewId eq '/admin/product-form.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-box"></i>
+                        <span>Quản lý sản phẩm</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
+                <h:link outcome="/admin/categories.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/categories.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-folder"></i>
+                        <span>Quản lý danh mục</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
+                <h:link outcome="/admin/vouchers.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/vouchers.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-gift"></i>
+                        <span>Quản lý khuyến mãi</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
+                <h:link outcome="/admin/banners.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/banners.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-photo-edit"></i>
+                        <span>Quản lý Banner</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
+                <h:link outcome="/admin/users.xhtml"
+                        styleClass="adm-nav-item #{view.viewId eq '/admin/users.xhtml' ? 'active' : ''}">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-shield-check"></i>
+                        <span>Quản lý tài khoản</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </h:link>
+
+                <a href="#{request.contextPath}/faces/admin/index.xhtml#reportsSection"
+                   class="adm-nav-item">
+                    <span class="adm-nav-left">
+                        <i class="ti ti-chart-bar"></i>
+                        <span>Thống kê báo cáo</span>
+                    </span>
+                    <i class="ti ti-chevron-right adm-nav-chevron"></i>
+                </a>
+            </nav>
+
+            <!-- BOTTOM SIDEBAR ACTIONS -->
+            <div class="adm-sidebar-bottom">
+                <h:form style="margin:0;">
+                    <h:commandLink action="#{authMB.logout}" styleClass="adm-logout-btn">
+                        <i class="ti ti-logout"></i>
+                        <span>Đăng xuất</span>
+                    </h:commandLink>
+                </h:form>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="adm-main-wrap">
+            <main class="adm-content">
+                <h:messages globalOnly="false"
+                            styleClass="m-messages"
+                            infoClass="m-msg-info"
+                            warnClass="m-msg-warn"
+                            errorClass="m-msg-error"
+                            fatalClass="m-msg-error"/>
+
+                <ui:insert name="content"/>
+            </main>
+        </div>
+    </div>
+
+    <h:outputScript library="js" name="admin-ui.js"/>
+    <ui:insert name="pageScripts"/>
+</h:body>
+</html>

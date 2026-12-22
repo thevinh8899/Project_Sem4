@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Quản lý Tài khoản &amp; Phân quyền RBAC — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Tài khoản &amp; Phân quyền RBAC</ui:define>
+    <ui:define name="headerTitle">Quản lý Tài khoản Nhân sự &amp; Phân quyền RBAC</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">Tài khoản hệ thống &amp; Phân quyền người dùng (RBAC)</h2>
+            </div>
+            <div class="m-btn-group">
+                <span class="m-badge m-badge-green" style="padding:7px 14px; font-size:12.5px;">
+                    <i class="ti ti-user-check"></i> Đang hoạt động: #{adminUserMB.countByStatus(true)}
+                </span>
+                <span class="m-badge m-badge-red" style="padding:7px 14px; font-size:12.5px;">
+                    <i class="ti ti-user-off"></i> Vô hiệu hóa: #{adminUserMB.countByStatus(false)}
+                </span>
+            </div>
+        </div>
+
+        <!-- ROW 1: ACCOUNT FORM & ACCOUNT LIST -->
+        <div class="m-grid-12">
+            <!-- LEFT: CREATE / EDIT STAFF ACCOUNT -->
+            <div class="m-col-4">
+                <div class="m-paper">
+                    <div class="m-paper-header">
+                        <h3 class="m-paper-title">
+                            <i class="ti ti-user-plus"></i>
+                            #{empty adminUserMB.editAccountId ? 'Cấp mới tài khoản nhân sự' : 'Chỉnh sửa tài khoản'}
+                        </h3>
+                    </div>
+
+                    <h:form id="staffForm">
+                        <div class="m-field">
+                            <label class="m-label" for="staffForm:fullName">
+                                Họ và tên nhân sự <span class="m-required">*</span>
+                            </label>
+                            <h:inputText id="fullName" value="#{adminUserMB.fullName}" styleClass="m-input"
+                                         required="true" requiredMessage="Vui lòng nhập họ tên nhân sự.">
+                                <f:passThroughAttribute name="placeholder" value="VD: Trần Minh Khoa"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="staffForm:username">
+                                Tên đăng nhập (Username) <span class="m-required">*</span>
+                            </label>
+                            <h:inputText id="username" value="#{adminUserMB.username}" styleClass="m-input"
+                                         required="true" requiredMessage="Vui lòng nhập tên đăng nhập.">
+                                <f:passThroughAttribute name="placeholder" value="VD: warehouse_khoa"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="staffForm:password">
+                                Mật khẩu #{empty adminUserMB.editAccountId ? '(tối thiểu 6 ký tự)' : '(để trống nếu giữ nguyên)'}
+                            </label>
+                            <h:inputSecret id="password" value="#{adminUserMB.rawPassword}" styleClass="m-input">
+                                <f:passThroughAttribute name="placeholder" value="Nhập mật khẩu truy cập"/>
+                            </h:inputSecret>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="staffForm:roleSelect">
+                                Vai trò hệ thống (RBAC) <span class="m-required">*</span>
+                            </label>
+                            <h:selectOneMenu id="roleSelect" value="#{adminUserMB.selectedRoleId}" styleClass="m-select">
+                                <f:selectItem itemValue="" itemLabel="-- Chọn vai trò --"/>
+                                <f:selectItems value="#{adminUserMB.allRoles}" var="r"
+                                               itemValue="#{r.roleId}" itemLabel="#{r.roleName}"/>
+                            </h:selectOneMenu>
+                            <span class="m-help">Phân biệt rõ Admin, Nhân viên bán hàng và Nhân viên quản lý kho.</span>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="staffForm:position">Chức vụ / Bộ phận</label>
+                            <h:inputText id="position" value="#{adminUserMB.position}" styleClass="m-input">
+                                <f:passThroughAttribute name="placeholder" value="VD: Nhân viên quản lý kho"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-form-grid">
+                            <div class="m-field">
+                                <label class="m-label" for="staffForm:email">Email</label>
+                                <h:inputText id="email" value="#{adminUserMB.email}" styleClass="m-input">
+                                    <f:passThroughAttribute name="placeholder" value="ten@techzone.vn"/>
+                                </h:inputText>
+                            </div>
+                            <div class="m-field">
+                                <label class="m-label" for="staffForm:phone">Số điện thoại</label>
+                                <h:inputText id="phone" value="#{adminUserMB.phone}" styleClass="m-input">
+                                    <f:passThroughAttribute name="placeholder" value="09xxxxxxxx"/>
+                                </h:inputText>
+                            </div>
+                        </div>
+
+                        <div class="m-field" style="margin-top:15px;">
+                            <label class="m-label" for="staffForm:address">Địa chỉ</label>
+                            <h:inputText id="address" value="#{adminUserMB.address}" styleClass="m-input">
+                                <f:passThroughAttribute name="placeholder" value="Quận/Huyện, Tỉnh/Thành phố"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-btn-group" style="margin-top:18px;">
+                            <h:commandLink action="#{adminUserMB.saveStaffAccount}" styleClass="m-btn m-btn-filled">
+                                <i class="ti ti-device-floppy"></i>
+                                <span>#{empty adminUserMB.editAccountId ? 'Cấp tài khoản mới' : 'Lưu cập nhật'}</span>
+                            </h:commandLink>
+                            <h:commandLink action="#{adminUserMB.resetForm}" immediate="true" styleClass="m-btn m-btn-default">
+                                <i class="ti ti-refresh"></i>
+                                <span>Làm mới</span>
+                            </h:commandLink>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- RIGHT: ACCOUNTS TABLE -->
+            <div class="m-col-8">
+                <div class="m-paper">
+                    <div class="m-paper-header">
+                        <h3 class="m-paper-title">
+                            <i class="ti ti-users"></i>
+                            Danh sách tài khoản hệ thống
+                        </h3>
+                        <span class="m-badge m-badge-blue">Hiển thị: #{adminUserMB.accountsList.size()} tài khoản</span>
+                    </div>
+
+                    <h:form id="userFilterForm" styleClass="m-filter-bar">
+                        <div class="m-input-icon-wrap">
+                            <i class="ti ti-search"></i>
+                            <h:inputText value="#{adminUserMB.searchKeyword}" styleClass="m-input">
+                                <f:passThroughAttribute name="placeholder" value="Tìm theo họ tên, username hoặc email..."/>
+                            </h:inputText>
+                        </div>
+                        <h:selectOneMenu value="#{adminUserMB.roleFilter}" styleClass="m-select">
+                            <f:selectItem itemValue="ALL" itemLabel="Tất cả vai trò"/>
+                            <f:selectItems value="#{adminUserMB.allRoles}" var="r"
+                                           itemValue="#{r.roleId}" itemLabel="#{r.roleName}"/>
+                        </h:selectOneMenu>
+                        <h:selectOneMenu value="#{adminUserMB.statusFilter}" styleClass="m-select">
+                            <f:selectItem itemValue="ALL" itemLabel="Tất cả trạng thái"/>
+                            <f:selectItem itemValue="ACTIVE" itemLabel="Đang hoạt động"/>
+                            <f:selectItem itemValue="LOCKED" itemLabel="Vô hiệu hóa"/>
+                        </h:selectOneMenu>
+                        <h:commandLink styleClass="m-btn m-btn-light">
+                            <i class="ti ti-filter"></i>
+                            <span>Lọc</span>
+                        </h:commandLink>
+                    </h:form>
+
+                    <h:form id="userTableForm">
+                        <div class="m-table-wrap">
+                            <table class="m-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã</th>
+                                        <th>Họ tên &amp; Username</th>
+                                        <th>Liên hệ</th>
+                                        <th>Vai trò</th>
+                                        <th class="m-center">Trạng thái</th>
+                                        <th class="m-center" style="width:155px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{adminUserMB.accountsList}" var="acc">
+                                        <tr>
+                                            <td><span class="m-code">#{adminUserMB.getDisplayCode(acc)}</span></td>
+                                            <td>
+                                                <div style="font-weight:600; color:#212529;">#{adminUserMB.getDisplayFullName(acc)}</div>
+                                                <div style="font-size:12px; color:#868E96;">@#{acc.username}</div>
+                                            </td>
+                                            <td style="font-size:12.5px;">
+                                                <div>#{adminUserMB.getDisplayEmail(acc)}</div>
+                                                <div style="color:#868E96;">#{adminUserMB.getDisplayPhone(acc)}</div>
+                                            </td>
+                                            <td>
+                                                <span class="m-badge m-badge-blue">
+                                                    #{acc.roleId != null ? acc.roleId.roleName : 'Chưa gán'}
+                                                </span>
+                                            </td>
+                                            <td class="m-center">
+                                                <h:panelGroup rendered="#{acc.active}">
+                                                    <span class="m-badge m-badge-green">Hoạt động</span>
+                                                </h:panelGroup>
+                                                <h:panelGroup rendered="#{!acc.active}">
+                                                    <span class="m-badge m-badge-red">Vô hiệu hóa</span>
+                                                </h:panelGroup>
+                                            </td>
+                                            <td class="m-center">
+                                                <div class="m-table-actions">
+                                                    <h:commandLink action="#{adminUserMB.editAccount(acc)}"
+                                                                   title="Chỉnh sửa thông tin &amp; vai trò"
+                                                                   styleClass="m-btn m-btn-light m-btn-xs">
+                                                        <i class="ti ti-edit"></i>
+                                                        <span>Sửa</span>
+                                                    </h:commandLink>
+                                                    <h:commandLink action="#{adminUserMB.toggleActive(acc)}"
+                                                                   title="#{acc.active ? 'Khóa tài khoản &amp; thu hồi phiên' : 'Mở khóa tài khoản'}"
+                                                                   onclick="return confirmAction('#{acc.active ? 'Cảnh báo: Chuyển tài khoản này sang Vô hiệu hóa sẽ thu hồi ngay phiên đăng nhập và chặn đăng nhập hệ thống. Tiếp tục?' : 'Xác nhận mở khóa cho tài khoản này?'}');"
+                                                                   styleClass="m-action-icon m-action-icon-sm #{acc.active ? 'danger' : 'success'}">
+                                                        <i class="ti #{acc.active ? 'ti-lock' : 'ti-lock-open'}"></i>
+                                                    </h:commandLink>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                    <h:panelGroup rendered="#{empty adminUserMB.accountsList}">
+                                        <tr>
+                                            <td colspan="6" class="m-empty">Không có tài khoản nào phù hợp với bộ lọc.</td>
+                                        </tr>
+                                    </h:panelGroup>
+                                </tbody>
+                            </table>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 2: RBAC PERMISSION MATRIX -->
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-shield-check"></i>
+                    Ma trận cấu hình phân quyền chức năng (RBAC)
+                </h3>
+            </div>
+
+            <h:form id="rbacMatrixForm">
+                <div class="m-filter-bar" style="justify-content:space-between;">
+                    <div class="m-btn-group">
+                        <label class="m-label" for="rbacMatrixForm:permRoleSelect" style="margin-right:4px;">Chọn vai trò cấu hình:</label>
+                        <h:selectOneMenu id="permRoleSelect" value="#{adminUserMB.selectedPermissionRoleId}" styleClass="m-select">
+                            <f:selectItems value="#{adminUserMB.allRoles}" var="r"
+                                           itemValue="#{r.roleId}" itemLabel="#{r.roleName}"/>
+                        </h:selectOneMenu>
+                        <h:commandLink action="#{adminUserMB.loadPermissionsForSelectedRole}" styleClass="m-btn m-btn-light">
+                            <i class="ti ti-reload"></i>
+                            <span>Tải quyền hiện tại</span>
+                        </h:commandLink>
+                    </div>
+
+                    <h:commandLink action="#{adminUserMB.saveRolePermissions}" styleClass="m-btn m-btn-filled">
+                        <i class="ti ti-shield-check"></i>
+                        <span>Lưu cấu hình phân quyền</span>
+                    </h:commandLink>
+                </div>
+
+                <div class="m-table-wrap">
+                    <table class="m-table">
+                        <thead>
+                            <tr>
+                                <th>Phân hệ chức năng</th>
+                                <th class="m-center" style="width:110px;">Xem</th>
+                                <th class="m-center" style="width:110px;">Thêm</th>
+                                <th class="m-center" style="width:110px;">Sửa</th>
+                                <th class="m-center" style="width:110px;">Xóa</th>
+                                <th class="m-center" style="width:140px;">Xác nhận / Duyệt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{adminUserMB.permissionMatrix}" var="perm">
+                                <tr>
+                                    <td style="font-weight:600; color:#212529;">#{perm.moduleLabel}</td>
+                                    <td class="m-center">
+                                        <h:selectBooleanCheckbox value="#{perm.canView}" style="width:18px; height:18px; accent-color:#228BE6;"/>
+                                    </td>
+                                    <td class="m-center">
+                                        <h:selectBooleanCheckbox value="#{perm.canCreate}" style="width:18px; height:18px; accent-color:#228BE6;"/>
+                                    </td>
+                                    <td class="m-center">
+                                        <h:selectBooleanCheckbox value="#{perm.canEdit}" style="width:18px; height:18px; accent-color:#228BE6;"/>
+                                    </td>
+                                    <td class="m-center">
+                                        <h:selectBooleanCheckbox value="#{perm.canDelete}" style="width:18px; height:18px; accent-color:#228BE6;"/>
+                                    </td>
+                                    <td class="m-center">
+                                        <h:selectBooleanCheckbox value="#{perm.canApprove}" style="width:18px; height:18px; accent-color:#228BE6;"/>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

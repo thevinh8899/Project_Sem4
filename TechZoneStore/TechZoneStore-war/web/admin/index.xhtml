@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Dashboard — TechZone Store Admin</ui:define>
+
+    <ui:define name="content">
+        <!-- TOP TITLE & DATE RANGE PILL -->
+        <div class="dash-title-bar">
+            <div class="dash-title-left">
+                <i class="ti ti-home-filled"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="dash-date-pill">
+                <i class="ti ti-calendar-event" style="color:#228BE6;"></i>
+                <span>#{dashboardMB.currentMonthRange}</span>
+            </div>
+        </div>
+
+        <!-- ROW 1: 4 PASTEL KPI CARDS WITH CIRCULAR ICON & WATERMARK -->
+        <div class="dash-kpi-4">
+            <div class="dash-kpi-card kpi-amber">
+                <span class="dash-kpi-circle"><i class="ti ti-shopping-cart"></i></span>
+                <div class="dash-kpi-info">
+                    <div class="dash-kpi-label">Tổng doanh thu</div>
+                    <div class="dash-kpi-val">
+                        <h:outputText value="#{dashboardMB.totalRevenue}">
+                            <f:convertNumber pattern="#,##0"/>
+                        </h:outputText> đ
+                    </div>
+                    <div class="dash-kpi-trend">
+                        &#8593; Lợi nhuận gộp:
+                        <h:outputText value="#{dashboardMB.grossProfit}">
+                            <f:convertNumber pattern="#,##0"/>
+                        </h:outputText> đ
+                    </div>
+                </div>
+                <i class="ti ti-chart-bar dash-kpi-watermark"></i>
+            </div>
+
+            <div class="dash-kpi-card kpi-blue">
+                <span class="dash-kpi-circle"><i class="ti ti-clipboard-check"></i></span>
+                <div class="dash-kpi-info">
+                    <div class="dash-kpi-label">Tổng đơn hàng</div>
+                    <div class="dash-kpi-val">#{dashboardMB.totalOrders}</div>
+                    <div class="dash-kpi-trend">&#8593; #{dashboardMB.orderSuccessRate}% đơn thành công</div>
+                </div>
+                <i class="ti ti-shopping-cart dash-kpi-watermark"></i>
+            </div>
+
+            <div class="dash-kpi-card kpi-green">
+                <span class="dash-kpi-circle"><i class="ti ti-users"></i></span>
+                <div class="dash-kpi-info">
+                    <div class="dash-kpi-label">Khách hàng</div>
+                    <div class="dash-kpi-val">#{dashboardMB.totalCustomers}</div>
+                    <div class="dash-kpi-trend">&#8593; #{dashboardMB.totalAccounts} tài khoản hệ thống</div>
+                </div>
+                <i class="ti ti-users-group dash-kpi-watermark"></i>
+            </div>
+
+            <div class="dash-kpi-card kpi-purple">
+                <span class="dash-kpi-circle"><i class="ti ti-package"></i></span>
+                <div class="dash-kpi-info">
+                    <div class="dash-kpi-label">Sản phẩm bán ra</div>
+                    <div class="dash-kpi-val">#{dashboardMB.totalUnitsSold}</div>
+                    <div class="dash-kpi-trend">&#8593; Tồn kho: #{dashboardMB.totalInventoryQty} sản phẩm</div>
+                </div>
+                <i class="ti ti-packages dash-kpi-watermark"></i>
+            </div>
+        </div>
+
+        <!-- ROW 2: REVENUE CHART (LEFT) & RECENT ORDERS (RIGHT) -->
+        <div class="dash-row-mid">
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h3 class="dash-card-title">
+                        <i class="ti ti-chart-histogram"></i>
+                        <span>Biểu đồ doanh thu</span>
+                    </h3>
+
+                    <h:form id="periodForm" style="margin:0;">
+                        <div class="m-segmented">
+                            <h:commandLink action="#{dashboardMB.selectPeriod('month')}"
+                                           styleClass="m-segmented-btn #{dashboardMB.period eq 'month' ? 'active' : ''}">
+                                <span>Theo tháng</span>
+                            </h:commandLink>
+                            <h:commandLink action="#{dashboardMB.selectPeriod('day')}"
+                                           styleClass="m-segmented-btn #{dashboardMB.period eq 'day' ? 'active' : ''}">
+                                <span>Theo ngày</span>
+                            </h:commandLink>
+                            <h:commandLink action="#{dashboardMB.selectPeriod('quarter')}"
+                                           styleClass="m-segmented-btn #{dashboardMB.period eq 'quarter' ? 'active' : ''}">
+                                <span>Theo quý</span>
+                            </h:commandLink>
+                            <h:commandLink action="#{dashboardMB.selectPeriod('year')}"
+                                           styleClass="m-segmented-btn #{dashboardMB.period eq 'year' ? 'active' : ''}">
+                                <span>Theo năm</span>
+                            </h:commandLink>
+                        </div>
+                    </h:form>
+                </div>
+
+                <div class="m-chart-box" style="height:285px;">
+                    <canvas id="revenueCostProfitChart" data-json="#{dashboardMB.revenueChartJson}"></canvas>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h3 class="dash-card-title">
+                        <i class="ti ti-shopping-cart"></i>
+                        <span>Đơn hàng gần đây</span>
+                    </h3>
+                    <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-filled m-btn-xs">
+                        <span>Xem tất cả</span>
+                        <i class="ti ti-arrow-right"></i>
+                    </h:link>
+                </div>
+
+                <div class="m-table-wrap">
+                    <table class="m-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th class="m-num">Tổng tiền</th>
+                                <th class="m-center">Trạng thái</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{dashboardMB.recentOrders}" var="ord">
+                                <tr>
+                                    <td><span class="m-code">#{ord.orderId}</span></td>
+                                    <td style="font-weight:600;">#{ord.customerId != null ? ord.customerId.customerFullName : 'Khách lẻ'}</td>
+                                    <td class="m-num" style="color:#1864AB;">
+                                        <h:outputText value="#{ord.totalAmount}">
+                                            <f:convertNumber pattern="#,##0"/>
+                                        </h:outputText> đ
+                                    </td>
+                                    <td class="m-center">
+                                        <span class="m-badge #{dashboardMB.getOrderStatusBadgeClass(ord.orderStatus)}">
+                                            #{dashboardMB.getOrderStatusVi(ord.orderStatus)}
+                                        </span>
+                                    </td>
+                                    <td style="font-size:12px; color:#495057; white-space:nowrap;">
+                                        <h:outputText value="#{ord.orderDate}">
+                                            <f:convertDateTime pattern="dd/MM HH:mm"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                            <h:panelGroup rendered="#{empty dashboardMB.recentOrders}">
+                                <tr>
+                                    <td colspan="5" class="m-empty">Chưa có đơn hàng nào trong hệ thống.</td>
+                                </tr>
+                            </h:panelGroup>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 3: TOP SELLERS (BAR LIST) | BRAND SHARE (DONUT + LEGEND) | BANNER CARD -->
+        <div class="dash-row-bot">
+            <!-- TOP SELLERS -->
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h3 class="dash-card-title">
+                        <i class="ti ti-star-filled" style="color:#FAB005;"></i>
+                        <span>Sản phẩm bán chạy</span>
+                    </h3>
+                    <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-light m-btn-xs">
+                        <span>Xem tất cả</span>
+                        <i class="ti ti-arrow-right"></i>
+                    </h:link>
+                </div>
+
+                <div class="dash-top-list">
+                    <ui:repeat value="#{dashboardMB.top10Products}" var="item">
+                        <div class="dash-top-row">
+                            <span class="dash-top-rank">#{item.rank}.</span>
+                            <span class="dash-top-thumb">
+                                <i class="ti ti-device-mobile"></i>
+                            </span>
+                            <span class="dash-top-name" title="#{item.productName}">#{item.productName}</span>
+                            <span class="dash-top-qty">#{item.quantity} sản phẩm</span>
+                            <div class="dash-top-bar-track">
+                                <div class="dash-top-bar-fill" style="width:#{item.barPercent}%;"></div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                    <h:panelGroup rendered="#{empty dashboardMB.top10Products}" layout="block" styleClass="m-empty">
+                        Chưa có dữ liệu sản phẩm.
+                    </h:panelGroup>
+                </div>
+            </div>
+
+            <!-- BRAND / CATEGORY SHARE DOUGHNUT -->
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h3 class="dash-card-title">
+                        <i class="ti ti-chart-pie-filled" style="color:#228BE6;"></i>
+                        <span>Thống kê theo hãng</span>
+                    </h3>
+                </div>
+
+                <div class="dash-donut-wrap">
+                    <div class="dash-donut-canvas-box">
+                        <canvas id="brandShareChart" data-json="#{dashboardMB.brandShareChartJson}"></canvas>
+                        <div class="dash-donut-center">
+                            <small>Doanh thu</small>
+                            <strong>#{dashboardMB.compactRevenueLabel}</strong>
+                        </div>
+                    </div>
+
+                    <div class="dash-donut-legend">
+                        <ui:repeat value="#{dashboardMB.brandShareItems}" var="bs">
+                            <div class="dash-legend-row">
+                                <span class="dash-legend-left">
+                                    <span class="dash-legend-dot" style="background:#{bs.color};"></span>
+                                    <span>#{bs.label}</span>
+                                </span>
+                                <strong>#{bs.percent}%</strong>
+                            </div>
+                        </ui:repeat>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT BANNER PROMO CARD -->
+            <div class="dash-banner-card">
+                <div>
+                    <div style="font-size:17px; font-weight:700; line-height:1.3;">Điện thoại &amp; Phụ kiện chính hãng</div>
+                    <div style="margin-top:6px;">
+                        <span class="m-badge" style="background:#FFFFFF; color:#1864AB;">Giá tốt nhất</span>
+                    </div>
+                </div>
+
+                <h:panelGroup rendered="#{not empty adminBannerMB.activeBanners}" layout="block" styleClass="dash-banner-preview">
+                    <img src="#{adminBannerMB.resolveImageSrc(adminBannerMB.activeBanners[0])}" alt="Banner hiện tại"/>
+                </h:panelGroup>
+
+                <h:link outcome="/admin/banners.xhtml" styleClass="adm-store-btn">
+                    <i class="ti ti-photo-edit"></i>
+                    <span>Đổi ảnh Banner</span>
+                </h:link>
+            </div>
+        </div>
+
+        <!-- ROW 4: EMPLOYEE PERFORMANCE & LOW STOCK OPERATIONAL REPORT -->
+        <div id="reportsSection" class="m-grid-12">
+            <div class="m-col-7">
+                <div class="dash-card">
+                    <div class="dash-card-head">
+                        <h3 class="dash-card-title">
+                            <i class="ti ti-users-group"></i>
+                            <span>Hiệu suất làm việc của từng nhân viên</span>
+                        </h3>
+                        <h:link outcome="/admin/users.xhtml" styleClass="m-btn m-btn-light m-btn-xs">
+                            <i class="ti ti-shield-lock"></i>
+                            <span>Quản lý nhân sự</span>
+                        </h:link>
+                    </div>
+                    <div class="m-table-wrap">
+                        <table class="m-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã NV</th>
+                                    <th>Họ tên &amp; Vị trí</th>
+                                    <th class="m-num">Đơn xử lý</th>
+                                    <th class="m-num">Doanh thu</th>
+                                    <th>Hoàn thành</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:repeat value="#{dashboardMB.employeePerformances}" var="emp">
+                                    <tr>
+                                        <td><span class="m-code">#{emp.employeeId}</span></td>
+                                        <td>
+                                            <div style="font-weight:600;">#{emp.fullName}</div>
+                                            <div style="font-size:11.5px; color:#868E96;">#{emp.position}</div>
+                                        </td>
+                                        <td class="m-num">#{emp.successOrders} / #{emp.totalOrders}</td>
+                                        <td class="m-num" style="color:#1864AB;">
+                                            <h:outputText value="#{emp.revenue}">
+                                                <f:convertNumber pattern="#,##0"/>
+                                            </h:outputText> đ
+                                        </td>
+                                        <td>
+                                            <span class="m-progress">
+                                                <span class="m-progress-bar" style="width:#{emp.rate}%;"></span>
+                                            </span>
+                                            <strong style="font-size:12.5px;">#{emp.rate}%</strong>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+                                <h:panelGroup rendered="#{empty dashboardMB.employeePerformances}">
+                                    <tr>
+                                        <td colspan="5" class="m-empty">Chưa có dữ liệu nhân viên.</td>
+                                    </tr>
+                                </h:panelGroup>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="m-col-5">
+                <div class="dash-card">
+                    <div class="dash-card-head">
+                        <h3 class="dash-card-title">
+                            <i class="ti ti-alert-triangle" style="color:#FD7E14;"></i>
+                            <span>Tồn kho thấp &amp; Giá trị kho</span>
+                        </h3>
+                        <span class="m-badge m-badge-blue">
+                            <h:outputText value="#{dashboardMB.totalInventoryValue}">
+                                <f:convertNumber pattern="#,##0"/>
+                            </h:outputText> đ
+                        </span>
+                    </div>
+                    <div class="m-table-wrap">
+                        <table class="m-table">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="m-num">Tồn</th>
+                                    <th class="m-center">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:repeat value="#{dashboardMB.lowStockInventories}" var="inv">
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight:600;">#{inv.productId.productName}</div>
+                                            <div style="font-size:11.5px; color:#868E96;">#{inv.productId.brandName} &#183; #{inv.productId.productId}</div>
+                                        </td>
+                                        <td class="m-num">#{inv.inStock}</td>
+                                        <td class="m-center">
+                                            <h:panelGroup rendered="#{inv.inStock le 0}">
+                                                <span class="m-badge m-badge-red">Hết hàng</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{inv.inStock gt 0}">
+                                                <span class="m-badge m-badge-orange">Sắp hết</span>
+                                            </h:panelGroup>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+                                <h:panelGroup rendered="#{empty dashboardMB.lowStockInventories}">
+                                    <tr>
+                                        <td colspan="3" class="m-empty">Tất cả sản phẩm đều có mức tồn kho an toàn.</td>
+                                    </tr>
+                                </h:panelGroup>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

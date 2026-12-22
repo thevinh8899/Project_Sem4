@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Quản lý Banner — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Quản lý Banner</ui:define>
+    <ui:define name="headerTitle">Quản lý Ảnh Banner Gian hàng</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">Thay đổi ảnh Banner</h2>
+            </div>
+            <div class="m-btn-group">
+                <span class="m-badge m-badge-blue" style="padding:7px 14px; font-size:12.5px;">
+                    <i class="ti ti-photo"></i> Đang hiện: #{adminBannerMB.activeBanners.size()} / #{adminBannerMB.banners.size()}
+                </span>
+                <button type="button" class="m-btn m-btn-filled" onclick="openBannerModal('', 'Thêm ảnh Banner mới', '')">
+                    <i class="ti ti-plus"></i>
+                    <span>Thêm ảnh Banner</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STATUS BANNER AFTER SERVLET UPLOAD -->
+        <h:panelGroup rendered="#{not empty param.ok}" layout="block" styleClass="m-alert">
+            <i class="ti ti-circle-check" style="font-size:19px;"></i>
+            <span>#{param.ok}</span>
+        </h:panelGroup>
+        <h:panelGroup rendered="#{not empty param.error}" layout="block" styleClass="m-alert warn">
+            <i class="ti ti-alert-triangle" style="font-size:19px;"></i>
+            <span>#{param.error}</span>
+        </h:panelGroup>
+
+        <!-- LIVE PREVIEW CAROUSEL -->
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-eye"></i>
+                    Xem trước Banner đang hiển thị
+                </h3>
+                <span id="bannerCounter" class="m-badge m-badge-gray">Banner 1 / #{adminBannerMB.activeBanners.size()}</span>
+            </div>
+
+            <h:panelGroup rendered="#{not empty adminBannerMB.activeBanners}" layout="block" styleClass="m-banner-stage">
+                <ui:repeat value="#{adminBannerMB.activeBanners}" var="ab" varStatus="st">
+                    <img src="#{adminBannerMB.resolveImageSrc(ab)}"
+                         alt="#{ab.label}"
+                         class="banner-slide-img"
+                         style="display:#{st.first ? 'block' : 'none'};"/>
+                </ui:repeat>
+                <button type="button" class="m-banner-nav prev" onclick="stepBanner(-1)" title="Ảnh trước">
+                    <i class="ti ti-chevron-left"></i>
+                </button>
+                <button type="button" class="m-banner-nav next" onclick="stepBanner(1)" title="Ảnh tiếp theo">
+                    <i class="ti ti-chevron-right"></i>
+                </button>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty adminBannerMB.activeBanners}" layout="block" styleClass="m-empty">
+                Hiện chưa có banner nào đang bật hiển thị. Hãy bấm <strong>Thêm ảnh Banner</strong> ở góc trên bên phải.
+            </h:panelGroup>
+        </div>
+
+        <!-- BANNER CARDS GALLERY -->
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-layout-grid"></i>
+                    Danh sách ảnh Banner
+                </h3>
+                <span class="m-badge m-badge-gray">#{adminBannerMB.banners.size()} ảnh</span>
+            </div>
+
+            <h:form id="bannerListForm">
+                <div class="m-banner-grid">
+                    <ui:repeat value="#{adminBannerMB.banners}" var="b">
+                        <div class="m-banner-card">
+                            <div class="m-banner-card-img">
+                                <img src="#{adminBannerMB.resolveImageSrc(b)}" alt="#{b.label}"/>
+                            </div>
+                            <div class="m-banner-card-body">
+                                <div>
+                                    <div style="font-weight:700; font-size:13.5px; color:#212529; display:flex; align-items:center; gap:8px;">
+                                        <span>#{b.label}</span>
+                                        <h:panelGroup rendered="#{b.active}">
+                                            <span class="m-badge m-badge-green">Đang hiện</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{!b.active}">
+                                            <span class="m-badge m-badge-gray">Đang ẩn</span>
+                                        </h:panelGroup>
+                                    </div>
+                                    <div style="font-size:11.5px; color:#868E96; margin-top:2px;">
+                                        Cập nhật: #{b.updatedAt}
+                                    </div>
+                                </div>
+
+                                <div class="m-table-actions">
+                                    <button type="button"
+                                            class="m-btn m-btn-light m-btn-xs"
+                                            data-id="#{b.id}"
+                                            data-label="#{b.label}"
+                                            data-src="#{adminBannerMB.resolveImageSrc(b)}"
+                                            onclick="openBannerModal(this.dataset.id, 'Đổi ảnh — ' + this.dataset.label, this.dataset.src)">
+                                        <i class="ti ti-photo-edit"></i>
+                                        <span>Đổi ảnh</span>
+                                    </button>
+                                    <h:commandLink action="#{adminBannerMB.toggleActive(b.id)}"
+                                                   title="#{b.active ? 'Ẩn banner này' : 'Bật hiển thị banner này'}"
+                                                   styleClass="m-action-icon m-action-icon-sm #{b.active ? '' : 'success'}">
+                                        <i class="ti #{b.active ? 'ti-eye-off' : 'ti-eye'}"></i>
+                                    </h:commandLink>
+                                    <h:commandLink action="#{adminBannerMB.deleteBanner(b.id)}"
+                                                   title="Xóa banner"
+                                                   onclick="return confirmAction('Bạn có chắc chắn muốn xóa ảnh banner này?');"
+                                                   styleClass="m-action-icon m-action-icon-sm danger">
+                                        <i class="ti ti-trash"></i>
+                                    </h:commandLink>
+                                </div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </div>
+
+                <h:panelGroup rendered="#{empty adminBannerMB.banners}" layout="block" styleClass="m-empty">
+                    Chưa có banner nào. Hãy bấm <strong>Thêm ảnh Banner</strong> để tải ảnh lên.
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+        <!-- MANTINE UPLOAD / REPLACE IMAGE MODAL (Direct Multipart Servlet POST) -->
+        <div id="bannerModalBackdrop" class="m-modal-backdrop" onclick="if (event.target === this) closeBannerModal();">
+            <div class="m-modal">
+                <div class="m-modal-header">
+                    <h3 id="bannerModalTitle" class="m-modal-title">
+                        <i class="ti ti-photo-edit" style="color:#228BE6;"></i>
+                        <span>Đổi ảnh Banner</span>
+                    </h3>
+                    <button type="button" class="m-action-icon m-action-icon-sm" onclick="closeBannerModal()" title="Đóng">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+
+                <form action="#{request.contextPath}/banner-images" method="post" enctype="multipart/form-data">
+                    <input type="hidden" id="modalBannerId" name="bannerId" value=""/>
+
+                    <div class="m-modal-body">
+                        <div id="modalPreviewWrap" style="display:none; margin-bottom:14px;">
+                            <div class="m-label" style="margin-bottom:6px;">Xem trước ảnh:</div>
+                            <img id="modalPreviewImg" src="" alt="Xem trước ảnh banner"
+                                 style="width:100%; max-height:170px; object-fit:cover; border-radius:8px; border:1px solid #A5D8FF;"/>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="modalBannerFile">Chọn ảnh mới từ máy tính</label>
+                            <label class="m-dropzone" for="modalBannerFile">
+                                <i class="ti ti-cloud-upload" style="font-size:30px; color:#228BE6;"></i>
+                                <span style="font-weight:600; font-size:13.5px;">Bấm vào đây để chọn ảnh từ máy</span>
+                                <span id="selectedFileName" style="font-size:12px; color:#495057;">Hỗ trợ JPG, PNG, WEBP, GIF, SVG (tối đa 5MB)</span>
+                                <input id="modalBannerFile" name="bannerFile" type="file" accept="image/*"
+                                       style="display:none;" onchange="previewModalBannerFile(this)"/>
+                            </label>
+                        </div>
+
+                        <div style="text-align:center; font-size:12px; color:#868E96; margin:10px 0;">— hoặc dán link ảnh online —</div>
+
+                        <div class="m-field" style="margin-bottom:0;">
+                            <label class="m-label" for="modalBannerUrl">Đường dẫn ảnh (URL)</label>
+                            <div class="m-input-icon-wrap">
+                                <i class="ti ti-link"></i>
+                                <input id="modalBannerUrl" name="imageUrl" type="text" class="m-input"
+                                       placeholder="https://example.com/banner.jpg"
+                                       oninput="previewModalBannerUrl(this.value)"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="m-modal-footer">
+                        <button type="button" class="m-btn m-btn-default" onclick="closeBannerModal()">
+                            <i class="ti ti-x"></i>
+                            <span>Hủy</span>
+                        </button>
+                        <button type="submit" class="m-btn m-btn-filled">
+                            <i class="ti ti-device-floppy"></i>
+                            <span>Lưu ảnh Banner</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </ui:define>
+
+    <ui:define name="pageScripts">
+        <script type="text/javascript">
+            let currentSlideIdx = 0;
+            function stepBanner(delta) {
+                const slides = document.querySelectorAll('.banner-slide-img');
+                if (!slides.length) return;
+                slides[currentSlideIdx].style.display = 'none';
+                currentSlideIdx = (currentSlideIdx + delta + slides.length) % slides.length;
+                slides[currentSlideIdx].style.display = 'block';
+                const counter = document.getElementById('bannerCounter');
+                if (counter) counter.textContent = 'Banner ' + (currentSlideIdx + 1) + ' / ' + slides.length;
+            }
+
+            function openBannerModal(bannerId, titleText, currentSrc) {
+                document.getElementById('modalBannerId').value = bannerId || '';
+                document.getElementById('bannerModalTitle').querySelector('span').textContent = titleText || 'Đổi ảnh Banner';
+                document.getElementById('modalBannerFile').value = '';
+                document.getElementById('modalBannerUrl').value = '';
+                document.getElementById('selectedFileName').textContent = 'Hỗ trợ JPG, PNG, WEBP, GIF, SVG (tối đa 5MB)';
+
+                const wrap = document.getElementById('modalPreviewWrap');
+                const img = document.getElementById('modalPreviewImg');
+                if (currentSrc) {
+                    img.src = currentSrc;
+                    wrap.style.display = 'block';
+                } else {
+                    img.src = '';
+                    wrap.style.display = 'none';
+                }
+                document.getElementById('bannerModalBackdrop').classList.add('open');
+            }
+
+            function closeBannerModal() {
+                document.getElementById('bannerModalBackdrop').classList.remove('open');
+            }
+
+            function previewModalBannerFile(input) {
+                const wrap = document.getElementById('modalPreviewWrap');
+                const img = document.getElementById('modalPreviewImg');
+                const label = document.getElementById('selectedFileName');
+                if (input.files &amp;&amp; input.files[0]) {
+                    label.textContent = 'Đã chọn: ' + input.files[0].name;
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        img.src = e.target.result;
+                        wrap.style.display = 'block';
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            function previewModalBannerUrl(url) {
+                const val = (url || '').trim();
+                const wrap = document.getElementById('modalPreviewWrap');
+                const img = document.getElementById('modalPreviewImg');
+                if (val.startsWith('http://') || val.startsWith('https://')) {
+                    img.src = val;
+                    wrap.style.display = 'block';
+                }
+            }
+        </script>
+    </ui:define>
+</ui:composition>
+</html>
