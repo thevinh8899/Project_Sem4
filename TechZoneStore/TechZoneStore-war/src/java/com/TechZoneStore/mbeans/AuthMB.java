@@ -80,8 +80,13 @@ public class AuthMB implements Serializable {
         if (isAdmin()) {
             return "/admin/index.xhtml?faces-redirect=true";
         }
+<<<<<<< Updated upstream
         if (isWarehouse()) {
             return "/admin/stock-in.xhtml?faces-redirect=true";
+=======
+        else if (isWarehouse()) {
+            return "/warehouse/index.xhtml?faces-redirect=true";
+>>>>>>> Stashed changes
         }
         try {
             var ext = FacesContext.getCurrentInstance().getExternalContext();

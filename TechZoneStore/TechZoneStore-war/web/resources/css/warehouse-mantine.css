@@ -1,0 +1,730 @@
+
+/* ==========================================================================
+   TECHZONE STORE - WAREHOUSE
+   Mantine UI v7 Design System
+   Shared styles for all warehouse pages
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+
+:root {
+    --wh-primary: var(--mantine-color-blue-6, #228be6);
+    --wh-primary-hover: var(--mantine-color-blue-7, #1c7ed6);
+    --wh-primary-light: var(--mantine-color-blue-0, #e7f5ff);
+
+    --wh-text: var(--mantine-color-gray-9, #212529);
+    --wh-muted: var(--mantine-color-gray-6, #868e96);
+    --wh-border: var(--mantine-color-gray-3, #dee2e6);
+    --wh-background: var(--mantine-color-gray-0, #f8f9fa);
+    --wh-surface: var(--mantine-color-white, #fff);
+
+    --wh-success: var(--mantine-color-green-7, #37b24d);
+    --wh-warning: var(--mantine-color-orange-7, #f76707);
+    --wh-danger: var(--mantine-color-red-7, #f03e3e);
+    --wh-info: var(--mantine-color-cyan-7, #1098ad);
+
+    --wh-radius-xs: var(--mantine-radius-xs, 2px);
+    --wh-radius-sm: var(--mantine-radius-sm, 4px);
+    --wh-radius-md: var(--mantine-radius-md, 8px);
+    --wh-radius-lg: var(--mantine-radius-lg, 16px);
+
+    --wh-shadow-xs: var(--mantine-shadow-xs);
+    --wh-shadow-sm: var(--mantine-shadow-sm);
+    --wh-shadow-md: var(--mantine-shadow-md);
+
+    --wh-spacing-xs: var(--mantine-spacing-xs, 10px);
+    --wh-spacing-sm: var(--mantine-spacing-sm, 12px);
+    --wh-spacing-md: var(--mantine-spacing-md, 16px);
+    --wh-spacing-lg: var(--mantine-spacing-lg, 20px);
+    --wh-spacing-xl: var(--mantine-spacing-xl, 32px);
+
+    --wh-transition: 150ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   2. BASE
+   -------------------------------------------------------------------------- */
+
+.warehouse-content,
+.adm-content {
+    font-family: var(--mantine-font-family, Arial, sans-serif);
+    color: var(--wh-text);
+    font-size: var(--mantine-font-size-sm, 14px);
+    line-height: var(--mantine-line-height, 1.55);
+}
+
+.warehouse-content *,
+.adm-content * {
+    box-sizing: border-box;
+}
+
+.warehouse-content button,
+.warehouse-content input,
+.warehouse-content select,
+.warehouse-content textarea,
+.adm-content button,
+.adm-content input,
+.adm-content select,
+.adm-content textarea {
+    font: inherit;
+}
+
+.warehouse-content button,
+.adm-content button {
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   3. PAGE HEADER
+   -------------------------------------------------------------------------- */
+
+.m-page-header,
+.adm-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--wh-spacing-md);
+    margin-bottom: var(--wh-spacing-xl);
+}
+
+.m-page-header h1,
+.adm-page-header h1 {
+    margin: 0;
+    color: var(--wh-text);
+    font-family: var(--mantine-font-family-headings);
+    font-size: var(--mantine-h2-font-size, 26px);
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.m-page-header p,
+.adm-page-header p {
+    margin: 6px 0 0;
+    color: var(--wh-muted);
+    font-size: var(--mantine-font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   4. PAPER / CARD
+   -------------------------------------------------------------------------- */
+
+.m-paper,
+.m-card,
+.adm-card {
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-md);
+    box-shadow: var(--wh-shadow-xs);
+}
+
+.m-paper-header,
+.m-card-header,
+.adm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wh-spacing-md);
+    padding: var(--wh-spacing-md) var(--wh-spacing-lg);
+    border-bottom: 1px solid var(--wh-border);
+}
+
+.m-paper-header h2,
+.m-card-header h2,
+.adm-card-header h2 {
+    margin: 0;
+    color: var(--wh-text);
+    font-size: var(--mantine-font-size-lg);
+    font-weight: 600;
+}
+
+.m-paper-body,
+.m-card-body,
+.adm-card-body {
+    padding: var(--wh-spacing-lg);
+}
+
+/* --------------------------------------------------------------------------
+   5. STATISTIC CARDS
+   -------------------------------------------------------------------------- */
+
+.m-stat-grid,
+.adm-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--wh-spacing-md);
+    margin-bottom: var(--wh-spacing-xl);
+}
+
+.m-stat-card,
+.adm-stat-card {
+    display: flex;
+    align-items: center;
+    gap: var(--wh-spacing-md);
+    min-width: 0;
+    padding: var(--wh-spacing-lg);
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-md);
+    box-shadow: var(--wh-shadow-xs);
+    transition: box-shadow var(--wh-transition),
+                transform var(--wh-transition);
+}
+
+.m-stat-card:hover,
+.adm-stat-card:hover {
+    box-shadow: var(--wh-shadow-sm);
+    transform: translateY(-2px);
+}
+
+.m-stat-icon,
+.adm-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--wh-radius-md);
+    background: var(--wh-primary-light);
+    color: var(--wh-primary);
+    font-size: 22px;
+}
+
+.m-stat-info,
+.adm-stat-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.m-stat-label,
+.adm-stat-label {
+    color: var(--wh-muted);
+    font-size: var(--mantine-font-size-xs);
+}
+
+.m-stat-value,
+.adm-stat-value {
+    color: var(--wh-text);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+/* --------------------------------------------------------------------------
+   6. BUTTONS
+   -------------------------------------------------------------------------- */
+
+.m-btn,
+.adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--wh-radius-sm);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background var(--wh-transition),
+                border-color var(--wh-transition),
+                color var(--wh-transition),
+                box-shadow var(--wh-transition);
+}
+
+.m-btn:focus-visible,
+.adm-btn:focus-visible {
+    outline: 2px solid var(--wh-primary);
+    outline-offset: 2px;
+}
+
+.m-btn-filled,
+.adm-btn-primary {
+    background: var(--wh-primary);
+    color: #fff;
+}
+
+.m-btn-filled:hover,
+.adm-btn-primary:hover {
+    background: var(--wh-primary-hover);
+    color: #fff;
+}
+
+.m-btn-light {
+    background: var(--wh-primary-light);
+    color: var(--wh-primary-hover);
+}
+
+.m-btn-light:hover {
+    background: var(--mantine-color-blue-1, #d0ebff);
+}
+
+.m-btn-outline {
+    background: transparent;
+    color: var(--wh-primary);
+    border-color: var(--wh-primary);
+}
+
+.m-btn-outline:hover {
+    background: var(--wh-primary-light);
+}
+
+.m-btn-subtle {
+    background: transparent;
+    color: var(--wh-muted);
+}
+
+.m-btn-subtle:hover {
+    background: var(--wh-background);
+    color: var(--wh-text);
+}
+
+.m-btn-danger {
+    background: var(--wh-danger);
+    color: #fff;
+}
+
+.m-btn-danger:hover {
+    background: var(--mantine-color-red-8, #e03131);
+}
+
+.m-btn:disabled,
+.adm-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   7. INPUT / SELECT / TEXTAREA
+   -------------------------------------------------------------------------- */
+
+.m-field,
+.adm-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.m-label,
+.adm-form-label {
+    color: var(--wh-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+}
+
+.m-input,
+.m-select,
+.m-textarea,
+.adm-input,
+.adm-select,
+.adm-textarea {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    color: var(--wh-text);
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-sm);
+    font-size: var(--mantine-font-size-sm);
+    outline: none;
+    transition: border-color var(--wh-transition),
+                box-shadow var(--wh-transition);
+}
+
+.m-textarea,
+.adm-textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.m-input::placeholder,
+.m-textarea::placeholder,
+.adm-input::placeholder,
+.adm-textarea::placeholder {
+    color: var(--wh-muted);
+    opacity: .8;
+}
+
+.m-input:hover,
+.m-select:hover,
+.m-textarea:hover,
+.adm-input:hover,
+.adm-select:hover,
+.adm-textarea:hover {
+    border-color: var(--mantine-color-gray-5, #adb5bd);
+}
+
+.m-input:focus,
+.m-select:focus,
+.m-textarea:focus,
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus {
+    border-color: var(--wh-primary);
+    box-shadow: 0 0 0 2px rgba(34, 139, 230, .12);
+}
+
+.m-input:disabled,
+.m-select:disabled,
+.m-textarea:disabled {
+    color: var(--wh-muted);
+    background: var(--wh-background);
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   8. FORM GRID
+   -------------------------------------------------------------------------- */
+
+.m-form-grid,
+.adm-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wh-spacing-lg);
+}
+
+.m-full-width {
+    grid-column: 1 / -1;
+}
+
+.m-form-actions,
+.adm-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--wh-spacing-sm);
+    padding-top: var(--wh-spacing-lg);
+    border-top: 1px solid var(--wh-border);
+}
+
+/* --------------------------------------------------------------------------
+   9. TABLE
+   -------------------------------------------------------------------------- */
+
+.m-table-wrap,
+.adm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-md);
+    background: var(--wh-surface);
+}
+
+.m-table,
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.m-table thead th,
+.adm-table thead th {
+    padding: 12px 16px;
+    color: var(--mantine-color-gray-7, #495057);
+    background: var(--wh-background);
+    border-bottom: 1px solid var(--wh-border);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .025em;
+}
+
+.m-table tbody td,
+.adm-table tbody td {
+    padding: 13px 16px;
+    color: var(--wh-text);
+    border-bottom: 1px solid var(--mantine-color-gray-2, #e9ecef);
+    font-size: var(--mantine-font-size-sm);
+    vertical-align: middle;
+}
+
+.m-table tbody tr:last-child td,
+.adm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.m-table tbody tr:hover,
+.adm-table tbody tr:hover {
+    background: var(--mantine-color-gray-0, #f8f9fa);
+}
+
+/* --------------------------------------------------------------------------
+   10. BADGES / STATUS
+   -------------------------------------------------------------------------- */
+
+.m-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 22px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.m-badge-blue {
+    color: var(--mantine-color-blue-7);
+    background: var(--mantine-color-blue-0);
+}
+
+.m-badge-green {
+    color: var(--mantine-color-green-7);
+    background: var(--mantine-color-green-0);
+}
+
+.m-badge-orange {
+    color: var(--mantine-color-orange-7);
+    background: var(--mantine-color-orange-0);
+}
+
+.m-badge-red {
+    color: var(--mantine-color-red-7);
+    background: var(--mantine-color-red-0);
+}
+
+.m-badge-gray {
+    color: var(--mantine-color-gray-7);
+    background: var(--mantine-color-gray-1);
+}
+
+/* --------------------------------------------------------------------------
+   11. ALERT / MESSAGES
+   -------------------------------------------------------------------------- */
+
+.m-alert,
+.adm-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--wh-radius-sm);
+    font-size: var(--mantine-font-size-sm);
+}
+
+.m-alert-info {
+    color: var(--mantine-color-blue-8);
+    background: var(--mantine-color-blue-0);
+    border-color: var(--mantine-color-blue-2);
+}
+
+.m-alert-success {
+    color: var(--mantine-color-green-8);
+    background: var(--mantine-color-green-0);
+    border-color: var(--mantine-color-green-2);
+}
+
+.m-alert-warning {
+    color: var(--mantine-color-orange-8);
+    background: var(--mantine-color-orange-0);
+    border-color: var(--mantine-color-orange-2);
+}
+
+.m-alert-danger {
+    color: var(--mantine-color-red-8);
+    background: var(--mantine-color-red-0);
+    border-color: var(--mantine-color-red-2);
+}
+
+/* JSF messages */
+.m-messages,
+.adm-messages {
+    margin-bottom: var(--wh-spacing-md);
+}
+
+.m-messages ul,
+.adm-messages ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.m-messages li,
+.adm-messages li {
+    margin-bottom: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   12. FILTER / TOOLBAR
+   -------------------------------------------------------------------------- */
+
+.m-toolbar,
+.adm-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--wh-spacing-md);
+    margin-bottom: var(--wh-spacing-lg);
+}
+
+.m-filter-group,
+.adm-filter-group {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--wh-spacing-sm);
+}
+
+/* --------------------------------------------------------------------------
+   13. EMPTY STATE
+   -------------------------------------------------------------------------- */
+
+.m-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wh-spacing-sm);
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--wh-muted);
+}
+
+.m-empty-state i {
+    font-size: 36px;
+    color: var(--mantine-color-gray-5);
+}
+
+.m-empty-state h3 {
+    margin: 0;
+    color: var(--wh-text);
+    font-size: var(--mantine-font-size-lg);
+}
+
+.m-empty-state p {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   14. PAGINATION
+   -------------------------------------------------------------------------- */
+
+.m-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: var(--wh-spacing-md);
+}
+
+.m-pagination a,
+.m-pagination button,
+.m-pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    color: var(--wh-text);
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-sm);
+    text-decoration: none;
+}
+
+.m-pagination .active {
+    color: #fff;
+    background: var(--wh-primary);
+    border-color: var(--wh-primary);
+}
+
+/* --------------------------------------------------------------------------
+   15. RESPONSIVE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 75em) {
+    .m-stat-grid,
+    .adm-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 48em) {
+    .m-page-header,
+    .adm-page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .m-form-grid,
+    .adm-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .m-full-width {
+        grid-column: auto;
+    }
+
+    .m-paper-body,
+    .m-card-body,
+    .adm-card-body {
+        padding: var(--wh-spacing-md);
+    }
+
+    .m-toolbar,
+    .adm-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .m-filter-group,
+    .adm-filter-group {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 36em) {
+    .m-stat-grid,
+    .adm-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .m-form-actions,
+    .adm-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .m-form-actions .m-btn,
+    .adm-form-actions .adm-btn {
+        width: 100%;
+    }
+
+    .m-stat-value,
+    .adm-stat-value {
+        font-size: 21px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   16. REDUCED MOTION
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .m-stat-card,
+    .m-btn,
+    .adm-btn {
+        transition: none;
+    }
+
+    .m-stat-card:hover {
+        transform: none;
+    }
+}

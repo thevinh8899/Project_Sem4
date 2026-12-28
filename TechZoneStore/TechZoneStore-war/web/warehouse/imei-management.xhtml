@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">
+        IMEI Management
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            library="css"
+            name="warehouse/imei-management.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <div class="adm-page-header">
+            <div>
+                <h1>IMEI Management</h1>
+                <p>Track and manage product serial numbers in your warehouse.</p>
+            </div>
+        </div>
+
+        <h:form id="imeiForm">
+
+            <!-- SUMMARY -->
+            <div class="im-summary-grid">
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon blue">
+                        <i class="ti ti-barcode"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>Total IMEIs</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.totalImeis}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon green">
+                        <i class="ti ti-package"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>In Stock</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.inStockCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon orange">
+                        <i class="ti ti-clock"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>Reserved</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.reservedCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon purple">
+                        <i class="ti ti-shopping-cart"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>Sold</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.soldCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon red">
+                        <i class="ti ti-alert-triangle"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>Defective</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.defectiveCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="im-summary-card">
+                    <div class="im-summary-icon cyan">
+                        <i class="ti ti-shield-check"></i>
+                    </div>
+                    <div class="im-summary-info">
+                        <span>Warranty</span>
+                        <strong>
+                            <h:outputText value="#{imeiManagementMB.warrantyCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FILTER -->
+            <div class="adm-card im-filter-card">
+
+                <div class="adm-card-header">
+                    <div>
+                        <h3>IMEI Records</h3>
+                        <p>Search and filter product serial numbers.</p>
+                    </div>
+                </div>
+
+                <div class="adm-card-body">
+
+                    <div class="im-filter-grid">
+
+                        <div class="im-filter-group">
+                            <label for="keyword">Search IMEI</label>
+
+                            <div class="im-search-wrapper">
+                                <i class="ti ti-search"></i>
+
+                                <h:inputText
+                                    id="keyword"
+                                    value="#{imeiManagementMB.keyword}"
+                                    styleClass="im-input"
+                                    pt:placeholder="Search IMEI, product or brand"
+                                    xmlns:pt="jakarta.faces.passthrough"/>
+                            </div>
+                        </div>
+
+                        <div class="im-filter-group">
+                            <label for="statusFilter">IMEI Status</label>
+
+                            <h:selectOneMenu
+                                id="statusFilter"
+                                value="#{imeiManagementMB.statusFilter}"
+                                styleClass="im-select">
+
+                                <f:selectItem itemValue="ALL" itemLabel="All Status"/>
+                                <f:selectItem itemValue="In_Stock" itemLabel="In Stock"/>
+                                <f:selectItem itemValue="Reserved" itemLabel="Reserved"/>
+                                <f:selectItem itemValue="Sold" itemLabel="Sold"/>
+                                <f:selectItem itemValue="Warranty" itemLabel="Warranty"/>
+                                <f:selectItem itemValue="Defective" itemLabel="Defective"/>
+                                <f:selectItem itemValue="Returned_To_Supplier" itemLabel="Returned to Supplier"/>
+
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="im-filter-actions">
+
+                            <h:commandButton
+                                value="Search"
+                                action="#{imeiManagementMB.applyFilters}"
+                                styleClass="im-btn im-btn-primary"/>
+
+                            <h:commandButton
+                                value="Reset"
+                                action="#{imeiManagementMB.resetFilters}"
+                                styleClass="im-btn im-btn-light"/>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="adm-card im-table-card">
+
+                <div class="adm-card-header im-table-header">
+                    <div>
+                        <h3>IMEI List</h3>
+                        <p>
+                            Showing
+                            <strong>
+                                <h:outputText value="#{imeiManagementMB.firstRecord}"/>
+                                -
+                                <h:outputText value=" #{imeiManagementMB.lastRecord}"/>
+                            </strong>
+                            of
+                            <strong>
+                                <h:outputText value="#{imeiManagementMB.filteredImeis.size()}"/>
+                            </strong>
+                            records
+                        </p>
+                    </div>
+                </div>
+
+                <div class="adm-card-body im-table-body">
+
+                    <div class="im-table-wrapper">
+
+                        <table class="im-table">
+                            <thead>
+                                <tr>
+                                    <th>IMEI</th>
+                                    <th>Product</th>
+                                    <th>Brand</th>
+                                    <th>Status</th>
+                                    <th>Import Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <ui:repeat
+                                    value="#{imeiManagementMB.pagedImeis}"
+                                    var="imei">
+
+                                    <tr>
+                                        <td>
+                                            <span class="im-imei-number">
+                                                <h:outputText value="#{imei.imeiNumber}"/>
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="im-product-name">
+                                                <h:outputText value="#{imeiManagementMB.getProductName(imei)}"/>
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="im-brand-name">
+                                                <h:outputText value="#{imeiManagementMB.getBrandName(imei)}"/>
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="im-status #{imeiManagementMB.getStatusStyle(imei.imeiStatus)}">
+                                                <h:outputText value="#{imeiManagementMB.formatStatus(imei.imeiStatus)}"/>
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="im-date">
+                                                <h:outputText value="#{imeiManagementMB.formatDate(imei.importDate)}"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                </ui:repeat>
+
+                                <ui:fragment rendered="#{empty imeiManagementMB.filteredImeis}">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="im-empty-state">
+                                                <i class="ti ti-barcode-off"></i>
+                                                <strong>No IMEI records found</strong>
+                                                <span>Try changing your search or filter criteria.</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ui:fragment>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <h:panelGroup
+                        layout="block"
+                        styleClass="im-pagination"
+                        rendered="#{not empty imeiManagementMB.filteredImeis}">
+
+                        <div class="im-pagination-info">
+                            Page
+                            <strong>
+                                <h:outputText value="#{imeiManagementMB.currentPage}"/>
+                            </strong>
+                            of
+                            <strong>
+                                <h:outputText value="#{imeiManagementMB.totalPages}"/>
+                            </strong>
+                        </div>
+
+                        <div class="im-pagination-actions">
+
+                            <h:commandButton
+                                value="Previous"
+                                action="#{imeiManagementMB.previousPage}"
+                                disabled="#{imeiManagementMB.firstPage}"
+                                styleClass="im-pagination-btn">
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                            <h:commandButton
+                                value="Next"
+                                action="#{imeiManagementMB.nextPage}"
+                                disabled="#{imeiManagementMB.lastPage}"
+                                styleClass="im-pagination-btn">
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </h:panelGroup>
+
+                </div>
+            </div>
+
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>

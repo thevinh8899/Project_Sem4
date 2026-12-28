@@ -1,0 +1,481 @@
+/* ==========================================================================
+   TECHZONE STORE — SHIPMENT HANDOVER
+   Mantine UI v7 Inspired Design
+   ========================================================================== */
+
+/* PAGE SUMMARY */
+
+.sh-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sh-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+}
+
+.sh-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    font-size: 22px;
+}
+
+.sh-summary-icon.blue {
+    color: #228be6;
+    background: #e7f5ff;
+}
+
+.sh-summary-icon.cyan {
+    color: #1098ad;
+    background: #e3fafc;
+}
+
+.sh-summary-icon.purple {
+    color: #7950f2;
+    background: #f3f0ff;
+}
+
+.sh-summary-icon.green {
+    color: #2f9e44;
+    background: #ebfbee;
+}
+
+.sh-summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sh-summary-info span {
+    color: #868e96;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sh-summary-info strong {
+    color: #212529;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* FILTER */
+
+.sh-filter-card {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+}
+
+.sh-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.5fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.sh-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sh-form-group label {
+    color: #495057;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sh-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sh-search-wrapper > i {
+    position: absolute;
+    left: 12px;
+    color: #868e96;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+.sh-input,
+.sh-select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    color: #343a40;
+    background: #ffffff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.sh-input {
+    padding-left: 38px;
+}
+
+.sh-input:focus,
+.sh-select:focus {
+    border-color: #228be6;
+    box-shadow: 0 0 0 2px rgba(34, 139, 230, 0.12);
+}
+
+.sh-input::placeholder {
+    color: #adb5bd;
+}
+
+.sh-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* BUTTONS */
+
+.sh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sh-btn-primary {
+    color: #ffffff;
+    background: #228be6;
+    border-color: #228be6;
+}
+
+.sh-btn-secondary {
+    color: #495057;
+    background: #ffffff;
+    border-color: #ced4da;
+}
+
+.sh-btn-handover {
+    min-height: 32px;
+    padding: 0 11px;
+    color: #ffffff;
+    background: #228be6;
+    border-color: #228be6;
+    font-size: 12px;
+}
+
+.sh-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* TABLE */
+
+.sh-table-card {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+}
+
+.sh-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sh-table-header h2 {
+    margin: 0 0 5px;
+    color: #212529;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.sh-table-header p {
+    margin: 0;
+    color: #868e96;
+    font-size: 13px;
+}
+
+.sh-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sh-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.sh-table thead th {
+    padding: 13px 16px;
+    color: #495057;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.sh-table tbody td {
+    padding: 14px 16px;
+    color: #495057;
+    border-bottom: 1px solid #f1f3f5;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.sh-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sh-order-id {
+    color: #1971c2;
+    font-weight: 700;
+}
+
+.sh-order-type {
+    color: #495057;
+    font-weight: 500;
+}
+
+.sh-address {
+    display: inline-block;
+    max-width: 260px;
+    overflow: hidden;
+    color: #495057;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.sh-amount {
+    color: #212529 !important;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* STATUS */
+
+.sh-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sh-status.ready {
+    color: #1971c2;
+    background: #e7f5ff;
+}
+
+.sh-status.delivering {
+    color: #7048e8;
+    background: #f3f0ff;
+}
+
+.sh-status.completed {
+    color: #2b8a3e;
+    background: #ebfbee;
+}
+
+.sh-status.unknown {
+    color: #495057;
+    background: #f1f3f5;
+}
+
+.sh-delivering-label {
+    color: #7048e8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* EMPTY STATE */
+
+.sh-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 190px;
+    color: #868e96;
+}
+
+.sh-empty-state i {
+    font-size: 34px;
+    color: #adb5bd;
+}
+
+.sh-empty-state strong {
+    color: #495057;
+    font-size: 14px;
+}
+
+.sh-empty-state span {
+    font-size: 12px;
+}
+
+/* MESSAGES */
+
+.sh-messages {
+    display: block;
+    margin-bottom: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.sh-messages li {
+    margin-bottom: 8px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.sh-message-success {
+    color: #2b8a3e;
+    background: #ebfbee;
+}
+
+.sh-message-warning {
+    color: #e67700;
+    background: #fff4e6;
+}
+
+.sh-message-error {
+    color: #c92a2a;
+    background: #fff5f5;
+}
+
+/* PAGINATION */
+
+.sh-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.sh-pagination-info {
+    color: #868e96;
+    font-size: 12px;
+}
+
+.sh-pagination-info strong {
+    color: #495057;
+}
+
+.sh-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sh-pagination-btn {
+    min-width: 82px;
+    height: 32px;
+    padding: 0 10px;
+    color: #495057;
+    background: #ffffff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.sh-pagination-btn:disabled {
+    color: #adb5bd;
+    background: #f8f9fa;
+    cursor: not-allowed;
+}
+
+.sh-page-number {
+    color: #495057;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .sh-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sh-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sh-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .sh-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sh-filter-actions {
+        grid-column: auto;
+    }
+
+    .sh-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sh-table-header {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sh-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sh-filter-card {
+        padding: 14px;
+    }
+
+    .sh-filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sh-filter-actions .sh-btn {
+        width: 100%;
+    }
+}

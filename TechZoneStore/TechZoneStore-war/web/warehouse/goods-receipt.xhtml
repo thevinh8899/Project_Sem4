@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">
+        Goods Receipt
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            name="warehouse/goods-receipt.css"
+            library="css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h:form id="receiptForm">
+
+            <!-- Header -->
+            <div class="adm-page-header m-page-header">
+                <div>
+                    <h2>Goods Receipt</h2>
+                    <p>Receive, inspect and record incoming products from suppliers.</p>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <h:messages id="messages"
+                        globalOnly="false"
+                        showDetail="true"
+                        styleClass="gr-messages"/>
+
+            <!-- Receipt Information -->
+            <div class="adm-card gr-card">
+
+                <div class="adm-card-header">
+                    <div>
+                        <h3>Receipt Information</h3>
+                        <p>Enter supplier and delivery information.</p>
+                    </div>
+                    <i class="ti ti-file-invoice"></i>
+                </div>
+
+                <div class="adm-card-body">
+                    <div class="gr-form-grid">
+
+                        <div class="gr-form-group">
+                            <label>Supplier <span>*</span></label>
+
+                            <h:selectOneMenu
+                                value="#{goodsReceiptMB.selectedSupplierId}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please select a supplier.">
+
+                                <f:selectItem
+                                    itemLabel="Select Supplier"
+                                    itemValue=""
+                                    noSelectionOption="true"/>
+
+                                <f:selectItems
+                                    value="#{goodsReceiptMB.suppliers}"
+                                    var="supplier"
+                                    itemValue="#{supplier.supplierId}"
+                                    itemLabel="#{supplier.supplierName}"/>
+
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="gr-form-group">
+                            <label>Supplier Delivery Note</label>
+
+                            <h:inputText
+                                value="#{goodsReceiptMB.deliveryNote}"
+                                styleClass="gr-input"
+                                maxlength="100"
+                                required="true"
+                                requiredMessage="Please enter supplier delivery note."
+                                pt:placeholder="Enter delivery note number"/>
+                        </div>
+
+                        <div class="gr-form-group gr-full-width">
+                            <label>Receipt Notes</label>
+
+                            <h:inputTextarea
+                                value="#{goodsReceiptMB.receiptNote}"
+                                styleClass="gr-input gr-textarea"
+                                rows="3"
+                                pt:maxlength="500"
+                                pt:placeholder="Enter additional notes..."/>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Information -->
+            <div class="adm-card gr-card">
+
+                <div class="adm-card-header">
+                    <div>
+                        <h3>Incoming Product Details</h3>
+                        <p>Select the product and enter received quantities.</p>
+                    </div>
+                    <i class="ti ti-package"></i>
+                </div>
+
+                <div class="adm-card-body">
+
+                    <div class="gr-form-grid">
+
+                        <div class="gr-form-group">
+                            <label>Product <span>*</span></label>
+
+                            <h:selectOneMenu
+                                value="#{goodsReceiptMB.selectedProductId}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please select a product.">
+
+                                <f:selectItem
+                                    itemLabel="Select Product"
+                                    itemValue=""
+                                    noSelectionOption="true"/>
+
+                                <f:selectItems
+                                    value="#{goodsReceiptMB.products}"
+                                    var="product"
+                                    itemValue="#{product.productId}"
+                                    itemLabel="#{product.productName}"/>
+
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="gr-form-group">
+                            <label>Unit Cost <span>*</span></label>
+
+                            <h:inputText
+                                value="#{goodsReceiptMB.unitCost}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please enter unit cost.">
+                                <f:convertNumber
+                                    maxFractionDigits="2"
+                                    minFractionDigits="0"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="gr-form-group">
+                            <label>Quantity Received <span>*</span></label>
+
+                            <h:inputText
+                                value="#{goodsReceiptMB.quantityReceived}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please enter received quantity.">
+                                <f:convertNumber integerOnly="true"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="gr-form-group">
+                            <label>Quantity Accepted <span>*</span></label>
+
+                            <h:inputText
+                                value="#{goodsReceiptMB.quantityAccepted}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please enter accepted quantity.">
+                                <f:convertNumber integerOnly="true"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="gr-form-group">
+                            <label>Quantity Rejected <span>*</span></label>
+
+                            <h:inputText
+                                value="#{goodsReceiptMB.quantityRejected}"
+                                styleClass="gr-input"
+                                required="true"
+                                requiredMessage="Please enter rejected quantity.">
+                                <f:convertNumber integerOnly="true"/>
+                            </h:inputText>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- IMEI Inspection -->
+            <div class="adm-card gr-card">
+
+                <div class="adm-card-header">
+                    <div>
+                        <h3>IMEI Inspection</h3>
+                        <p>Enter IMEI numbers for serialized products.</p>
+                    </div>
+                    <i class="ti ti-device-mobile"></i>
+                </div>
+
+                <div class="adm-card-body">
+
+                    <div class="gr-form-grid">
+
+                        <div class="gr-form-group gr-full-width">
+                            <label>Accepted IMEI Numbers</label>
+
+                            <h:inputTextarea
+                                value="#{goodsReceiptMB.acceptedImeiInput}"
+                                styleClass="gr-input gr-textarea"
+                                rows="5"
+                                pt:placeholder="Enter one IMEI per line..."/>
+
+                            <small>IMEIs of products that passed inspection.</small>
+                        </div>
+
+                        <div class="gr-form-group gr-full-width">
+                            <label>Rejected IMEI Numbers</label>
+
+                            <h:inputTextarea
+                                value="#{goodsReceiptMB.rejectedImeiInput}"
+                                styleClass="gr-input gr-textarea"
+                                rows="5"
+                                pt:placeholder="Enter one IMEI per line..."/>
+
+                            <small>IMEIs of defective products.</small>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="gr-form-actions">
+
+                <h:commandButton
+                    value="Reset Form"
+                    action="#{goodsReceiptMB.clearForm}"
+                    immediate="true"
+                    styleClass="gr-btn gr-btn-secondary">
+
+                    <f:ajax execute="@this" render="@form"/>
+                </h:commandButton>
+
+                <h:commandButton
+                    value="Submit Goods Receipt"
+                    action="#{goodsReceiptMB.submitReceipt}"
+                    styleClass="gr-btn gr-btn-primary"
+                    onclick="return confirm('Are you sure you want to submit this goods receipt?');">
+
+                    <f:ajax execute="@form" render="@form"/>
+                </h:commandButton>
+
+            </div>
+
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>
