@@ -1,0 +1,1 @@
+Bản này đã được thay thế. Chỉ làm theo HUONG_DAN_003.txt và chạy file SQL 003_TechZoneStore_Upgrade.sql. Không chạy SQL 001/002 cũ.

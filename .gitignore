@@ -1,0 +1,13 @@
+# NetBeans / Ant / Jakarta EE build outputs
+**/build/
+**/dist/
+**/nbproject/private/
+*.class
+*.ear
+*.war
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

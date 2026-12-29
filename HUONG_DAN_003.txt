@@ -1,0 +1,79 @@
+TECHZONE STORE — BẢN HOÀN THIỆN CUSTOMER (003)
+================================================
+
+ĐỌC TRƯỚC KHI CẬP NHẬT
+Bản 003 dựa đúng schema 30 bảng bà gửi: Payment_Methods, Payments,
+Payment_Details, Discounts, Products, Inventory, Product_IMEI...
+Các file SQL 001 và 002 cũ không phù hợp với schema thực tế, KHÔNG chạy lại.
+Chỉ dùng 003_TechZoneStore_Upgrade.sql. File này không drop database,
+không xóa dữ liệu, không ghi đè giá/tồn kho của các SKU đã tồn tại.
+
+CÀI ĐẶT TRÊN PROJECT NETBEANS ĐANG CHẠY
+1. Sao lưu thư mục Project_Sem4-main và database TechZoneStore.
+2. Stop GlassFish, đóng project trong NetBeans.
+3. Giải nén ZIP bản cập nhật vào Project_Sem4-main hiện tại:
+   TechZoneStore trong file ZIP phải trùng thư mục TechZoneStore gốc.
+   Chọn Replace the files in the destination. Giữ NetBeans server,
+   JDBC driver và Connection Pool / JDBC Resource hiện tại.
+4. Mở SQL Server Management Studio (SSMS), kết nối đúng SQL Server
+   mà GlassFish jdbc/TechZoneStore đang dùng.
+5. File -> Open -> File -> chọn
+   TechZoneStore/database/003_TechZoneStore_Upgrade.sql
+   Cũng có thể tải trực tiếp file SQL độc lập kèm bản ZIP.
+   Execute toàn bộ file từ đầu đến cuối. SQL tự USE TechZoneStore.
+   Kiểm tra kết quả:
+     PAYMENT_AND_VOUCHER_STORAGE_READY
+     CardsReady = 1
+     VoucherStorageReady = 1
+     ActiveProducts: dự kiến 108 từ dữ liệu export gốc (6 + 102),
+                    nếu không có SKU/tên đã tồn tại hoặc danh mục bị tắt.
+   Hai nhóm thanh toán và danh mục chạy trong transaction riêng:
+   lỗi danh mục sẽ không làm rollback phần bảng lưu thẻ/voucher.
+6. Mở lại TechZoneStore -> Clean and Build -> Run.
+7. Trình duyệt Ctrl+F5 để tải JS/CSS version mới. Đăng nhập Customer.
+
+THANH TOÁN
+- Tài khoản -> Thẻ thanh toán của tôi -> + Thêm thẻ.
+- Chọn một ngân hàng giả lập, nhập tên chủ thẻ, số thẻ mẫu
+  9900 0000 0000 1234 (hoặc nhấn Tạo số thẻ), tháng hết hạn,
+  số tiền muốn nạp. Form hiện số dư trước và sau nạp.
+- Khi đặt hàng chọn Thẻ ngân hàng giả lập, chọn thẻ đã lưu
+  hoặc + Thêm thẻ mới, xem số dư, số tiền còn thiếu, nạp đủ
+  hoặc nhập số tiền nạp tùy ý. Xác nhận thanh toán, thẻ mới
+  được lưu sau giao dịch thành công, số dư giảm đúng tiền hàng.
+- Không kết nối ngân hàng thật, không nhập thẻ thật/CVV/OTP.
+- PM_CARD/PM_COD và Payment_Details là các bảng/dòng hiện có.
+  TZ_MockCards lưu thẻ, TZ_MockTransactions ghi lại nạp/trừ/hoàn tiền.
+  Payment_Details lưu tên, ngân hàng, bốn số cuối, mã thẻ mô phỏng
+  cho thanh toán; không lưu 16 chữ số của thẻ.
+
+VOUCHER
+- Discounts là bảng voucher gốc của bài, vẫn được đọc và cập nhật lượt dùng.
+  TZ_SavedVouchers chỉ ghi quan hệ tài khoản-voucher, không tạo bảng voucher trùng.
+- Kho voucher -> Lưu voucher -> Dùng voucher -> mua hàng.
+- 6 voucher bổ sung. Có thể dùng TZSAVE20 giảm 20.000 đ cho đơn từ 100.000 đ.
+- Nếu chưa đủ mức đơn tối thiểu thì thêm sản phẩm hoặc xóa voucher.
+- Nếu giỏ cũ có mã sản phẩm không ổn định, thêm lại sản phẩm vào giỏ.
+
+GIAO DIỆN VÀ DANH MỤC
+- Bỏ Giỏ hàng ở menu bên dưới, giữ ở header.
+- Banner tự chạy 4 giây/lần, không có ba nút điều khiển.
+- 102 SKU mới (27 điện thoại, 75 phụ kiện). Dữ liệu export gốc
+  dự kiến thành 108 sản phẩm, 16 thương hiệu, 17 danh mục có hàng.
+- Giá/tồn kho/IMEI là dữ liệu mô phỏng; ảnh phụ kiện dùng ảnh minh họa
+  cùng loại từ tài nguyên của project. Điện thoại mới chưa có ảnh đúng
+  model dùng hình minh họa trung tính có nhãn, không gán ảnh hãng khác.
+- Chạy lại script không nhân đôi hàng; nếu tên trùng/danh mục tắt,
+  số SKU mới có thể ít hơn. Phiếu nhập mẫu ghi chú rõ, dùng nhân viên
+  có chức vụ kho sẵn có (nếu không có, nhân viên đầu tiên). Có thể
+  chỉnh SELECT @employee trước khi chạy nếu cần chỉ định người nhập.
+- Đồng bộ chuỗi trạng thái In_Stock, Unpaid theo CHECK của database;
+  sửa truy vấn IMEI kho và tránh trừ kho lặp khi xuất đơn từ storefront.
+
+KIỂM TRA VÀ GIỚI HẠN
+Đã đối chiếu dữ liệu với schema export bằng SQLite in-memory
+(các cột, CHECK/UNIQUE được hỗ trợ), biên dịch phần Java đã sửa
+bằng Jakarta API stub, kiểm tra giao diện JavaScript qua API mô phỏng.
+Chưa thực thi T-SQL trong SQL Server hoặc deploy GlassFish thật.
+Nếu báo lỗi, gửi Messages trong SSMS hoặc Caused by trong GlassFish log;
+không gửi mật khẩu/database export chứa thông tin cá nhân.
