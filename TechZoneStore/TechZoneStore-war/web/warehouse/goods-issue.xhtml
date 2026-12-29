@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">
+        Goods Issue
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            library="css"
+            name="warehouse/goods-issue.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h:form id="goodsIssueForm">
+            
+            <!-- PAGE HEADER -->
+            <div class="adm-page-header gi-page-header">
+                <div>
+                    <h1>Goods Issue</h1>
+                    <p>Process customer orders and issue products from warehouse inventory.</p>
+                </div>
+
+                <div class="gi-header-badge">
+                    <i class="ti ti-package-export"></i>
+                    Order Fulfillment
+                </div>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="gi-summary-grid">
+
+                <div class="gi-summary-card">
+                    <div class="gi-summary-icon blue">
+                        <i class="ti ti-shopping-cart"></i>
+                    </div>
+                    <div class="gi-summary-info">
+                        <span>Pending Orders</span>
+                        <strong>
+                            <h:outputText
+                                value="#{goodsIssueMB.totalAwaitingDispatch}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="gi-summary-card">
+                    <div class="gi-summary-icon orange">
+                        <i class="ti ti-package"></i>
+                    </div>
+                    <div class="gi-summary-info">
+                        <span>Products to Issue</span>
+                        <strong>
+                            <h:outputText
+                                value="#{goodsIssueMB.totalProductsToIssue}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="gi-summary-card">
+                    <div class="gi-summary-icon green">
+                        <i class="ti ti-clipboard-check"></i>
+                    </div>
+                    <div class="gi-summary-info">
+                        <span>Filtered Orders</span>
+                        <strong>
+                            <h:outputText
+                                value="#{goodsIssueMB.totalOrders}"/>
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ORDER LIST -->
+            <div class="adm-card gi-order-card">
+
+                <div class="adm-card-header gi-card-header">
+                    <div>
+                        <h3>
+                            <i class="ti ti-list-details"></i>
+                            Orders Awaiting Issue
+                        </h3>
+                        <p>Select an order to inspect its products and prepare goods issue.</p>
+                    </div>
+
+                    <span class="gi-order-count">
+                        #{goodsIssueMB.totalOrders} orders
+                    </span>
+                </div>
+
+                <div class="adm-card-body">
+
+                    <!-- SEARCH -->
+                    <div class="gi-filter-section">
+
+                        <div class="gi-search-wrapper">
+                            <i class="ti ti-search"></i>
+
+                            <h:inputText
+                                value="#{goodsIssueMB.keyword}"
+                                styleClass="gi-search-input"
+                                pt:placeholder="Search order ID, address or order type..."/>
+                        </div>
+
+                        <div class="gi-filter-actions">
+
+                            <h:commandButton
+                                value="Search"
+                                action="#{goodsIssueMB.applyFilters}"
+                                styleClass="gi-btn gi-btn-primary">
+                                <f:ajax execute="@form" render="@form"/>
+                            </h:commandButton>
+
+                            <h:commandButton
+                                value="Reset"
+                                action="#{goodsIssueMB.resetFilters}"
+                                styleClass="gi-btn gi-btn-secondary">
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="gi-table-wrapper">
+
+                        <table class="gi-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ORDER ID</th>
+                                    <th>ORDER DATE</th>
+                                    <th>ORDER TYPE</th>
+                                    <th>DELIVERY ADDRESS</th>
+                                    <th class="text-right">TOTAL AMOUNT</th>
+                                    <th>STATUS</th>
+                                    <th class="text-center">ACTION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <ui:repeat
+                                    value="#{goodsIssueMB.pagedOrders}"
+                                    var="order">
+
+                                    <tr>
+
+                                        <td>
+                                            <span class="gi-order-id">
+                                                #{order.orderId}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <h:outputText value="#{order.orderDate}">
+                                                <f:convertDateTime
+                                                    pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                        </td>
+
+                                        <td>
+                                            <span class="gi-order-type">
+                                                #{order.orderType}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div class="gi-address">
+                                                <i class="ti ti-map-pin"></i>
+                                                <span>#{order.orderAddress}</span>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <strong class="gi-amount">
+                                                <h:outputText
+                                                    value="#{order.totalAmount}">
+                                                    <f:convertNumber
+                                                        groupingUsed="true"
+                                                        minFractionDigits="0"
+                                                        maxFractionDigits="0"/>
+                                                </h:outputText>
+                                                ₫
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            <span class="gi-status awaiting">
+                                                Awaiting Dispatch
+                                            </span>
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            <h:commandButton
+                                                value="Process"
+                                                action="#{goodsIssueMB.selectOrder(order.orderId)}"
+                                                styleClass="gi-btn gi-btn-process">
+
+                                                <f:ajax
+                                                    execute="@this"
+                                                    render="@form"/>
+
+                                            </h:commandButton>
+
+                                        </td>
+
+                                    </tr>
+
+                                </ui:repeat>
+
+                                <!-- EMPTY STATE -->
+                                <ui:fragment
+                                    rendered="#{empty goodsIssueMB.pagedOrders}">
+
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="gi-empty-state">
+                                                <i class="ti ti-package-off"></i>
+                                                <h4>No orders found</h4>
+                                                <p>There are currently no orders awaiting goods issue.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                </ui:fragment>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <h:panelGroup
+                        layout="block"
+                        styleClass="gi-pagination"
+                        rendered="#{goodsIssueMB.totalOrders gt 0}">
+
+                        <div class="gi-pagination-info">
+                            Showing
+                            <strong>#{goodsIssueMB.firstRecord}</strong>
+                            -
+                            <strong>#{goodsIssueMB.lastRecord}</strong>
+                            of
+                            <strong>#{goodsIssueMB.totalOrders}</strong>
+                            orders
+                        </div>
+
+                        <div class="gi-pagination-actions">
+
+                            <h:commandButton
+                                value="Previous"
+                                action="#{goodsIssueMB.previousPage}"
+                                disabled="#{goodsIssueMB.firstPage}"
+                                styleClass="gi-pagination-btn">
+
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                            <span class="gi-page-number">
+                                Page #{goodsIssueMB.currentPage}
+                                / #{goodsIssueMB.totalPages}
+                            </span>
+
+                            <h:commandButton
+                                value="Next"
+                                action="#{goodsIssueMB.nextPage}"
+                                disabled="#{goodsIssueMB.lastPage}"
+                                styleClass="gi-pagination-btn">
+
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </h:panelGroup>
+
+                </div>
+            </div>
+
+            <!-- SELECTED ORDER DETAILS -->
+            <h:panelGroup
+                id="orderDetailsPanel"
+                layout="block"
+                styleClass="gi-details-section"
+                rendered="#{not empty goodsIssueMB.selectedOrder}">
+
+                <div class="adm-card">
+
+                    <div class="adm-card-header gi-card-header">
+                        <div>
+                            <h3>
+                                <i class="ti ti-clipboard-list"></i>
+                                Order Details
+                            </h3>
+                            <p>
+                                Order:
+                                <strong>#{goodsIssueMB.selectedOrder.orderId}</strong>
+                            </p>
+                        </div>
+
+                        <span class="gi-status awaiting">
+                            Awaiting Dispatch
+                        </span>
+                    </div>
+
+                    <div class="adm-card-body">
+
+                        <!-- ORDER INFORMATION -->
+                        <div class="gi-order-information">
+
+                            <div>
+                                <span>Order Date</span>
+                                <strong>
+                                    <h:outputText
+                                        value="#{goodsIssueMB.selectedOrder.orderDate}">
+                                        <f:convertDateTime
+                                            pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Order Type</span>
+                                <strong>
+                                    #{goodsIssueMB.selectedOrder.orderType}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Delivery Address</span>
+                                <strong>
+                                    #{goodsIssueMB.selectedOrder.orderAddress}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total Amount</span>
+                                <strong class="gi-detail-amount">
+                                    <h:outputText
+                                        value="#{goodsIssueMB.selectedOrder.totalAmount}">
+                                        <f:convertNumber
+                                            groupingUsed="true"
+                                            minFractionDigits="0"
+                                            maxFractionDigits="0"/>
+                                    </h:outputText>
+                                    ₫
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <!-- PRODUCT DETAILS -->
+                        <div class="gi-section-heading">
+                            <h4>Products in this Order</h4>
+                            <span>Verify stock and select IMEI before issuing.</span>
+                        </div>
+
+                        <div class="gi-product-list">
+
+                            <ui:repeat
+                                value="#{goodsIssueMB.selectedOrderDetails}"
+                                var="detail">
+
+                                <div class="gi-product-item">
+
+                                    <div class="gi-product-main">
+
+                                        <div class="gi-product-icon">
+                                            <i class="ti ti-device-mobile"></i>
+                                        </div>
+
+                                        <div class="gi-product-info">
+                                            <strong>
+                                                #{detail.productId.productName}
+                                            </strong>
+
+                                            <span>
+                                                #{detail.productId.brandName}
+                                                · #{detail.productId.productId}
+                                            </span>
+
+                                            <span>
+                                                Unit price:
+                                                <h:outputText
+                                                    value="#{detail.price}">
+                                                    <f:convertNumber
+                                                        groupingUsed="true"
+                                                        maxFractionDigits="0"/>
+                                                </h:outputText>
+                                                ₫
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="gi-product-stock">
+
+                                        <span>Order Quantity</span>
+                                        <strong>#{detail.quantity}</strong>
+
+                                    </div>
+
+                                    <div class="gi-product-stock">
+
+                                        <span>Available Stock</span>
+                                        <strong>
+                                            #{goodsIssueMB.getAvailableStock(detail.productId)}
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="gi-product-stock">
+
+                                        <span>Stock Check</span>
+
+                                        <h:panelGroup
+                                            rendered="#{goodsIssueMB.isStockAvailable(detail)}"
+                                            styleClass="gi-stock-status available">
+
+                                            <i class="ti ti-check"></i>
+                                            Available
+
+                                        </h:panelGroup>
+
+                                        <h:panelGroup
+                                            rendered="#{not goodsIssueMB.isStockAvailable(detail)}"
+                                            styleClass="gi-stock-status insufficient">
+
+                                            <i class="ti ti-alert-triangle"></i>
+                                            Insufficient
+
+                                        </h:panelGroup>
+
+                                    </div>
+
+                                    <!-- IMEI SELECTION -->
+                                    <h:panelGroup
+                                        layout="block"
+                                        styleClass="gi-imei-section"
+                                        rendered="#{detail.productId.getIsSerialized()}">
+
+                                        <div class="gi-imei-heading">
+                                            <i class="ti ti-barcode"></i>
+                                            Select IMEI
+
+                                            <span>
+                                                Select exactly #{detail.quantity} IMEI(s)
+                                            </span>
+                                        </div>
+
+                                        <div class="gi-imei-list">
+
+                                            <ui:repeat
+                                                value="#{goodsIssueMB.getImeiOptions(detail.orderDetailId)}"
+                                                var="option">
+
+                                                <label class="gi-imei-option">
+
+                                                    <h:selectBooleanCheckbox
+                                                        value="#{option.selected}"
+                                                        styleClass="gi-imei-checkbox">
+
+                                                        <f:ajax
+                                                            execute="@this"
+                                                            render="@form"/>
+                                                    </h:selectBooleanCheckbox>
+
+                                                    <span class="gi-imei-number">
+                                                        #{option.imeiNumber}
+                                                    </span>
+
+                                                    <span class="gi-imei-status">
+                                                        #{option.imeiStatus}
+                                                    </span>
+
+                                                </label>
+
+                                            </ui:repeat>
+
+                                        </div>
+
+                                        <h:panelGroup
+                                            id="imeiSelectionInfo"
+                                            layout="block"
+                                            styleClass="gi-imei-selection-info">
+
+                                            Selected:
+                                            <strong>
+                                                #{goodsIssueMB.getSelectedImeiCountForDisplay(detail.orderDetailId)}
+                                            </strong>
+                                            / #{detail.quantity}
+
+                                        </h:panelGroup>
+
+                                    </h:panelGroup>
+                                </div>
+
+                            </ui:repeat>
+
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="gi-issue-actions">
+
+                            <h:commandButton
+                                value="Close Details"
+                                action="#{goodsIssueMB.closeOrderDetails}"
+                                styleClass="gi-btn gi-btn-secondary">
+
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
+
+                            <h:commandButton
+                                value="Confirm Goods Issue"
+                                action="#{goodsIssueMB.confirmGoodsIssue}"
+                                styleClass="gi-btn gi-btn-confirm"
+                                onclick="return confirm('Are you sure you want to issue this order?');">
+
+                                <f:ajax
+                                    execute="@form"
+                                    render="@form"
+                                    onevent="goodsIssueAjaxEvent"
+                                    onerror="console.error('Goods Issue AJAX request failed.');"/>
+
+                            </h:commandButton>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </h:panelGroup>
+
+        </h:form>
+        <h:outputScript target="body">
+            function goodsIssueAjaxEvent(data) {
+            if (data.status === 'begin') {
+            console.log('Goods Issue: processing...');
+            }
+
+            if (data.status === 'success') {
+            console.log('Goods Issue: AJAX response received.');
+            }
+            }
+        </h:outputScript>
+    </ui:define>
+
+</ui:composition>

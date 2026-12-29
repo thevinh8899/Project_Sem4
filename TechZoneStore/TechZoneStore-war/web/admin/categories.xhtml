@@ -5,19 +5,19 @@
       xmlns:ui="jakarta.faces.facelets">
 
 <ui:composition template="/templates/admin-template.xhtml">
-    <ui:define name="title">Quản lý Danh mục &amp; Thương hiệu — TechZone Store</ui:define>
-    <ui:define name="breadcrumb">Danh mục &amp; Thương hiệu</ui:define>
-    <ui:define name="headerTitle">Quản lý Danh mục Sản phẩm &amp; Thương hiệu</ui:define>
+    <ui:define name="title">Categories &amp; Brands — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Categories &amp; Brands</ui:define>
+    <ui:define name="headerTitle">Category &amp; Brand Management</ui:define>
 
     <ui:define name="content">
         <div class="m-page-header">
             <div>
-                <h2 class="m-page-title">Danh mục &amp; Thương hiệu</h2>
+                <h2 class="m-page-title">Categories &amp; Brands</h2>
             </div>
             <div class="m-btn-group">
                 <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-default">
                     <i class="ti ti-devices"></i>
-                    <span>Danh sách sản phẩm</span>
+                    <span>Product List</span>
                 </h:link>
             </div>
         </div>
@@ -29,52 +29,52 @@
                     <div class="m-paper-header">
                         <h3 class="m-paper-title">
                             <i class="ti ti-folder-plus"></i>
-                            #{adminCatalogMB.editingCategory ? 'Chỉnh sửa danh mục' : 'Tạo danh mục mới'}
+                            #{adminCatalogMB.editingCategory ? 'Edit Category' : 'Create New Category'}
                         </h3>
                     </div>
 
                     <h:form id="categoryForm">
                         <div class="m-field">
-                            <label class="m-label" for="categoryForm:catId">Mã danh mục</label>
+                            <label class="m-label" for="categoryForm:catId">Category ID</label>
                             <h:inputText id="catId" value="#{adminCatalogMB.categoryForm.categoryId}"
                                          styleClass="m-input"
                                          readonly="#{adminCatalogMB.editingCategory}"
                                          maxlength="10">
-                                <f:passThroughAttribute name="placeholder" value="VD: CAT08 (để trống tự sinh)"/>
+                                <f:passThroughAttribute name="placeholder" value="e.g. CAT08 (leave blank to auto-generate)"/>
                             </h:inputText>
-                            <span class="m-help">Tối đa 10 ký tự, không trùng mã đã tồn tại.</span>
+                            <span class="m-help">Max 10 characters, must be unique.</span>
                         </div>
 
                         <div class="m-field">
                             <label class="m-label" for="categoryForm:catName">
-                                Tên danh mục <span class="m-required">*</span>
+                                Category Name <span class="m-required">*</span>
                             </label>
                             <h:inputText id="catName" value="#{adminCatalogMB.categoryForm.categoryName}"
                                          styleClass="m-input" maxlength="100"
-                                         required="true" requiredMessage="Vui lòng nhập tên danh mục.">
-                                <f:passThroughAttribute name="placeholder" value="VD: Điện thoại, Sạc nhanh, Tai nghe..."/>
+                                         required="true" requiredMessage="Please enter a category name.">
+                                <f:passThroughAttribute name="placeholder" value="e.g. Smartphones, Chargers, Audio..."/>
                             </h:inputText>
                         </div>
 
                         <h:panelGroup rendered="#{adminCatalogMB.editingCategory}" layout="block" styleClass="m-field">
-                            <label class="m-label">Trạng thái hiển thị</label>
+                            <label class="m-label">Storefront Visibility</label>
                             <label class="m-checkbox-wrap">
                                 <h:selectBooleanCheckbox value="#{adminCatalogMB.categoryForm.active}"/>
-                                <span>Đang hiển thị trên gian hàng</span>
+                                <span>Visible on storefront</span>
                             </label>
                         </h:panelGroup>
 
                         <div class="m-btn-group" style="margin-top:18px;">
                             <h:commandLink action="#{adminCatalogMB.saveCategory}" styleClass="m-btn m-btn-filled">
                                 <i class="ti ti-device-floppy"></i>
-                                <span>#{adminCatalogMB.editingCategory ? 'Lưu thay đổi' : 'Thêm danh mục'}</span>
+                                <span>#{adminCatalogMB.editingCategory ? 'Save Changes' : 'Add Category'}</span>
                             </h:commandLink>
                             <h:commandLink action="#{adminCatalogMB.cancelCategoryEdit}"
                                            immediate="true"
                                            rendered="#{adminCatalogMB.editingCategory}"
                                            styleClass="m-btn m-btn-default">
                                 <i class="ti ti-x"></i>
-                                <span>Hủy</span>
+                                <span>Cancel</span>
                             </h:commandLink>
                         </div>
                     </h:form>
@@ -85,9 +85,9 @@
                     <div class="m-paper-header">
                         <h3 class="m-paper-title">
                             <i class="ti ti-building-store"></i>
-                            Thương hiệu đang kinh doanh
+                            Active Brands
                         </h3>
-                        <span class="m-badge m-badge-blue">#{adminCatalogMB.distinctBrands.size()} hãng</span>
+                        <span class="m-badge m-badge-blue">#{adminCatalogMB.distinctBrands.size()} brands</span>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
                         <ui:repeat value="#{adminCatalogMB.distinctBrands}" var="br">
@@ -96,7 +96,7 @@
                             </span>
                         </ui:repeat>
                         <h:panelGroup rendered="#{empty adminCatalogMB.distinctBrands}">
-                            <div class="m-empty" style="padding:14px;">Chưa có thương hiệu nào.</div>
+                            <div class="m-empty" style="padding:14px;">No brands found.</div>
                         </h:panelGroup>
                     </div>
                 </div>
@@ -108,26 +108,26 @@
                     <div class="m-paper-header">
                         <h3 class="m-paper-title">
                             <i class="ti ti-list-details"></i>
-                            Danh sách danh mục sản phẩm
+                            Product Categories
                         </h3>
-                        <span class="m-badge m-badge-gray">Tổng: #{adminCatalogMB.filteredCategories.size()} danh mục</span>
+                        <span class="m-badge m-badge-gray">Total: #{adminCatalogMB.filteredCategories.size()} categories</span>
                     </div>
 
                     <h:form id="categoryFilterForm" styleClass="m-filter-bar">
                         <div class="m-input-icon-wrap">
                             <i class="ti ti-search"></i>
                             <h:inputText value="#{adminCatalogMB.categorySearch}" styleClass="m-input">
-                                <f:passThroughAttribute name="placeholder" value="Tìm theo mã hoặc tên danh mục..."/>
+                                <f:passThroughAttribute name="placeholder" value="Search by category ID or name..."/>
                             </h:inputText>
                         </div>
                         <h:selectOneMenu value="#{adminCatalogMB.categoryStatusFilter}" styleClass="m-select">
-                            <f:selectItem itemValue="ALL" itemLabel="Tất cả trạng thái"/>
-                            <f:selectItem itemValue="ACTIVE" itemLabel="Đang hiển thị"/>
-                            <f:selectItem itemValue="INACTIVE" itemLabel="Đang ẩn"/>
+                            <f:selectItem itemValue="ALL" itemLabel="All Statuses"/>
+                            <f:selectItem itemValue="ACTIVE" itemLabel="Active"/>
+                            <f:selectItem itemValue="INACTIVE" itemLabel="Hidden"/>
                         </h:selectOneMenu>
                         <h:commandLink styleClass="m-btn m-btn-light">
                             <i class="ti ti-filter"></i>
-                            <span>Lọc</span>
+                            <span>Filter</span>
                         </h:commandLink>
                     </h:form>
 
@@ -136,11 +136,11 @@
                             <table class="m-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:110px;">Mã DM</th>
-                                        <th>Tên danh mục</th>
-                                        <th class="m-num" style="width:120px;">Số SP</th>
-                                        <th class="m-center" style="width:135px;">Trạng thái</th>
-                                        <th class="m-center" style="width:155px;">Thao tác</th>
+                                        <th style="width:110px;">ID</th>
+                                        <th>Category Name</th>
+                                        <th class="m-num" style="width:120px;">Products</th>
+                                        <th class="m-center" style="width:135px;">Status</th>
+                                        <th class="m-center" style="width:155px;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -151,27 +151,27 @@
                                             <td class="m-num">#{adminCatalogMB.countProductsInCategory(cat.categoryId)}</td>
                                             <td class="m-center">
                                                 <h:panelGroup rendered="#{cat.active}">
-                                                    <span class="m-badge m-badge-green">Đang hiển thị</span>
+                                                    <span class="m-badge m-badge-green">Active</span>
                                                 </h:panelGroup>
                                                 <h:panelGroup rendered="#{!cat.active}">
-                                                    <span class="m-badge m-badge-gray">Đã ẩn</span>
+                                                    <span class="m-badge m-badge-gray">Hidden</span>
                                                 </h:panelGroup>
                                             </td>
                                             <td class="m-center">
                                                 <div class="m-table-actions">
                                                     <h:commandLink action="#{adminCatalogMB.editCategory(cat)}"
-                                                                   title="Chỉnh sửa danh mục"
+                                                                   title="Edit category"
                                                                    styleClass="m-action-icon m-action-icon-sm blue">
                                                         <i class="ti ti-edit"></i>
                                                     </h:commandLink>
                                                     <h:commandLink action="#{adminCatalogMB.toggleCategory(cat)}"
-                                                                   title="#{cat.active ? 'Ẩn danh mục' : 'Hiển thị danh mục'}"
+                                                                   title="#{cat.active ? 'Hide category' : 'Show category'}"
                                                                    styleClass="m-action-icon m-action-icon-sm">
                                                         <i class="ti #{cat.active ? 'ti-eye-off' : 'ti-eye'}"></i>
                                                     </h:commandLink>
                                                     <h:commandLink action="#{adminCatalogMB.deleteCategory(cat)}"
-                                                                   title="Xóa danh mục"
-                                                                   onclick="return confirmAction('Bạn có chắc chắn muốn xóa danh mục này?');"
+                                                                   title="Delete category"
+                                                                   onclick="return confirmAction('Are you sure you want to delete this category?');"
                                                                    styleClass="m-action-icon m-action-icon-sm danger">
                                                         <i class="ti ti-trash"></i>
                                                     </h:commandLink>
@@ -181,7 +181,7 @@
                                     </ui:repeat>
                                     <h:panelGroup rendered="#{empty adminCatalogMB.filteredCategories}">
                                         <tr>
-                                            <td colspan="5" class="m-empty">Không tìm thấy danh mục nào phù hợp.</td>
+                                            <td colspan="5" class="m-empty">No matching categories found.</td>
                                         </tr>
                                     </h:panelGroup>
                                 </tbody>

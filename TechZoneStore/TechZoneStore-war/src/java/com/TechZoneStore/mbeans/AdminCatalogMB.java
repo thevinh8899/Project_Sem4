@@ -111,7 +111,7 @@ public class AdminCatalogMB implements Serializable {
     public void saveCategory() {
         try {
             if (categoryForm.getCategoryName() == null || categoryForm.getCategoryName().isBlank()) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên danh mục.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please enter a category name.");
                 return;
             }
             String cleanName = categoryForm.getCategoryName().trim();
@@ -125,30 +125,30 @@ public class AdminCatalogMB implements Serializable {
                     catId = catId.trim().toUpperCase();
                 }
                 if (catId.length() > 10) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã danh mục tối đa 10 ký tự.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Category ID cannot exceed 10 characters.");
                     return;
                 }
                 if (categoriesFacade.find(catId) != null) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã danh mục '" + catId + "' đã tồn tại. Vui lòng nhập mã khác.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Category ID '" + catId + "' already exists. Please choose another ID.");
                     return;
                 }
                 for (Categories existing : categoriesFacade.findAll()) {
                     if (existing.getCategoryName() != null && existing.getCategoryName().equalsIgnoreCase(cleanName)) {
-                        addMsg(FacesMessage.SEVERITY_ERROR, "Tên danh mục '" + cleanName + "' đã tồn tại.");
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Category name '" + cleanName + "' already exists.");
                         return;
                     }
                 }
                 categoryForm.setCategoryId(catId);
                 categoryForm.setActive(true);
                 categoriesFacade.create(categoryForm);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã tạo danh mục mới: " + cleanName + " (" + catId + ").");
+                addMsg(FacesMessage.SEVERITY_INFO, "Created new category: " + cleanName + " (" + catId + ").");
             } else {
                 categoriesFacade.edit(categoryForm);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật danh mục: " + cleanName + ".");
+                addMsg(FacesMessage.SEVERITY_INFO, "Updated category: " + cleanName + ".");
             }
             cancelCategoryEdit();
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu danh mục: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to save category: " + e.getMessage());
         }
     }
 
@@ -167,22 +167,22 @@ public class AdminCatalogMB implements Serializable {
         c.setActive(!c.getActive());
         categoriesFacade.edit(c);
         addMsg(FacesMessage.SEVERITY_INFO, c.getActive()
-                ? "Đã kích hoạt danh mục " + c.getCategoryName()
-                : "Đã ẩn danh mục " + c.getCategoryName());
+                ? "Activated category: " + c.getCategoryName()
+                : "Hidden category: " + c.getCategoryName());
     }
 
     public void deleteCategory(Categories c) {
         long used = countProductsInCategory(c.getCategoryId());
         if (used > 0) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa danh mục '" + c.getCategoryName()
-                    + "' vì đang có " + used + " sản phẩm thuộc danh mục này. Hãy ẩn danh mục thay vì xóa.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Cannot delete category '" + c.getCategoryName()
+                    + "' because " + used + " product(s) belong to it. Hide the category instead.");
             return;
         }
         try {
             categoriesFacade.remove(c);
-            addMsg(FacesMessage.SEVERITY_INFO, "Đã xóa danh mục " + c.getCategoryName());
+            addMsg(FacesMessage.SEVERITY_INFO, "Deleted category: " + c.getCategoryName());
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa danh mục: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to delete category: " + e.getMessage());
         }
     }
 
@@ -274,8 +274,8 @@ public class AdminCatalogMB implements Serializable {
         if (p == null) return;
         int stock = getProductStock(p);
         if (stock <= 0) {
-            addMsg(FacesMessage.SEVERITY_WARN, "Sản phẩm '" + p.getProductName()
-                    + "' hiện có tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước khi định giá & đưa lên bán.");
+            addMsg(FacesMessage.SEVERITY_WARN, "Product '" + p.getProductName()
+                    + "' currently has 0 stock. Please wait for Warehouse Staff to receive inventory before pricing and publishing.");
             return;
         }
         this.pricingProduct = productsFacade.find(p.getProductId());
@@ -300,17 +300,25 @@ public class AdminCatalogMB implements Serializable {
         try {
             Products live = productsFacade.find(pricingProduct.getProductId());
             if (live == null) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Không tìm thấy sản phẩm trong hệ thống.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Product not found in the system.");
                 return;
             }
             int stock = getProductStock(live);
             if (stock <= 0) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Không thể đưa lên trang bán vì tồn kho hiện tại = 0. Cần Nhân viên kho nhập hàng trước.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Cannot publish to storefront because current stock is 0. Warehouse stock-in is required first.");
                 return;
             }
             if (publishSellingPrice == null || publishSellingPrice.compareTo(BigDecimal.ZERO) <= 0) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập giá bán lớn hơn 0 VNĐ.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Selling price must be greater than 0 VND.");
                 return;
+            }
+            BigDecimal importCost = getLatestImportCost(live);
+            if (importCost != null && importCost.compareTo(BigDecimal.ZERO) > 0
+                    && publishSellingPrice.compareTo(importCost) < 0) {
+                addMsg(FacesMessage.SEVERITY_WARN, "Margin Warning: Selling price ("
+                        + String.format("%,d", publishSellingPrice.longValue())
+                        + " VND) is lower than latest import cost ("
+                        + String.format("%,d", importCost.longValue()) + " VND).");
             }
 
             BigDecimal oldPrice = live.getSellingPrice() != null ? live.getSellingPrice() : BigDecimal.ZERO;
@@ -331,18 +339,17 @@ public class AdminCatalogMB implements Serializable {
             live.setActive(true);
             productsFacade.edit(live);
 
-            addMsg(FacesMessage.SEVERITY_INFO, "Đã duyệt giá bán "
-                    + String.format("%,d", publishSellingPrice.longValue()).replace(',', '.')
-                    + " đ và đưa sản phẩm '" + live.getProductName() + "' (tồn: " + stock + ") lên trang bán!");
+            addMsg(FacesMessage.SEVERITY_INFO, "Approved selling price of "
+                    + String.format("%,d", publishSellingPrice.longValue())
+                    + " VND and published '" + live.getProductName() + "' (stock: " + stock + ") to storefront.");
             cancelPublishPricing();
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi duyệt đưa sản phẩm lên bán: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to publish product: " + e.getMessage());
         }
     }
 
     public int getProductStock(Products p) {
         if (p == null || p.getProductId() == null) return 0;
-        if (p.getInventory() != null) return p.getInventory().getInStock();
         for (Inventory inv : inventoryFacade.findAll()) {
             if (inv.getProductId() != null && p.getProductId().equals(inv.getProductId().getProductId())) {
                 return inv.getInStock();
@@ -424,29 +431,28 @@ public class AdminCatalogMB implements Serializable {
         try {
             // 1. Validate required fields (Quy trình 1)
             if (productForm.getProductName() == null || productForm.getProductName().isBlank()) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên sản phẩm.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please enter the product name.");
                 return null;
             }
             if (productForm.getBrandName() == null || productForm.getBrandName().isBlank()) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập thương hiệu sản phẩm.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please enter the product brand.");
                 return null;
             }
             if (editingProduct) {
                 int currentStock = getProductStock(productForm);
                 if (productForm.getActive()) {
                     if (currentStock <= 0) {
-                        addMsg(FacesMessage.SEVERITY_ERROR, "Không thể đưa sản phẩm lên trang bán khi tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước.");
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Cannot publish to storefront while stock is 0. Wait for Warehouse stock-in first.");
                         return null;
                     }
                     if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                        addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập giá bán lớn hơn 0 VNĐ trước khi đưa sản phẩm lên trang bán.");
+                        addMsg(FacesMessage.SEVERITY_ERROR, "Please enter a selling price greater than 0 VND before publishing.");
                         return null;
                     }
                 } else if (productForm.getSellingPrice() == null || productForm.getSellingPrice().compareTo(BigDecimal.ZERO) < 0) {
                     productForm.setSellingPrice(BigDecimal.ZERO);
                 }
             } else {
-                // Tạo sản phẩm mới: tồn kho = 0, chưa bán ngay, chờ Nhân viên kho nhập hàng rồi Admin định giá
                 productForm.setSellingPrice(BigDecimal.ZERO);
                 productForm.setActive(false);
             }
@@ -454,7 +460,7 @@ public class AdminCatalogMB implements Serializable {
             Categories cat = (selectedCategoryId != null && !selectedCategoryId.isBlank())
                     ? categoriesFacade.find(selectedCategoryId) : null;
             if (cat == null) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn danh mục sản phẩm (tạo mới ở mục Danh mục nếu chưa có).");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please select a product category.");
                 return null;
             }
             Suppliers sup = (selectedSupplierId != null && !selectedSupplierId.isBlank())
@@ -464,7 +470,7 @@ public class AdminCatalogMB implements Serializable {
                 if (!allSup.isEmpty()) {
                     sup = allSup.get(0);
                 } else {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn nhà cung cấp cho sản phẩm.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Please select a supplier for this product.");
                     return null;
                 }
             }
@@ -493,12 +499,11 @@ public class AdminCatalogMB implements Serializable {
                     pid = pid.trim().toUpperCase();
                 }
                 if (pid.length() > 15) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã sản phẩm tối đa 15 ký tự.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Product ID cannot exceed 15 characters.");
                     return null;
                 }
-                // Quy trình 1: Rẽ nhánh nếu trùng mã sản phẩm thì báo lỗi để chỉnh sửa
                 if (productsFacade.find(pid) != null) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã sản phẩm '" + pid + "' đã tồn tại trong hệ thống. Vui lòng nhập mã khác.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Product ID '" + pid + "' already exists. Please use a different ID.");
                     return null;
                 }
                 productForm.setProductId(pid);
@@ -517,8 +522,8 @@ public class AdminCatalogMB implements Serializable {
                 inventoryFacade.create(inv);
 
                 FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã tạo sản phẩm mới '" + productForm.getProductName()
-                        + "' (" + pid + ") với tồn kho = 0 (Chờ Nhân viên kho nhập hàng).");
+                addMsg(FacesMessage.SEVERITY_INFO, "Created new product '" + productForm.getProductName()
+                        + "' (" + pid + ") with stock = 0 (Awaiting warehouse stock-in).");
             } else {
                 Products old = productsFacade.find(productForm.getProductId());
                 if (old != null && old.getSellingPrice() != null && productForm.getSellingPrice() != null
@@ -544,12 +549,12 @@ public class AdminCatalogMB implements Serializable {
 
                 FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
                 addMsg(FacesMessage.SEVERITY_INFO, productForm.getActive()
-                        ? "Đã cập nhật giá bán và đưa sản phẩm '" + productForm.getProductName() + "' lên trang bán."
-                        : "Đã cập nhật thông tin sản phẩm '" + productForm.getProductName() + "'.");
+                        ? "Updated selling price and published '" + productForm.getProductName() + "' to storefront."
+                        : "Updated product details for '" + productForm.getProductName() + "'.");
             }
             return "/admin/products.xhtml?faces-redirect=true";
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu sản phẩm: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to save product: " + e.getMessage());
             return null;
         }
     }
@@ -558,22 +563,22 @@ public class AdminCatalogMB implements Serializable {
         if (!p.getActive()) {
             int stock = getProductStock(p);
             if (stock <= 0) {
-                addMsg(FacesMessage.SEVERITY_WARN, "Chưa thể mở bán '" + p.getProductName()
-                        + "' vì tồn kho = 0. Vui lòng đợi Nhân viên kho nhập hàng trước.");
+                addMsg(FacesMessage.SEVERITY_WARN, "Cannot publish '" + p.getProductName()
+                        + "' because stock is 0. Wait for Warehouse stock-in first.");
                 return;
             }
             if (p.getSellingPrice() == null || p.getSellingPrice().compareTo(BigDecimal.ZERO) <= 0
                     || !"Approved".equalsIgnoreCase(p.getApprovalStatus())) {
                 openPublishPricing(p);
-                addMsg(FacesMessage.SEVERITY_INFO, "Vui lòng nhập giá bán để duyệt đưa '" + p.getProductName() + "' lên trang bán.");
+                addMsg(FacesMessage.SEVERITY_INFO, "Please enter a selling price to publish '" + p.getProductName() + "' to the storefront.");
                 return;
             }
         }
         p.setActive(!p.getActive());
         productsFacade.edit(p);
         addMsg(FacesMessage.SEVERITY_INFO, p.getActive()
-                ? "Sản phẩm '" + p.getProductName() + "' đã chuyển sang Đang kinh doanh."
-                : "Sản phẩm '" + p.getProductName() + "' đã chuyển sang Ẩn / Ngừng kinh doanh.");
+                ? "Product '" + p.getProductName() + "' is now On Sale."
+                : "Product '" + p.getProductName() + "' has been hidden from the storefront.");
     }
 
     public List<PriceHistory> getProductPriceHistories() {
@@ -614,19 +619,19 @@ public class AdminCatalogMB implements Serializable {
 
     public String getDiscountStatusLabel(Discounts d) {
         switch (getDiscountStatusCode(d)) {
-            case "RUNNING": return "Đang diễn ra";
-            case "UPCOMING": return "Sắp diễn ra";
-            case "ENDED": return "Đã kết thúc";
-            default: return "Tạm ngừng / Nháp";
+            case "RUNNING": return "Active";
+            case "UPCOMING": return "Upcoming";
+            case "ENDED": return "Ended";
+            default: return "Paused / Draft";
         }
     }
 
     public String getDiscountTypeLabel(String type) {
-        if (type == null) return "Khác";
+        if (type == null) return "Other";
         switch (type.toUpperCase()) {
-            case "PERCENT": return "Giảm theo %";
-            case "FIXED": return "Giảm tiền mặt";
-            case "ACCESSORY_BUNDLE": return "Giảm phụ kiện mua kèm";
+            case "PERCENT": return "Percentage (%)";
+            case "FIXED": return "Fixed Amount";
+            case "ACCESSORY_BUNDLE": return "Accessory Bundle";
             default: return type;
         }
     }
@@ -634,7 +639,7 @@ public class AdminCatalogMB implements Serializable {
     public void checkVoucherConflict() {
         conflictWarning = detectConflictMessage(discountForm, startDateStr, endDateStr);
         if (conflictWarning == null) {
-            addMsg(FacesMessage.SEVERITY_INFO, "Không phát hiện xung đột với các chương trình khuyến mãi đang hoạt động.");
+            addMsg(FacesMessage.SEVERITY_INFO, "No conflicts detected with currently active promotions.");
         } else {
             addMsg(FacesMessage.SEVERITY_WARN, conflictWarning);
         }
@@ -654,15 +659,15 @@ public class AdminCatalogMB implements Serializable {
                 if (editingDiscount && existing.getDiscountId().equals(candidate.getDiscountId())) continue;
                 if (!candCode.isEmpty() && existing.getDiscountCode() != null
                         && existing.getDiscountCode().equalsIgnoreCase(candCode)) {
-                    return "Trùng mã khuyến mãi '" + candCode + "' đã tồn tại trên hệ thống.";
+                    return "Duplicate voucher code '" + candCode + "' already exists in the system.";
                 }
                 if (existing.getActive() && existing.getStartDate() != null && existing.getEndDate() != null) {
                     boolean overlaps = !end.before(existing.getStartDate()) && !start.after(existing.getEndDate());
                     if (overlaps && existing.getDiscountType() != null
                             && existing.getDiscountType().equalsIgnoreCase(candType)) {
-                        return "Cảnh báo xung đột thời gian: Chiến dịch '" + existing.getDiscountCode()
-                                + "' cùng loại ưu đãi (" + getDiscountTypeLabel(candType)
-                                + ") đang hoạt động trong khoảng thời gian trùng lắp.";
+                        return "Schedule conflict warning: Campaign '" + existing.getDiscountCode()
+                                + "' with the same discount type (" + getDiscountTypeLabel(candType)
+                                + ") is active during an overlapping date range.";
                     }
                 }
             }
@@ -683,11 +688,11 @@ public class AdminCatalogMB implements Serializable {
         try {
             conflictWarning = null;
             if (discountForm.getDiscountCode() == null || discountForm.getDiscountCode().isBlank()) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập mã Voucher.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please enter a voucher code.");
                 return;
             }
             if (discountForm.getDiscountDescription() == null || discountForm.getDiscountDescription().isBlank()) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên / mô tả chương trình khuyến mãi.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Please enter the campaign name / description.");
                 return;
             }
 
@@ -701,7 +706,7 @@ public class AdminCatalogMB implements Serializable {
                         : new Date(System.currentTimeMillis() + 30L * 86400000L));
 
             if (end.before(start)) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "End date must be on or after the start date.");
                 return;
             }
 
@@ -710,13 +715,13 @@ public class AdminCatalogMB implements Serializable {
                 if (discountForm.getDiscountPercent() == null
                         || discountForm.getDiscountPercent().compareTo(BigDecimal.ZERO) <= 0
                         || discountForm.getDiscountPercent().compareTo(BigDecimal.valueOf(100)) > 0) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mức giảm theo phần trăm phải nằm trong khoảng 1% – 100%.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Percentage discount must be between 1% and 100%.");
                     return;
                 }
                 discountForm.setDiscountAmount(null);
             } else {
                 if (discountForm.getDiscountAmount() == null || discountForm.getDiscountAmount().compareTo(BigDecimal.ZERO) <= 0) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Số tiền giảm trực tiếp phải lớn hơn 0 VNĐ.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Fixed discount amount must be greater than 0 VND.");
                     return;
                 }
                 discountForm.setDiscountPercent(null);
@@ -736,7 +741,7 @@ public class AdminCatalogMB implements Serializable {
                 if (editingDiscount && existing.getDiscountId().equals(discountForm.getDiscountId())) continue;
                 if (existing.getDiscountCode() != null
                         && existing.getDiscountCode().equalsIgnoreCase(discountForm.getDiscountCode())) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mã khuyến mãi '" + discountForm.getDiscountCode() + "' đã tồn tại.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Voucher code '" + discountForm.getDiscountCode() + "' already exists.");
                     return;
                 }
             }
@@ -746,7 +751,7 @@ public class AdminCatalogMB implements Serializable {
                 String overlap = detectConflictMessage(discountForm, startDateStr, endDateStr);
                 if (overlap != null) {
                     conflictWarning = overlap;
-                    addMsg(FacesMessage.SEVERITY_WARN, overlap + " (Chương trình vẫn được lưu, vui lòng kiểm tra lại mức ưu tiên).");
+                    addMsg(FacesMessage.SEVERITY_WARN, overlap + " (Campaign saved; please review discount priority.)");
                 }
             }
 
@@ -756,15 +761,15 @@ public class AdminCatalogMB implements Serializable {
                 discountForm.setUsedCount(0);
                 discountsFacade.create(discountForm);
                 addMsg(FacesMessage.SEVERITY_INFO, publishNow
-                        ? "Đã phát hành chương trình khuyến mãi: " + discountForm.getDiscountCode()
-                        : "Đã lưu bản nháp chương trình: " + discountForm.getDiscountCode());
+                        ? "Published promotion campaign: " + discountForm.getDiscountCode()
+                        : "Saved promotion campaign as draft: " + discountForm.getDiscountCode());
             } else {
                 discountsFacade.edit(discountForm);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật chương trình khuyến mãi: " + discountForm.getDiscountCode());
+                addMsg(FacesMessage.SEVERITY_INFO, "Updated promotion campaign: " + discountForm.getDiscountCode());
             }
             cancelDiscountEdit();
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu chương trình khuyến mãi: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to save promotion campaign: " + e.getMessage());
         }
     }
 
@@ -793,21 +798,21 @@ public class AdminCatalogMB implements Serializable {
         d.setActive(!d.getActive());
         discountsFacade.edit(d);
         addMsg(FacesMessage.SEVERITY_INFO, d.getActive()
-                ? "Đã phát hành / kích hoạt mã " + d.getDiscountCode()
-                : "Đã tạm ngừng mã khuyến mãi " + d.getDiscountCode());
+                ? "Published / activated voucher: " + d.getDiscountCode()
+                : "Paused voucher campaign: " + d.getDiscountCode());
     }
 
     public void deleteDiscount(Discounts d) {
         if (d.getUsedCount() > 0) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa mã '" + d.getDiscountCode()
-                    + "' vì đã có " + d.getUsedCount() + " lượt sử dụng. Hãy chọn Tạm ngừng.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Cannot delete voucher '" + d.getDiscountCode()
+                    + "' because it has already been used " + d.getUsedCount() + " time(s). Pause it instead.");
             return;
         }
         try {
             discountsFacade.remove(d);
-            addMsg(FacesMessage.SEVERITY_INFO, "Đã xóa chương trình khuyến mãi " + d.getDiscountCode());
+            addMsg(FacesMessage.SEVERITY_INFO, "Deleted promotion campaign: " + d.getDiscountCode());
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể xóa mã khuyến mãi: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to delete voucher: " + e.getMessage());
         }
     }
 

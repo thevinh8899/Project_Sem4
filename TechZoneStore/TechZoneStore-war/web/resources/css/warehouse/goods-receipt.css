@@ -1,0 +1,323 @@
+
+/* ==========================================================================
+   TECHZONE STORE — GOODS RECEIPT
+   Mantine UI v7 Design System
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Page Header
+   -------------------------------------------------------------------------- */
+
+.adm-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: var(--mantine-spacing-xl, 24px);
+}
+
+.adm-page-header h2 {
+    margin: 0 0 6px;
+    color: var(--mantine-color-text, #212529);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.4px;
+}
+
+.adm-page-header p {
+    margin: 0;
+    color: var(--mantine-color-dimmed, #868e96);
+    font-size: var(--mantine-font-size-sm, 14px);
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Goods Receipt Cards
+   -------------------------------------------------------------------------- */
+
+.gr-card {
+    margin-bottom: var(--mantine-spacing-lg, 20px);
+    overflow: hidden;
+    background: var(--mantine-color-white, #ffffff);
+    border: 1px solid var(--mantine-color-gray-3, #dee2e6);
+    border-radius: var(--mantine-radius-md, 8px);
+}
+
+.gr-card .adm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mantine-spacing-md, 16px);
+    padding: var(--mantine-spacing-md, 16px) var(--mantine-spacing-lg, 20px);
+    background: var(--mantine-color-white, #ffffff);
+    border-bottom: 1px solid var(--mantine-color-gray-2, #e9ecef);
+}
+
+.gr-card .adm-card-header h3 {
+    margin: 0;
+    color: var(--mantine-color-text, #212529);
+    font-size: var(--mantine-font-size-md, 16px);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.gr-card .adm-card-header p {
+    margin: 4px 0 0;
+    color: var(--mantine-color-dimmed, #868e96);
+    font-size: var(--mantine-font-size-xs, 12px);
+    line-height: 1.5;
+}
+
+.gr-card .adm-card-header > i {
+    flex: 0 0 auto;
+    color: var(--mantine-color-blue-6, #228be6);
+    font-size: 23px;
+}
+
+.gr-card .adm-card-body {
+    padding: var(--mantine-spacing-lg, 20px);
+}
+
+/* --------------------------------------------------------------------------
+   Form Grid
+   -------------------------------------------------------------------------- */
+
+.gr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mantine-spacing-lg, 20px);
+}
+
+.gr-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.gr-form-group label {
+    color: var(--mantine-color-gray-7, #495057);
+    font-size: var(--mantine-font-size-sm, 14px);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.gr-form-group label span {
+    color: var(--mantine-color-red-7, #e03131);
+}
+
+.gr-full-width {
+    grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs / Select / Textarea
+   -------------------------------------------------------------------------- */
+
+.gr-form-group .gr-input {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+
+    color: var(--mantine-color-text, #212529);
+    background: var(--mantine-color-white, #ffffff);
+    border: 1px solid var(--mantine-color-gray-4, #ced4da);
+    border-radius: var(--mantine-radius-sm, 4px);
+
+    font-family: inherit;
+    font-size: var(--mantine-font-size-sm, 14px);
+    line-height: 1.5;
+
+    outline: none;
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.gr-form-group .gr-input::placeholder {
+    color: var(--mantine-color-gray-5, #adb5bd);
+    opacity: 1;
+}
+
+.gr-form-group .gr-input:hover {
+    border-color: var(--mantine-color-gray-5, #adb5bd);
+}
+
+.gr-form-group .gr-input:focus {
+    border-color: var(--mantine-color-blue-6, #228be6);
+    box-shadow: 0 0 0 2px rgba(34, 139, 230, 0.15);
+}
+
+.gr-form-group .gr-input:disabled {
+    color: var(--mantine-color-gray-6, #868e96);
+    background: var(--mantine-color-gray-1, #f1f3f5);
+    cursor: not-allowed;
+}
+
+.gr-form-group select.gr-input {
+    cursor: pointer;
+}
+
+.gr-form-group .gr-textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.gr-form-group small {
+    color: var(--mantine-color-dimmed, #868e96);
+    font-size: var(--mantine-font-size-xs, 12px);
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Validation Messages
+   -------------------------------------------------------------------------- */
+
+.gr-messages {
+    display: block;
+    margin: 0 0 var(--mantine-spacing-lg, 20px);
+    padding: 0;
+    list-style: none;
+}
+
+.gr-messages li {
+    margin-bottom: 8px;
+    padding: 12px 14px;
+
+    color: var(--mantine-color-blue-8, #1864ab);
+    background: var(--mantine-color-blue-0, #e7f5ff);
+    border: 1px solid var(--mantine-color-blue-2, #a5d8ff);
+    border-radius: var(--mantine-radius-sm, 4px);
+
+    font-size: var(--mantine-font-size-sm, 14px);
+    line-height: 1.5;
+}
+
+.gr-messages li:last-child {
+    margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Form Actions
+   -------------------------------------------------------------------------- */
+
+.gr-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mantine-spacing-sm, 12px);
+    padding: 4px 0 var(--mantine-spacing-xl, 24px);
+}
+
+.gr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 38px;
+    padding: 0 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--mantine-radius-sm, 4px);
+
+    font-family: inherit;
+    font-size: var(--mantine-font-size-sm, 14px);
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.gr-btn:focus-visible {
+    outline: 2px solid var(--mantine-color-blue-5, #339af0);
+    outline-offset: 2px;
+}
+
+.gr-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Secondary Button */
+
+.gr-btn-secondary {
+    color: var(--mantine-color-gray-7, #495057);
+    background: var(--mantine-color-white, #ffffff);
+    border-color: var(--mantine-color-gray-4, #ced4da);
+}
+
+.gr-btn-secondary:hover {
+    background: var(--mantine-color-gray-0, #f8f9fa);
+    border-color: var(--mantine-color-gray-5, #adb5bd);
+}
+
+/* Primary Button */
+
+.gr-btn-primary {
+    color: var(--mantine-color-white, #ffffff);
+    background: var(--mantine-color-blue-6, #228be6);
+    border-color: var(--mantine-color-blue-6, #228be6);
+}
+
+.gr-btn-primary:hover {
+    background: var(--mantine-color-blue-7, #1971c2);
+    border-color: var(--mantine-color-blue-7, #1971c2);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+    .adm-page-header h2 {
+        font-size: 21px;
+    }
+
+    .gr-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--mantine-spacing-md, 16px);
+    }
+
+    .gr-full-width {
+        grid-column: auto;
+    }
+
+    .gr-card .adm-card-body {
+        padding: var(--mantine-spacing-md, 16px);
+    }
+
+    .gr-card .adm-card-header {
+        align-items: flex-start;
+        padding: var(--mantine-spacing-md, 16px);
+    }
+
+    .gr-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .gr-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .adm-page-header {
+        margin-bottom: var(--mantine-spacing-lg, 20px);
+    }
+
+    .gr-card {
+        margin-bottom: var(--mantine-spacing-md, 16px);
+    }
+
+    .gr-card .adm-card-header h3 {
+        font-size: 15px;
+    }
+}

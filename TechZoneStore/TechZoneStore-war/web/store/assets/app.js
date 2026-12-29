@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const money = n => Number(n || 0).toLocaleString("vi-VN") + " ₫";
-const esc = v => String(v??"").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const date = () => new Date().toISOString().slice(0, 10);
 let products = [
     {
@@ -450,12 +450,14 @@ let products = [
         "tile": 15
     }
 ];
-let vouchers = [{code: "TECHZONE500", amount: 500000, min: 5000000, text: "Giảm 500.000 ₫ cho đơn từ 5.000.000 ₫"}, {code: "WELCOME100", amount: 100000, min: 1000000, text: "Giảm 100.000 ₫ cho đơn từ 1.000.000 ₫"}];
-const seed = {profile: {name: "Bùi Mỹ Nguyên", email: "nguyen@example.com", phone: "0901234567", birth: "", gender: ""}, addresses: [{id: 1, name: "Bùi Mỹ Nguyên", phone: "0901234567", city: "Cần Thơ", ward: "Ninh Kiều", street: "Đường 30/4", def: true}], cards: [{id: 1, name: "Ví TechZone", last: "1234", balance: 30000000, def: true}], cart: [], orders: [
-        {id: "TZ260012", items: [{id: 3, variant: "128 GB / Xanh", qty: 1, price: 4990000}], total: 4990000, discount: 0, status: "Pending", pay: "COD", paid: false, day: "2026-12-18", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ"},
-        {id: "TZ260008", items: [{id: 6, variant: "Trắng", qty: 1, price: 390000}], total: 390000, discount: 0, status: "Delivering", pay: "COD", paid: false, evidence: true, day: "2026-12-15", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ"},
-        {id: "TZ260003", items: [{id: 5, variant: "Trắng", qty: 1, price: 3290000}], total: 3190000, discount: 100000, status: "Completed", pay: "Ví TechZone", paid: true, day: "2026-11-24", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ", transaction: "TX001", before: 33000000, after: 29810000}
-    ], reviews: [{id: 1, product: 1, author: "Khách hàng TechZone", stars: 5, comment: "Máy đẹp, giao hàng nhanh.", visible: true, reply: "Cảm ơn bạn đã mua hàng tại TechZone!"}, {id: 2, product: 5, author: "Khách hàng TechZone", stars: 4, comment: "Âm thanh tốt, dễ sử dụng.", visible: true, reply: ""}], tickets: [{id: "FB001", name: "Bùi Mỹ Nguyên", email: "nguyen@example.com", phone: "0901234567", subject: "Hỏi về chính sách bảo hành", message: "Cửa hàng hỗ trợ bảo hành trong bao lâu?", status: "New", reply: "", day: "2026-12-18"}], warranty: [], notifications: [], savedVouchers: [], transactions: [], audit: [], actor: {"status": "customer"}, voucher: ""};
+let vouchers = [{ code: "TECHZONE500", amount: 500000, min: 5000000, text: "Giảm 500.000 ₫ cho đơn từ 5.000.000 ₫" }, { code: "WELCOME100", amount: 100000, min: 1000000, text: "Giảm 100.000 ₫ cho đơn từ 1.000.000 ₫" }];
+const seed = {
+    profile: { name: "Bùi Mỹ Nguyên", email: "nguyen@example.com", phone: "0901234567", birth: "", gender: "" }, addresses: [{ id: 1, name: "Bùi Mỹ Nguyên", phone: "0901234567", city: "Cần Thơ", ward: "Ninh Kiều", street: "Đường 30/4", def: true }], cards: [{ id: 1, name: "Ví TechZone", last: "1234", balance: 30000000, def: true }], cart: [], orders: [
+        { id: "TZ260012", items: [{ id: 3, variant: "128 GB / Xanh", qty: 1, price: 4990000 }], total: 4990000, discount: 0, status: "Pending", pay: "COD", paid: false, day: "2026-12-18", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ" },
+        { id: "TZ260008", items: [{ id: 6, variant: "Trắng", qty: 1, price: 390000 }], total: 390000, discount: 0, status: "Delivering", pay: "COD", paid: false, evidence: true, day: "2026-12-15", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ" },
+        { id: "TZ260003", items: [{ id: 5, variant: "Trắng", qty: 1, price: 3290000 }], total: 3190000, discount: 100000, status: "Completed", pay: "Ví TechZone", paid: true, day: "2026-11-24", customer: "Bùi Mỹ Nguyên", address: "Đường 30/4, Cần Thơ", transaction: "TX001", before: 33000000, after: 29810000 }
+    ], reviews: [{ id: 1, product: 1, author: "Khách hàng TechZone", stars: 5, comment: "Máy đẹp, giao hàng nhanh.", visible: true, reply: "Cảm ơn bạn đã mua hàng tại TechZone!" }, { id: 2, product: 5, author: "Khách hàng TechZone", stars: 4, comment: "Âm thanh tốt, dễ sử dụng.", visible: true, reply: "" }], tickets: [{ id: "FB001", name: "Bùi Mỹ Nguyên", email: "nguyen@example.com", phone: "0901234567", subject: "Hỏi về chính sách bảo hành", message: "Cửa hàng hỗ trợ bảo hành trong bao lâu?", status: "New", reply: "", day: "2026-12-18" }], warranty: [], notifications: [], savedVouchers: [], transactions: [], audit: [], actor: { "status": "customer" }, voucher: ""
+};
 const KEY = "techzone-nguyen-ui-v2";
 let state;
 try {
@@ -463,10 +465,10 @@ try {
 } catch {
     state = structuredClone(seed)
 }
-let serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};
+let serverUser = { loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: "" };
 let liveCategories = [];
 let liveBrands = [];
-let role = "customer", page = "catalog", filter = {q: "", brand: "", cat: "", price: "", sort: "default"}, orderFilter = "", staffFilter = "Pending", period = "all", feedbackFilter = "", reviewFilter = "", auth = false, toastTimer, processing = false;
+let role = "customer", page = "catalog", filter = { q: "", brand: "", cat: "", price: "", sort: "default" }, orderFilter = "", staffFilter = "Pending", period = "all", feedbackFilter = "", reviewFilter = "", auth = false, toastTimer, processing = false;
 const app = $("app"), dialog = $("modal");
 const pBy = id => products.find(p => String(p.id) === String(id)) || products[0];
 const cardDefault = () => state.cards.find(c => c.def) || state.cards[0];
@@ -487,7 +489,7 @@ function toast(message, error = false) {
     toastTimer = setTimeout(() => el.style.display = "none", 3200)
 }
 function audit(msg) {
-    state.audit.unshift({at: new Date().toLocaleString("vi-VN"), msg});
+    state.audit.unshift({ at: new Date().toLocaleString("vi-VN"), msg });
     save()
 }
 function update(message) {
@@ -556,7 +558,7 @@ function render() {
     if (!auth && !guestAllowed)
         content = loginPage();
     else {
-        const views = {catalog, cart, orders, vouchers: voucherPage, warranty, statistics, feedback, account, notifications, approval, moderation, staffFeedback, kpi};
+        const views = { catalog, cart, orders, vouchers: voucherPage, warranty, statistics, feedback, account, notifications, approval, moderation, staffFeedback, kpi };
         content = (views[page] || catalog)()
     }
     const viewKey = role + '|' + page + '|' + auth, enter = viewKey !== lastRenderedView;
@@ -564,13 +566,14 @@ function render() {
     const roleSwitcher = (serverUser.isAdmin || serverUser.isStaff)
         ? select("role", [["customer", "Khách hàng"], ["staff", "Nhân viên duyệt đơn"]], role, 'aria-label="Khu vực tài khoản" onchange="changeRole(this.value)"')
         : '';
-    const adminBtn = serverUser.isAdmin ? btn('Trang Admin', "window.location.href='../faces/admin/index.xhtml'", "outline small") : '';
+    const adminBtn = (serverUser.isAdmin ? btn('Admin Portal', "window.location.href='../faces/admin/index.xhtml'", "outline small") : '')
+        + ((serverUser.isAdmin || serverUser.isWarehouse) ? btn('Warehouse', "window.location.href='../faces/warehouse/index.xhtml'", "outline small") : '');
     const authButtons = auth
         ? '<span style="font-size:13px;font-weight:600;color:#1864AB;padding:0 6px;">' + esc(serverUser.fullName || state.profile.name) + '</span>'
-          + (role === "customer" ? btn(uiIcon('bell') + ' Thông báo (' + state.notifications.length + ')', "go('notifications')", "outline small") + btn(uiIcon('cart') + ' Giỏ hàng (' + count + ')', "go('cart')", "primary small") : "")
-          + btn(uiIcon('logout') + ' Đăng xuất', "logout()", "outline small")
+        + (role === "customer" ? btn(uiIcon('bell') + ' Thông báo (' + state.notifications.length + ')', "go('notifications')", "outline small") + btn(uiIcon('cart') + ' Giỏ hàng (' + count + ')', "go('cart')", "primary small") : "")
+        + btn(uiIcon('logout') + ' Đăng xuất', "logout()", "outline small")
         : btn(uiIcon('login') + ' Đăng nhập', "window.location.href='../faces/login.xhtml'", "outline small")
-          + btn('Đăng ký', "window.location.href='../faces/register.xhtml'", "primary small");
+        + btn('Đăng ký', "window.location.href='../faces/register.xhtml'", "primary small");
     app.innerHTML = '<header class="store-header"><div class="top"><button type="button" class="brand" aria-label="TechZone – Trang chủ" onclick="go(\'' + (role === "staff" ? "approval" : "catalog") + '\')"><span class="brand-mark">T</span><span>TechZone</span></button><div class="top-actions">' + roleSwitcher + adminBtn + authButtons + '</div></div>' + navMarkup(nav) + '</header><main class="' + (enter ? 'page-enter' : '') + '">' + content + '</main>';
     enhanceMantine(app);
     mountFooter();
@@ -677,7 +680,7 @@ function setFilter(k, v) {
     render()
 }
 function resetFilter() {
-    filter = {q: "", brand: "", cat: "", price: "", sort: "default"};
+    filter = { q: "", brand: "", cat: "", price: "", sort: "default" };
     render()
 }
 function openModal(title, body) {
@@ -714,7 +717,7 @@ function addCart(id, variant, qty) {
     if (row)
         row.qty += qty;
     else
-        state.cart.push({id, variant, qty, price: p.price});
+        state.cart.push({ id, variant, qty, price: p.price });
     closeModal();
     update("Đã thêm sản phẩm vào giỏ hàng.")
 }
@@ -730,7 +733,7 @@ function totals() {
         }
         disc = Math.min(disc, sub);
     }
-    return {sub, discount: disc, total: Math.max(0, sub - disc), voucher: v}
+    return { sub, discount: disc, total: Math.max(0, sub - disc), voucher: v }
 }
 function changeQty(i, v) {
     const r = state.cart[i], n = Number(v);
@@ -798,7 +801,7 @@ async function placeOrder(form) {
         const res = await fetch("../api/store/orders", {
             method: "POST",
             credentials: "same-origin",
-            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
             body: params.toString()
         });
         const data = await res.json();
@@ -813,9 +816,9 @@ async function placeOrder(form) {
         if (method === "Ví TechZone" && card) {
             const before = card.balance;
             card.balance -= data.total;
-            state.transactions.unshift({id: idGen("TX"), type: "Thanh toán", amount: -data.total, before, after: card.balance, day: date(), order: data.orderId});
+            state.transactions.unshift({ id: idGen("TX"), type: "Thanh toán", amount: -data.total, before, after: card.balance, day: date(), order: data.orderId });
         }
-        state.notifications.unshift({id: idGen("NT"), text: "Đặt hàng thành công: " + data.orderId, order: data.orderId, day: date()});
+        state.notifications.unshift({ id: idGen("NT"), text: "Đặt hàng thành công: " + data.orderId, order: data.orderId, day: date() });
         state.cart = [];
         state.voucher = "";
         processing = false;
@@ -831,7 +834,7 @@ async function placeOrder(form) {
         toast("Lỗi kết nối máy chủ khi đặt hàng.", true);
     }
 }
-const statusNames = {"Pending": "Chờ duyệt", "Awaiting Dispatch": "Chờ xuất kho", "Delivering": "Đang giao", "Completed": "Hoàn thành", "Cancelled": "Đã hủy", New: "Mới", "In Progress": "Đang xử lý", Replied: "Đã phản hồi", "Pending Reception": "Chờ tiếp nhận", "Accepted for Reception": "Đã tiếp nhận", Rejected: "Từ chối"};
+const statusNames = { "Pending": "Chờ duyệt", "Awaiting Dispatch": "Chờ xuất kho", "Delivering": "Đang giao", "Completed": "Hoàn thành", "Cancelled": "Đã hủy", New: "Mới", "In Progress": "Đang xử lý", Replied: "Đã phản hồi", "Pending Reception": "Chờ tiếp nhận", "Accepted for Reception": "Đã tiếp nhận", Rejected: "Từ chối" };
 function badge(s) {
     return '<span class="status ' + (["Completed", "Replied", "Accepted for Reception"].includes(s) ? "good" : ["Cancelled", "Rejected"].includes(s) ? "bad" : s === "Pending" || s === "New" ? "warn" : "") + '">' + esc(statusNames[s] || s) + '</span>'
 }
@@ -862,7 +865,7 @@ async function syncOrderStatusServer(orderId, status, note) {
         await fetch("../api/store/orders/status", {
             method: "POST",
             credentials: "same-origin",
-            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
             body: params.toString()
         });
     } catch (e) {
@@ -882,14 +885,14 @@ async function cancelOrder(id, reason) {
         if (c) {
             let before = c.balance;
             c.balance += o.total;
-            state.transactions.unshift({id: idGen("TX"), type: "Hoàn tiền", amount: o.total, before, after: c.balance, day: date(), order: o.id});
+            state.transactions.unshift({ id: idGen("TX"), type: "Hoàn tiền", amount: o.total, before, after: c.balance, day: date(), order: o.id });
             o.refund = true;
             o.paid = false
         } else {
             o.refundPending = true
         }
     }
-    state.notifications.unshift({id: idGen("NT"), text: "Đơn " + id + " đã hủy", order: id, day: date()});
+    state.notifications.unshift({ id: idGen("NT"), text: "Đơn " + id + " đã hủy", order: id, day: date() });
     audit("Hủy đơn " + id + " bởi " + role);
     closeModal();
     await bootstrapFromServer();
@@ -922,7 +925,7 @@ function submitReview(id, f) {
     let o = findOrder(id), pid = Number(f.product.value);
     if (o.status !== "Completed" || !o.items.some(x => x.id === pid) || state.reviews.some(x => x.order === id && x.product === pid) || !f.comment.value.trim())
         return toast("Đánh giá không hợp lệ.", true);
-    state.reviews.unshift({id: Date.now(), order: id, product: pid, author: state.profile.name, stars: Number(f.stars.value), comment: f.comment.value, visible: true, reply: "", photo: f.photo.files[0]?.name || ""});
+    state.reviews.unshift({ id: Date.now(), order: id, product: pid, author: state.profile.name, stars: Number(f.stars.value), comment: f.comment.value, visible: true, reply: "", photo: f.photo.files[0]?.name || "" });
     closeModal();
     update("Đã gửi đánh giá.")
 }
@@ -939,7 +942,7 @@ function salesReceipt(id) {
 function downloadReceipt(id) {
     const o = findOrder(id);
     let content = "TECHZONE – PHIẾU BÁN HÀNG NỘI BỘ\n" + o.receipt + "\nĐơn: " + id + "\nKhách: " + o.customer + "\n" + o.items.map(r => pBy(r.id).name + " x" + r.qty + " " + money(r.qty * r.price)).join("\n") + "\nTổng: " + money(o.total) + "\nKhông phải hóa đơn điện tử.";
-    const url = URL.createObjectURL(new Blob([content], {type: "text/plain;charset=utf-8"})), a = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" })), a = document.createElement("a");
     a.href = url;
     a.download = o.receipt + ".txt";
     a.click();
@@ -970,7 +973,7 @@ function account() {
     return h("Tài khoản của tôi", "Quản lý hồ sơ, địa chỉ nhận hàng và ví thanh toán.") + '<div class="two"><section class="panel"><h3>Thông tin cá nhân</h3><form onsubmit="event.preventDefault();saveProfile(this)">' + field("Họ và tên", input("name", p.name, "text", "required")) + field("Email", input("email", p.email, "email", "required")) + field("Số điện thoại", input("phone", p.phone, "tel", 'required pattern="[0-9+ ]{8,15}"')) + field("Ngày sinh", input("birth", p.birth, "date")) + field("Giới tính", select("gender", [["", "Chọn"], "Nam", "Nữ", "Khác"], p.gender)) + '<div class="form-footer"><button class="btn">Lưu hồ sơ</button>' + btn("Đổi mật khẩu", "passwordPrompt()", "secondary") + '</div></form></section><section class="panel"><h3>Sổ địa chỉ</h3>' + state.addresses.map(a => '<div class="list-row"><div><strong>' + esc(a.name) + '</strong> ' + (a.def ? '<span class="tag">Mặc định</span>' : '') + '<p>' + esc(a.phone) + '</p><p>' + esc(addressText(a)) + '</p><div class="actions">' + btn("Sửa", "addressPrompt(" + a.id + ")", "secondary small") + btn("Đặt mặc định", "defaultAddress(" + a.id + ")", "outline small") + btn("Xóa", "deleteAddress(" + a.id + ")", "danger small") + '</div></div></div>').join("") + btn("+ Thêm địa chỉ", "addressPrompt()", "primary full") + '</section></div><div class="two"><section class="panel"><h3>Ví TechZone</h3>' + (card ? '<div class="wallet"><small>' + esc(card.name) + ' · •••• ' + esc(card.last) + '</small><strong>' + money(card.balance) + '</strong><small>Số dư nội bộ · Không giao dịch tiền thật</small></div>' : '<p class="notice">Chưa có ví thanh toán.</p>') + state.cards.map(c => '<div class="list-row"><div><strong>' + esc(c.name) + ' •••• ' + esc(c.last) + '</strong><p>' + money(c.balance) + ' ' + (c.def ? '<span class="tag">Mặc định</span>' : '') + '</p></div><div class="actions">' + btn("Mặc định", "defaultCard(" + c.id + ")", "outline small") + btn("Gỡ", "removeCard(" + c.id + ")", "danger small") + '</div></div>').join("") + '<div class="actions section-gap">' + btn("+ Thêm ví", "cardPrompt()", "secondary") + btn("Bổ sung số dư", "topupPrompt()", "primary", card ? "" : "disabled") + '</div></section><section class="panel"><h3>Lịch sử giao dịch</h3>' + (state.transactions.length ? table(["Loại", "Số tiền", "Số dư sau"], state.transactions.map(t => [esc(t.type), money(t.amount), money(t.after)])) : empty("Chưa có giao dịch mới.")) + '</section></div>'
 }
 async function saveProfile(f) {
-    state.profile = {name: f.name.value.trim(), email: f.email.value, phone: f.phone.value, birth: f.birth.value, gender: f.gender.value};
+    state.profile = { name: f.name.value.trim(), email: f.email.value, phone: f.phone.value, birth: f.birth.value, gender: f.gender.value };
     try {
         const params = new URLSearchParams();
         params.append("name", state.profile.name);
@@ -980,7 +983,7 @@ async function saveProfile(f) {
         await fetch("../api/store/profile", {
             method: "POST",
             credentials: "same-origin",
-            headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
             body: params.toString()
         });
         serverUser.fullName = state.profile.name;
@@ -997,7 +1000,7 @@ function addressPrompt(id) {
     openModal(id ? "Sửa địa chỉ" : "Thêm địa chỉ", '<form onsubmit="event.preventDefault();saveAddress(' + (id || 0) + ',this)">' + field("Người nhận", input("name", a.name || state.profile.name, "text", "required")) + field("Số điện thoại", input("phone", a.phone || state.profile.phone, "tel", "required")) + field("Tỉnh / thành phố", input("city", a.city, "text", "required")) + field("Phường / xã", input("ward", a.ward, "text", "required")) + field("Số nhà, đường", input("street", a.street, "text", "required")) + '<label><input name="def" type="checkbox" ' + (a.def ? "checked" : "") + '> Đặt mặc định</label><div class="form-footer"><button class="btn">Lưu địa chỉ</button></div></form>')
 }
 function saveAddress(id, f) {
-    let a = {id: id || Date.now(), name: f.name.value, phone: f.phone.value, city: f.city.value, ward: f.ward.value, street: f.street.value, def: f.def.checked || state.addresses.length === 0};
+    let a = { id: id || Date.now(), name: f.name.value, phone: f.phone.value, city: f.city.value, ward: f.ward.value, street: f.street.value, def: f.def.checked || state.addresses.length === 0 };
     if (a.def)
         state.addresses.forEach(x => x.def = false);
     let idx = state.addresses.findIndex(x => x.id === id);
@@ -1026,7 +1029,7 @@ function cardPrompt() {
     openModal("Thêm ví thanh toán", '<p class="notice">Ví nội bộ không liên kết với tài khoản ngân hàng. Không nhập thông tin thẻ thật.</p><form onsubmit="event.preventDefault();addCard(this.bank.value)">' + field("Loại ví", select("bank", ["Ví TechZone", "Ví TechZone Plus"])) + '<div class="form-footer"><button class="btn">Thêm ví</button></div></form>')
 }
 function addCard(bank) {
-    state.cards.push({id: Date.now(), name: bank, last: String(Math.floor(1000 + Math.random() * 9000)), balance: 0, def: !state.cards.length});
+    state.cards.push({ id: Date.now(), name: bank, last: String(Math.floor(1000 + Math.random() * 9000)), balance: 0, def: !state.cards.length });
     closeModal();
     update("Đã thêm ví thanh toán.")
 }
@@ -1051,10 +1054,10 @@ function topup(f) {
     const c = state.cards.find(c => String(c.id) === f.card.value), amount = Number(f.amount.value);
     if (!c || ![1000000, 5000000, 10000000, 20000000].includes(amount))
         return toast("Thông tin không hợp lệ.", true);
-    let t = {id: idGen("TX"), type: "Bổ sung số dư", amount, before: c.balance, after: c.balance + amount, day: date()};
+    let t = { id: idGen("TX"), type: "Bổ sung số dư", amount, before: c.balance, after: c.balance + amount, day: date() };
     c.balance = t.after;
     state.transactions.unshift(t);
-    state.notifications.unshift({id: idGen("NT"), text: "Đã bổ sung số dư " + money(amount), transaction: t.id, day: date()});
+    state.notifications.unshift({ id: idGen("NT"), text: "Đã bổ sung số dư " + money(amount), transaction: t.id, day: date() });
     closeModal();
     update("Đã bổ sung: " + money(amount))
 }
@@ -1081,7 +1084,7 @@ function submitWarranty(order, product, f) {
     const o = findOrder(order);
     if (o.status !== "Completed" || state.warranty.some(t => t.order === order && t.product === product && t.status !== "Rejected") || !f.issue.value.trim())
         return toast("Yêu cầu không hợp lệ.", true);
-    state.warranty.unshift({id: idGen("WR"), order, product, type: f.type.value, imei: f.imei?.value || "", issue: f.issue.value, evidence: f.evidence.files[0]?.name || "", status: "Pending Reception", day: date()});
+    state.warranty.unshift({ id: idGen("WR"), order, product, type: f.type.value, imei: f.imei?.value || "", issue: f.issue.value, evidence: f.evidence.files[0]?.name || "", status: "Pending Reception", day: date() });
     closeModal();
     update("Đã gửi yêu cầu, chờ bộ phận bảo hành tiếp nhận.")
 }
@@ -1093,7 +1096,7 @@ function feedback() {
     return h("Liên hệ & Phản hồi", "Gửi yêu cầu hỗ trợ và theo dõi phản hồi của TechZone.") + '<div class="two"><section class="panel"><h3>Gửi phản hồi</h3><form onsubmit="event.preventDefault();submitFeedback(this)">' + field("Họ tên", input("name", state.profile.name, "text", "required")) + field("Email", input("email", state.profile.email, "email", "required")) + field("Điện thoại", input("phone", state.profile.phone, "tel", "required")) + field("Tiêu đề", input("subject", "", "text", "required")) + field("Nội dung", '<textarea name="message" required></textarea>') + '<div class="form-footer"><button class="btn">Gửi phản hồi</button></div></form></section><section class="panel"><h3>Thông tin cửa hàng</h3><p><strong>TechZone – Mobile Phone & Accessories</strong></p><p class="section-gap">Gửi yêu cầu hỗ trợ qua biểu mẫu liên hệ và theo dõi phản hồi trong tài khoản của bạn.</p><h3 class="subtitle">Câu hỏi thường gặp</h3><details><summary>Thanh toán như thế nào?</summary><p>Chọn COD hoặc Ví TechZone khi đặt hàng.</p></details><details><summary>Hủy đơn hàng?</summary><p>Chỉ có thể hủy đơn ở trạng thái Chờ duyệt.</p></details><details><summary>Gửi yêu cầu bảo hành?</summary><p>Vào mục Bảo hành và chọn đơn đã hoàn thành.</p></details></section></div><section class="panel"><h3>Phản hồi của tôi</h3>' + state.tickets.map(t => '<div class="list-row"><div><strong>' + esc(t.subject) + '</strong> ' + badge(t.status) + '<p>' + esc(t.message) + '</p>' + (t.reply ? '<p class="notice">TechZone: ' + esc(t.reply) + '</p>' : '') + '</div><small>' + t.day + '</small></div>').join("") + '</section>'
 }
 function submitFeedback(f) {
-    let t = {id: idGen("FB"), name: f.name.value, email: f.email.value, phone: f.phone.value, subject: f.subject.value, message: f.message.value, status: "New", reply: "", day: date()};
+    let t = { id: idGen("FB"), name: f.name.value, email: f.email.value, phone: f.phone.value, subject: f.subject.value, message: f.message.value, status: "New", reply: "", day: date() };
     state.tickets.unshift(t);
     update("Đã gửi phản hồi " + t.id)
 }
@@ -1136,7 +1139,7 @@ async function approveOrder(id, f) {
     o.note = f.note.value;
     o.approvedBy = serverUser.fullName || state.profile.name;
     o.approvedDay = date();
-    state.notifications.unshift({id: idGen("NT"), text: "Đơn " + id + " đã được duyệt", order: id, day: date()});
+    state.notifications.unshift({ id: idGen("NT"), text: "Đơn " + id + " đã được duyệt", order: id, day: date() });
     audit("Duyệt đơn " + id);
     closeModal();
     await bootstrapFromServer();
@@ -1196,7 +1199,7 @@ function kpi() {
     return h("Thống kê KPI – Bùi Mỹ Nguyên", "Chỉ số cá nhân của nhân viên duyệt đơn và xử lý phản hồi.") + metrics([["Đơn đã duyệt", a.length, "Đơn bạn đã xử lý"], ["Đơn đã hủy", c.length, "Đơn bạn đã xử lý"], ["Tỷ lệ hủy", a.length + c.length ? Math.round(c.length / (a.length + c.length) * 100) + "%" : "0%", "Trên đơn đã xử lý"], ["Doanh số ghi nhận", money(sales), "Đơn hoàn thành đã trả"]]) + '<div class="two section-gap"><section class="panel"><h3>Đơn theo kết quả xử lý</h3>' + barChart([["Đã duyệt", a.length], ["Đã hủy", c.length]]) + '</section><section class="panel"><h3>Phản hồi khách hàng</h3>' + barChart(["New", "In Progress", "Replied"].map(s => [statusNames[s], state.tickets.filter(t => t.status === s).length])) + '</section></div><section class="panel"><h3>Nhật ký thao tác</h3>' + (state.audit.length ? table(["Thời điểm", "Thao tác"], state.audit.map(a => [esc(a.at), esc(a.msg)])) : empty("Chưa có thao tác.")) + '</section>'
 }
 function logout() {
-    fetch('../api/store/logout', {method: 'POST', credentials: 'same-origin'})
+    fetch('../api/store/logout', { method: 'POST', credentials: 'same-origin' })
         .finally(() => {
             auth = false;
             window.location.href = '../faces/login.xhtml';
@@ -1218,7 +1221,7 @@ dialog.addEventListener("cancel", e => {
 dialog.addEventListener("close", scheduleBanner);
 async function bootstrapFromServer() {
     try {
-        const res = await fetch('../api/store/bootstrap', {credentials: 'same-origin', cache: 'no-store'});
+        const res = await fetch('../api/store/bootstrap', { credentials: 'same-origin', cache: 'no-store' });
         if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data.banners)) {
@@ -1248,7 +1251,7 @@ async function bootstrapFromServer() {
                     gender: ""
                 };
                 if (data.user.address) {
-                    state.addresses = [{id: 1, name: state.profile.name, phone: state.profile.phone, city: "", ward: "", street: data.user.address, def: true}];
+                    state.addresses = [{ id: 1, name: state.profile.name, phone: state.profile.phone, city: "", ward: "", street: data.user.address, def: true }];
                 }
                 if (Array.isArray(data.orders)) {
                     state.orders = data.orders;
@@ -1259,7 +1262,7 @@ async function bootstrapFromServer() {
                 }
                 save();
             } else {
-                serverUser = {loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: ""};
+                serverUser = { loggedIn: false, role: "guest", isAdmin: false, isStaff: false, fullName: "" };
                 auth = false;
                 role = "customer";
                 page = "catalog";

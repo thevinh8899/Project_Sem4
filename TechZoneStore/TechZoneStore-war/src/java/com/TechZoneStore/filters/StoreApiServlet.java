@@ -92,7 +92,7 @@ public class StoreApiServlet extends HttpServlet {
         // 1A. User session
         sb.append("\"user\":");
         if (logged == null) {
-            sb.append("{\"loggedIn\":false,\"role\":\"guest\",\"isAdmin\":false,\"isStaff\":false}");
+            sb.append("{\"loggedIn\":false,\"role\":\"guest\",\"isAdmin\":false,\"isWarehouse\":false,\"isStaff\":false}");
         } else {
             String roleName = (logged.getRoleId() != null && logged.getRoleId().getRoleName() != null)
                     ? logged.getRoleId().getRoleName().trim() : "Customer";
@@ -138,6 +138,7 @@ public class StoreApiServlet extends HttpServlet {
               .append("\"roleName\":").append(jstr(roleName)).append(",")
               .append("\"role\":").append(jstr(uiRole)).append(",")
               .append("\"isAdmin\":").append(isAdmin).append(",")
+              .append("\"isWarehouse\":").append(isWarehouse).append(",")
               .append("\"isStaff\":").append(isStaff).append(",")
               .append("\"loyaltyPoints\":").append(loyalty)
               .append("}");

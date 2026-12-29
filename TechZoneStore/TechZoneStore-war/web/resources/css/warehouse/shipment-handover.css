@@ -1,0 +1,559 @@
+
+/* ==========================================================================
+   TECHZONE STORE — SHIPMENT HANDOVER
+   Mantine UI v7 Design System
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SUMMARY CARDS
+   -------------------------------------------------------------------------- */
+
+.sh-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sh-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sh-summary-card:hover {
+    border-color: #ced4da;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.sh-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    font-size: 22px;
+}
+
+.sh-summary-icon.blue {
+    color: #228be6;
+    background: #e7f5ff;
+}
+
+.sh-summary-icon.cyan {
+    color: #1098ad;
+    background: #e3fafc;
+}
+
+.sh-summary-icon.purple {
+    color: #7950f2;
+    background: #f3f0ff;
+}
+
+.sh-summary-icon.green {
+    color: #2f9e44;
+    background: #ebfbee;
+}
+
+.sh-summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sh-summary-info span {
+    color: #868e96;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.sh-summary-info strong {
+    color: #212529;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   FILTER CARD
+   -------------------------------------------------------------------------- */
+
+.sh-filter-card {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.sh-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.5fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.sh-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.sh-form-group label {
+    color: #495057;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sh-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sh-search-wrapper > i {
+    position: absolute;
+    left: 12px;
+    color: #868e96;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+.sh-input,
+.sh-select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    color: #343a40;
+    background: #ffffff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sh-input {
+    padding-left: 38px;
+}
+
+.sh-input:hover,
+.sh-select:hover {
+    border-color: #adb5bd;
+}
+
+.sh-input:focus,
+.sh-select:focus {
+    border-color: #228be6;
+    box-shadow: 0 0 0 2px rgba(34, 139, 230, 0.15);
+}
+
+.sh-input::placeholder {
+    color: #adb5bd;
+}
+
+.sh-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   BUTTONS
+   -------------------------------------------------------------------------- */
+
+.sh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.sh-btn-primary {
+    color: #ffffff;
+    background: #228be6;
+    border-color: #228be6;
+}
+
+.sh-btn-primary:hover {
+    background: #1c7ed6;
+    border-color: #1c7ed6;
+}
+
+.sh-btn-secondary {
+    color: #495057;
+    background: #ffffff;
+    border-color: #ced4da;
+}
+
+.sh-btn-secondary:hover {
+    color: #212529;
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.sh-btn-handover {
+    min-height: 32px;
+    padding: 0 12px;
+    color: #ffffff;
+    background: #228be6;
+    border-color: #228be6;
+    font-size: 12px;
+}
+
+.sh-btn-handover:hover {
+    background: #1c7ed6;
+    border-color: #1c7ed6;
+}
+
+.sh-btn:focus-visible,
+.sh-pagination-btn:focus-visible {
+    outline: 2px solid #228be6;
+    outline-offset: 2px;
+}
+
+.sh-btn:disabled {
+    color: #adb5bd;
+    background: #f1f3f5;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* --------------------------------------------------------------------------
+   TABLE CARD
+   -------------------------------------------------------------------------- */
+
+.sh-table-card {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.sh-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sh-table-header h2 {
+    margin: 0 0 5px;
+    color: #212529;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.sh-table-header p {
+    margin: 0;
+    color: #868e96;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sh-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sh-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.sh-table thead th {
+    padding: 13px 16px;
+    color: #495057;
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.sh-table tbody td {
+    padding: 14px 16px;
+    color: #495057;
+    border-bottom: 1px solid #f1f3f5;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.sh-table tbody tr {
+    transition: background-color 120ms ease;
+}
+
+.sh-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.sh-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sh-order-id {
+    color: #1971c2;
+    font-weight: 700;
+}
+
+.sh-order-type {
+    color: #495057;
+    font-weight: 500;
+}
+
+.sh-address {
+    display: inline-block;
+    max-width: 260px;
+    overflow: hidden;
+    color: #495057;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.sh-amount {
+    color: #212529 !important;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   STATUS BADGES
+   -------------------------------------------------------------------------- */
+
+.sh-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sh-status.ready {
+    color: #1971c2;
+    background: #e7f5ff;
+}
+
+.sh-status.delivering {
+    color: #7048e8;
+    background: #f3f0ff;
+}
+
+.sh-status.completed {
+    color: #2b8a3e;
+    background: #ebfbee;
+}
+
+.sh-status.unknown {
+    color: #495057;
+    background: #f1f3f5;
+}
+
+.sh-delivering-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 3px 10px;
+    color: #7048e8;
+    background: #f3f0ff;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   EMPTY STATE
+   -------------------------------------------------------------------------- */
+
+.sh-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 190px;
+    color: #868e96;
+}
+
+.sh-empty-state i {
+    color: #adb5bd;
+    font-size: 34px;
+}
+
+.sh-empty-state strong {
+    color: #495057;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.sh-empty-state span {
+    color: #868e96;
+    font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   PAGINATION
+   -------------------------------------------------------------------------- */
+
+.sh-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.sh-pagination-info {
+    color: #868e96;
+    font-size: 12px;
+}
+
+.sh-pagination-info strong {
+    color: #495057;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.sh-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sh-pagination-btn {
+    min-width: 82px;
+    height: 32px;
+    padding: 0 12px;
+    color: #495057;
+    background: #ffffff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sh-pagination-btn:not(:disabled):hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.sh-pagination-btn:disabled {
+    color: #adb5bd;
+    background: #f8f9fa;
+    border-color: #e9ecef;
+    cursor: not-allowed;
+}
+
+.sh-page-number {
+    color: #495057;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+    .sh-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sh-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sh-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .sh-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sh-filter-actions {
+        grid-column: auto;
+    }
+
+    .sh-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sh-table-header {
+        padding: 16px;
+    }
+
+    .sh-pagination {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sh-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sh-filter-card {
+        padding: 14px;
+    }
+
+    .sh-filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sh-filter-actions .sh-btn {
+        width: 100%;
+    }
+
+    .sh-pagination-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

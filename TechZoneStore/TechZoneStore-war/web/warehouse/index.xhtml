@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">
+        Warehouse Dashboard
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            library="css"
+            name="warehouse/index.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <!-- Page Header -->
+        <div class="adm-page-header m-page-header">
+            <div>
+                <h2>Warehouse Dashboard</h2>
+                <p>Monitor inventory, goods receipts and order fulfillment.</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="warehouse-stats-grid">
+
+            <div class="warehouse-stat-card">
+                <div class="warehouse-stat-icon blue">
+                    <i class="ti ti-package"></i>
+                </div>
+                <div class="warehouse-stat-info">
+                    <span>Total Products</span>
+                    <h3>
+                        <h:outputText value="#{warehouseDashboardMB.totalProducts}"/>
+                    </h3>
+                    <small>Products recorded in inventory</small>
+                </div>
+            </div>
+
+            <div class="warehouse-stat-card">
+                <div class="warehouse-stat-icon green">
+                    <i class="ti ti-box"></i>
+                </div>
+                <div class="warehouse-stat-info">
+                    <span>Total Stock</span>
+                    <h3>
+                        <h:outputText value="#{warehouseDashboardMB.totalStock}"/>
+                    </h3>
+                    <small>
+                        Available:
+                        <h:outputText value="#{warehouseDashboardMB.availableStock}"/>
+                        units
+                    </small>
+                </div>
+            </div>
+
+            <div class="warehouse-stat-card">
+                <div class="warehouse-stat-icon orange">
+                    <i class="ti ti-truck-delivery"></i>
+                </div>
+                <div class="warehouse-stat-info">
+                    <span>Pending Orders</span>
+                    <h3>
+                        <h:outputText value="#{warehouseDashboardMB.pendingOrderCount}"/>
+                    </h3>
+                    <small>Orders awaiting warehouse processing</small>
+                </div>
+            </div>
+
+            <div class="warehouse-stat-card">
+                <div class="warehouse-stat-icon purple">
+                    <i class="ti ti-clipboard-check"></i>
+                </div>
+                <div class="warehouse-stat-info">
+                    <span>Today's Receipts</span>
+                    <h3>
+                        <h:outputText value="#{warehouseDashboardMB.todayReceiptCount}"/>
+                    </h3>
+                    <small>Goods receipts recorded today</small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="warehouse-dashboard-grid">
+
+            <!-- Pending Orders -->
+            <div class="adm-card">
+                <div class="adm-card-header">
+                    <div>
+                        <h3>Orders Awaiting Dispatch</h3>
+                        <p>Orders waiting for warehouse processing.</p>
+                    </div>
+
+                    <h:link outcome="/warehouse/dispatch-queue.xhtml"
+                            styleClass="warehouse-view-all">
+                        View All
+                        <i class="ti ti-arrow-right"></i>
+                    </h:link>
+                </div>
+
+                <div class="adm-card-body">
+                    <div class="table-responsive warehouse-table-wrap">
+                        <table class="warehouse-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Order Date</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <ui:repeat value="#{warehouseDashboardMB.pendingOrders}"
+                                           var="order">
+                                    <tr>
+                                        <td>
+                                            <h:outputText value="#{order.orderId}"/>
+                                        </td>
+
+                                        <td>
+                                            <h:outputText
+                                                value="#{order.customerId.customerFullName}"
+                                                rendered="#{order.customerId ne null}"/>
+
+                                            <h:outputText
+                                                value="Guest"
+                                                rendered="#{order.customerId eq null}"/>
+                                        </td>
+
+                                        <td>
+                                            <h:outputText value="#{order.orderDate}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                        </td>
+
+                                        <td>
+                                            <h:outputText
+                                                value="#{warehouseDashboardMB.getOrderItemCount(order)}"/>
+                                        </td>
+
+                                        <td>
+                                            <span class="warehouse-status pending">
+                                                Awaiting Dispatch
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+
+                                <ui:fragment
+                                    rendered="#{empty warehouseDashboardMB.pendingOrders}">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="warehouse-empty-state">
+                                                <i class="ti ti-package-off"></i>
+                                                <span>No orders are waiting for processing.</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ui:fragment>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock -->
+            <div class="adm-card">
+                <div class="adm-card-header">
+                    <div>
+                        <h3>Low Stock Products</h3>
+                        <p>Products with 5 units or fewer in stock.</p>
+                    </div>
+
+                    <h:link outcome="/warehouse/inventory-reports.xhtml"
+                            styleClass="warehouse-view-all">
+                        View All
+                        <i class="ti ti-arrow-right"></i>
+                    </h:link>
+                </div>
+
+                <div class="adm-card-body">
+                    <div class="warehouse-low-stock-list">
+
+                        <ui:repeat value="#{warehouseDashboardMB.lowStockItems}"
+                                   var="item">
+                            <div class="warehouse-low-stock-item">
+
+                                <div class="warehouse-product-icon">
+                                    <i class="ti ti-device-mobile"></i>
+                                </div>
+
+                                <div class="warehouse-product-info">
+                                    <strong>
+                                        <h:outputText
+                                            value="#{item.productId.productName}"/>
+                                    </strong>
+
+                                    <span>
+                                        ID:
+                                        <h:outputText
+                                            value="#{item.productId.productId}"/>
+                                    </span>
+                                </div>
+
+                                <div class="warehouse-stock-quantity #{item.inStock le 3 ? 'danger' : 'warning'}">
+                                    <h:outputText value="#{item.inStock}"/>
+                                    units
+                                </div>
+
+                            </div>
+                        </ui:repeat>
+
+                        <ui:fragment
+                            rendered="#{empty warehouseDashboardMB.lowStockItems}">
+                            <div class="warehouse-empty-state">
+                                <i class="ti ti-circle-check"></i>
+                                <span>No low stock products found.</span>
+                            </div>
+                        </ui:fragment>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recent Goods Receipts -->
+        <div class="adm-card warehouse-recent-card">
+
+            <div class="adm-card-header">
+                <div>
+                    <h3>Recent Goods Receipts</h3>
+                    <p>Latest goods receipt records.</p>
+                </div>
+
+                <h:link outcome="/warehouse/goods-receipt-history.xhtml"
+                        styleClass="warehouse-view-all">
+                    View All
+                    <i class="ti ti-arrow-right"></i>
+                </h:link>
+            </div>
+
+            <div class="adm-card-body">
+                <div class="table-responsive warehouse-table-wrap">
+
+                    <table class="warehouse-table">
+                        <thead>
+                            <tr>
+                                <th>Receipt Date</th>
+                                <th>Receipt ID</th>
+                                <th>Supplier</th>
+                                <th>Delivery Note</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <ui:repeat value="#{warehouseDashboardMB.recentReceipts}"
+                                       var="receipt">
+                                <tr>
+                                    <td>
+                                        <h:outputText value="#{receipt.receiptDate}">
+                                            <f:convertDateTime
+                                                pattern="dd/MM/yyyy HH:mm"/>
+                                        </h:outputText>
+                                    </td>
+
+                                    <td>
+                                        <h:outputText value="#{receipt.receiptId}"/>
+                                    </td>
+
+                                    <td>
+                                        <h:outputText
+                                            value="#{receipt.supplierId.supplierName}"
+                                            rendered="#{receipt.supplierId ne null}"/>
+
+                                        <h:outputText
+                                            value="N/A"
+                                            rendered="#{receipt.supplierId eq null}"/>
+                                    </td>
+
+                                    <td>
+                                        <h:outputText
+                                            value="#{receipt.supplierDeliveryNote}"/>
+                                    </td>
+
+                                    <td>
+                                        <span class="warehouse-status #{receipt.receiptStatus eq 'Confirmed' ? 'success' : 'processing'}">
+                                            <h:outputText
+                                                value="#{receipt.receiptStatus}"/>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+
+                            <ui:fragment
+                                rendered="#{empty warehouseDashboardMB.recentReceipts}">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="warehouse-empty-state">
+                                            <i class="ti ti-receipt-off"></i>
+                                            <span>No goods receipt records found.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ui:fragment>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>

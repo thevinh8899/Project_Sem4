@@ -42,7 +42,7 @@ public class AuthMB implements Serializable {
 
     public String login() {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập tên đăng nhập và mật khẩu.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please enter your username and password.");
             return null;
         }
         String inputUser = username.trim();
@@ -64,11 +64,11 @@ public class AuthMB implements Serializable {
         }
 
         if (matched == null) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Tên đăng nhập/Email hoặc mật khẩu không chính xác.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Invalid username/email or password.");
             return null;
         }
         if (!matched.getActive()) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Tài khoản này hiện đang bị khóa.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "This account is currently disabled.");
             return null;
         }
 
@@ -81,7 +81,7 @@ public class AuthMB implements Serializable {
             return "/admin/index.xhtml?faces-redirect=true";
         }
         if (isWarehouse()) {
-            return "/admin/stock-in.xhtml?faces-redirect=true";
+            return "/warehouse/index.xhtml?faces-redirect=true";
         }
         try {
             var ext = FacesContext.getCurrentInstance().getExternalContext();
@@ -95,35 +95,35 @@ public class AuthMB implements Serializable {
 
     public String register() {
         if (regFullName == null || regFullName.isBlank() || regUsername == null || regUsername.isBlank()) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập đầy đủ họ tên và tên đăng nhập.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please enter your full name and username.");
             return null;
         }
         if (regEmail == null || regEmail.isBlank() || !regEmail.contains("@")) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập địa chỉ email hợp lệ.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please enter a valid email address.");
             return null;
         }
         if (regPhone == null || regPhone.isBlank() || regPhone.trim().length() > 15) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập số điện thoại hợp lệ (tối đa 15 ký tự).");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please enter a valid phone number (max 15 characters).");
             return null;
         }
         if (regPassword == null || regPassword.length() < 6) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Mật khẩu phải có ít nhất 6 ký tự.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Password must be at least 6 characters long.");
             return null;
         }
         if (!regPassword.equals(regConfirmPassword)) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Mật khẩu xác nhận không khớp.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Confirmation password does not match.");
             return null;
         }
         String cleanUser = regUsername.trim();
         String cleanEmail = regEmail.trim();
         for (Accounts a : accountsFacade.findAll()) {
             if (a.getUsername() != null && a.getUsername().equalsIgnoreCase(cleanUser)) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Tên đăng nhập '" + cleanUser + "' đã tồn tại.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Username '" + cleanUser + "' is already taken.");
                 return null;
             }
             if (a.getCustomerId() != null && a.getCustomerId().getCustomerEmail() != null
                     && a.getCustomerId().getCustomerEmail().equalsIgnoreCase(cleanEmail)) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Email '" + cleanEmail + "' đã được đăng ký.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Email '" + cleanEmail + "' is already registered.");
                 return null;
             }
         }
@@ -158,10 +158,10 @@ public class AuthMB implements Serializable {
 
             clearRegisterForm();
             FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
-            addMsg(FacesMessage.SEVERITY_INFO, "Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.");
+            addMsg(FacesMessage.SEVERITY_INFO, "Registration successful! You can sign in now.");
             return "/login.xhtml?faces-redirect=true";
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi đăng ký tài khoản: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Registration failed: " + e.getMessage());
             return null;
         }
     }

@@ -2,11 +2,11 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
-      lang="vi">
+      lang="en">
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Đăng ký — TechZone Store</title>
+    <title>Sign Up — TechZone Store</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap"/>
@@ -28,13 +28,13 @@
                     </div>
                     <div class="tz-brand-caption">TechZone Store</div>
 
-                    <h2 class="tz-welcome-back">Đã có tài khoản?</h2>
+                    <h2 class="tz-welcome-back">Already have an account?</h2>
                     <p class="tz-welcome-sub">
-                        Đăng nhập bằng tài khoản của bạn để tiếp tục sử dụng hệ thống.
+                        Sign in with your credentials to continue using TechZone Store.
                     </p>
 
                     <h:link outcome="/login.xhtml" styleClass="tz-pill-outline">
-                        ĐĂNG NHẬP
+                        SIGN IN
                     </h:link>
                 </div>
                 <span class="tz-bottom-cutout" aria-hidden="true"></span>
@@ -43,8 +43,8 @@
             <!-- RIGHT WHITE REGISTER FORM PANEL -->
             <div class="tz-login-right">
                 <div class="tz-form-box tz-register-box">
-                    <h1 class="tz-form-heading">Tạo tài khoản</h1>
-                    <p class="tz-form-sub">Điền thông tin cá nhân để đăng ký thành viên mới</p>
+                    <h1 class="tz-form-heading">Create Account</h1>
+                    <p class="tz-form-sub">Enter your details to register a new account</p>
 
                     <h:messages globalOnly="false"
                                 styleClass="m-messages"
@@ -58,16 +58,16 @@
                             <div class="tz-pill-field">
                                 <i class="ti ti-id"></i>
                                 <h:inputText id="fullName" value="#{authMB.regFullName}" styleClass="tz-pill-input"
-                                             required="true" requiredMessage="Vui lòng nhập họ và tên.">
-                                    <f:passThroughAttribute name="placeholder" value="Họ và tên"/>
+                                             required="true" requiredMessage="Please enter your full name.">
+                                    <f:passThroughAttribute name="placeholder" value="Full Name"/>
                                 </h:inputText>
                             </div>
 
                             <div class="tz-pill-field">
                                 <i class="ti ti-user"></i>
                                 <h:inputText id="username" value="#{authMB.regUsername}" styleClass="tz-pill-input"
-                                             required="true" requiredMessage="Vui lòng nhập tên đăng nhập.">
-                                    <f:passThroughAttribute name="placeholder" value="Tên đăng nhập"/>
+                                             required="true" requiredMessage="Please enter a username.">
+                                    <f:passThroughAttribute name="placeholder" value="Username"/>
                                 </h:inputText>
                             </div>
                         </div>
@@ -76,7 +76,7 @@
                             <div class="tz-pill-field">
                                 <i class="ti ti-mail"></i>
                                 <h:inputText id="email" value="#{authMB.regEmail}" styleClass="tz-pill-input"
-                                             required="true" requiredMessage="Vui lòng nhập email.">
+                                             required="true" requiredMessage="Please enter your email address.">
                                     <f:passThroughAttribute name="placeholder" value="Email"/>
                                 </h:inputText>
                             </div>
@@ -84,8 +84,8 @@
                             <div class="tz-pill-field">
                                 <i class="ti ti-phone"></i>
                                 <h:inputText id="phone" value="#{authMB.regPhone}" styleClass="tz-pill-input"
-                                             required="true" requiredMessage="Vui lòng nhập số điện thoại.">
-                                    <f:passThroughAttribute name="placeholder" value="Số điện thoại"/>
+                                             required="true" requiredMessage="Please enter your phone number.">
+                                    <f:passThroughAttribute name="placeholder" value="Phone Number"/>
                                 </h:inputText>
                             </div>
                         </div>
@@ -94,29 +94,39 @@
                             <div class="tz-pill-field">
                                 <i class="ti ti-lock"></i>
                                 <h:inputSecret id="password" value="#{authMB.regPassword}" styleClass="tz-pill-input"
-                                               required="true" requiredMessage="Vui lòng nhập mật khẩu.">
-                                    <f:passThroughAttribute name="placeholder" value="Mật khẩu (&#8805; 6 ký tự)"/>
+                                               required="true" requiredMessage="Please enter a password.">
+                                    <f:passThroughAttribute name="placeholder" value="Password (min 6 chars)"/>
                                 </h:inputSecret>
                             </div>
 
                             <div class="tz-pill-field">
                                 <i class="ti ti-lock-check"></i>
                                 <h:inputSecret id="confirmPassword" value="#{authMB.regConfirmPassword}" styleClass="tz-pill-input"
-                                               required="true" requiredMessage="Vui lòng xác nhận mật khẩu.">
-                                    <f:passThroughAttribute name="placeholder" value="Xác nhận mật khẩu"/>
+                                               required="true" requiredMessage="Please confirm your password.">
+                                    <f:passThroughAttribute name="placeholder" value="Confirm Password"/>
                                 </h:inputSecret>
                             </div>
                         </div>
 
                         <div class="tz-submit-row" style="margin-top:20px;">
                             <h:commandLink action="#{authMB.register}" styleClass="tz-pill-submit">
-                                <span>ĐĂNG KÝ</span>
+                                <span>SIGN UP</span>
                             </h:commandLink>
                         </div>
 
+                        <div style="margin-top:14px; text-align:center;">
+                            <a href="#{request.contextPath}/store/index.jsp"
+                               style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:#495057; text-decoration:none; padding:6px 14px; border-radius:999px; transition:all .15s;"
+                               onmouseover="this.style.color='#1971C2'; this.style.background='#EDF6FF';"
+                               onmouseout="this.style.color='#495057'; this.style.background='transparent';">
+                                <i class="ti ti-arrow-left" style="font-size:16px;"></i>
+                                <span>Back to Storefront</span>
+                            </a>
+                        </div>
+
                         <div class="tz-switch-mobile">
-                            Đã có tài khoản?
-                            <h:link outcome="/login.xhtml" style="color:#1971C2; font-weight:600;">Đăng nhập</h:link>
+                            Already have an account?
+                            <h:link outcome="/login.xhtml" style="color:#1971C2; font-weight:600;">Sign In</h:link>
                         </div>
                     </h:form>
                 </div>

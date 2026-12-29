@@ -88,12 +88,12 @@ public class BannerImageServlet extends HttpServlet {
 
             if (filePart != null && filePart.getSize() > 0) {
                 if (filePart.getSize() > 5L * 1024L * 1024L) {
-                    redirectWithStatus(req, resp, "error", "Ảnh vượt quá dung lượng tối đa 5MB.");
+                    redirectWithStatus(req, resp, "error", "Image size exceeds the 5MB limit.");
                     return;
                 }
                 String ext = extractImageExtension(filePart.getSubmittedFileName());
                 if (ext == null) {
-                    redirectWithStatus(req, resp, "error", "Chỉ hỗ trợ ảnh định dạng JPG, PNG, WEBP, GIF hoặc SVG.");
+                    redirectWithStatus(req, resp, "error", "Only JPG, PNG, WEBP, GIF, or SVG images are supported.");
                     return;
                 }
                 Files.createDirectories(getBannerStorageDir());
@@ -106,28 +106,28 @@ public class BannerImageServlet extends HttpServlet {
             } else if (imageUrl != null && !imageUrl.isBlank()) {
                 String cleanUrl = imageUrl.trim();
                 if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
-                    redirectWithStatus(req, resp, "error", "Link ảnh phải bắt đầu bằng http:// hoặc https://.");
+                    redirectWithStatus(req, resp, "error", "Image URL must start with http:// or https://.");
                     return;
                 }
                 newImagePath = cleanUrl;
             } else {
-                redirectWithStatus(req, resp, "error", "Vui lòng chọn ảnh từ máy tính hoặc dán link ảnh.");
+                redirectWithStatus(req, resp, "error", "Please select an image file or paste an image URL.");
                 return;
             }
 
             if (bannerId != null && !bannerId.isBlank()) {
                 boolean updated = AdminBannerMB.replaceBannerImageStatic(bannerId.trim(), newImagePath);
                 if (updated) {
-                    redirectWithStatus(req, resp, "ok", "Đã đổi ảnh banner thành công.");
+                    redirectWithStatus(req, resp, "ok", "Banner image updated successfully.");
                 } else {
-                    redirectWithStatus(req, resp, "error", "Không tìm thấy banner cần đổi ảnh.");
+                    redirectWithStatus(req, resp, "error", "Target banner not found.");
                 }
             } else {
                 AdminBannerMB.addBannerStatic(newImagePath);
-                redirectWithStatus(req, resp, "ok", "Đã thêm ảnh banner mới thành công.");
+                redirectWithStatus(req, resp, "ok", "Added new banner image successfully.");
             }
         } catch (Exception e) {
-            redirectWithStatus(req, resp, "error", "Lỗi lưu ảnh banner: " + e.getMessage());
+            redirectWithStatus(req, resp, "error", "Failed to save banner image: " + e.getMessage());
         }
     }
 

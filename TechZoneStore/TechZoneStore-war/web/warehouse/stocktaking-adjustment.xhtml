@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">
+        Stocktaking &amp; Adjustment
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet name="warehouse/stocktaking-adjustment.css" library="css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <div class="sta-page">
+
+            <!-- Page Header -->
+            <div class="sta-page-header">
+                <div>
+                    <h1>Stocktaking &amp; Adjustment</h1>
+                    <p>Count physical inventory and record stock discrepancies.</p>
+                </div>
+
+                <div class="sta-header-actions">
+                    <button type="button" class="sta-btn sta-btn-outline">
+                        <i class="ti ti-download"></i>
+                        Export
+                    </button>
+
+                    <button type="button" class="sta-btn sta-btn-primary">
+                        <i class="ti ti-plus"></i>
+                        New Stocktaking
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="sta-summary-grid">
+
+                <div class="sta-summary-card">
+                    <div class="sta-summary-icon sta-icon-blue">
+                        <i class="ti ti-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <span>Active Sessions</span>
+                        <h3>04</h3>
+                        <small>Currently in progress</small>
+                    </div>
+                </div>
+
+                <div class="sta-summary-card">
+                    <div class="sta-summary-icon sta-icon-green">
+                        <i class="ti ti-circle-check"></i>
+                    </div>
+                    <div>
+                        <span>Completed Sessions</span>
+                        <h3>28</h3>
+                        <small>Successfully completed</small>
+                    </div>
+                </div>
+
+                <div class="sta-summary-card">
+                    <div class="sta-summary-icon sta-icon-orange">
+                        <i class="ti ti-alert-triangle"></i>
+                    </div>
+                    <div>
+                        <span>Discrepancies Found</span>
+                        <h3>12</h3>
+                        <small>Require review</small>
+                    </div>
+                </div>
+
+                <div class="sta-summary-card">
+                    <div class="sta-summary-icon sta-icon-purple">
+                        <i class="ti ti-clock"></i>
+                    </div>
+                    <div>
+                        <span>Pending Adjustments</span>
+                        <h3>05</h3>
+                        <small>Awaiting confirmation</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stocktaking Sessions -->
+            <div class="sta-panel">
+
+                <div class="sta-panel-header">
+                    <div>
+                        <h2>Stocktaking Sessions</h2>
+                        <p>Manage and track physical inventory counting sessions.</p>
+                    </div>
+
+                    <span class="sta-record-count">12 sessions</span>
+                </div>
+
+                <!-- Filters -->
+                <div class="sta-filter-bar">
+                    <div class="sta-search-box">
+                        <i class="ti ti-search"></i>
+                        <input type="text"
+                               placeholder="Search session ID or warehouse..."/>
+                    </div>
+
+                    <select>
+                        <option value="">All Warehouses</option>
+                        <option>Main Warehouse</option>
+                        <option>Ho Chi Minh Warehouse</option>
+                    </select>
+
+                    <select>
+                        <option value="">All Statuses</option>
+                        <option>In Progress</option>
+                        <option>Pending Review</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+
+                    <input type="date" title="Stocktaking date"/>
+                </div>
+
+                <!-- Sessions Table -->
+                <div class="sta-table-wrapper">
+                    <table class="sta-table">
+                        <thead>
+                            <tr>
+                                <th>Session ID</th>
+                                <th>Warehouse</th>
+                                <th>Created Date</th>
+                                <th>Assigned Staff</th>
+                                <th>Products</th>
+                                <th>Progress</th>
+                                <th>Discrepancies</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><strong>#STK00128</strong></td>
+                                <td>Main Warehouse</td>
+                                <td>28 Dec 2026</td>
+                                <td>Nguyen Van An</td>
+                                <td>120</td>
+                                <td>
+                                    <div class="sta-progress-cell">
+                                        <div class="sta-progress-track">
+                                            <div class="sta-progress-fill"
+                                                 style="width: 75%"></div>
+                                        </div>
+                                        <span>75%</span>
+                                    </div>
+                                </td>
+                                <td><strong class="sta-text-orange">03</strong></td>
+                                <td>
+                                    <span class="sta-status sta-status-progress">
+                                        In Progress
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="sta-action-btn">
+                                        <i class="ti ti-eye"></i>
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>#STK00127</strong></td>
+                                <td>Ho Chi Minh Warehouse</td>
+                                <td>27 Dec 2026</td>
+                                <td>Tran Thi Mai</td>
+                                <td>85</td>
+                                <td>
+                                    <div class="sta-progress-cell">
+                                        <div class="sta-progress-track">
+                                            <div class="sta-progress-fill"
+                                                 style="width: 100%"></div>
+                                        </div>
+                                        <span>100%</span>
+                                    </div>
+                                </td>
+                                <td><strong class="sta-text-orange">02</strong></td>
+                                <td>
+                                    <span class="sta-status sta-status-review">
+                                        Pending Review
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="sta-action-btn">
+                                        <i class="ti ti-eye"></i>
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>#STK00126</strong></td>
+                                <td>Main Warehouse</td>
+                                <td>25 Dec 2026</td>
+                                <td>Le Minh Khoa</td>
+                                <td>150</td>
+                                <td>
+                                    <div class="sta-progress-cell">
+                                        <div class="sta-progress-track">
+                                            <div class="sta-progress-fill"
+                                                 style="width: 100%"></div>
+                                        </div>
+                                        <span>100%</span>
+                                    </div>
+                                </td>
+                                <td><strong class="sta-text-green">00</strong></td>
+                                <td>
+                                    <span class="sta-status sta-status-completed">
+                                        Completed
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="sta-action-btn">
+                                        <i class="ti ti-eye"></i>
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>#STK00125</strong></td>
+                                <td>Main Warehouse</td>
+                                <td>22 Dec 2026</td>
+                                <td>Pham Quoc Bao</td>
+                                <td>96</td>
+                                <td>
+                                    <div class="sta-progress-cell">
+                                        <div class="sta-progress-track">
+                                            <div class="sta-progress-fill"
+                                                 style="width: 40%"></div>
+                                        </div>
+                                        <span>40%</span>
+                                    </div>
+                                </td>
+                                <td><strong class="sta-text-orange">07</strong></td>
+                                <td>
+                                    <span class="sta-status sta-status-progress">
+                                        In Progress
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="sta-action-btn">
+                                        <i class="ti ti-eye"></i>
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>#STK00124</strong></td>
+                                <td>Ho Chi Minh Warehouse</td>
+                                <td>20 Dec 2026</td>
+                                <td>Vo Thanh Dat</td>
+                                <td>110</td>
+                                <td>
+                                    <div class="sta-progress-cell">
+                                        <div class="sta-progress-track">
+                                            <div class="sta-progress-fill"
+                                                 style="width: 100%"></div>
+                                        </div>
+                                        <span>100%</span>
+                                    </div>
+                                </td>
+                                <td><strong class="sta-text-green">00</strong></td>
+                                <td>
+                                    <span class="sta-status sta-status-completed">
+                                        Completed
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="sta-action-btn">
+                                        <i class="ti ti-eye"></i>
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="sta-pagination">
+                    <span>Showing 1–5 of 12 sessions</span>
+
+                    <div class="sta-pagination-actions">
+                        <button type="button" disabled="disabled">
+                            <i class="ti ti-chevron-left"></i>
+                        </button>
+                        <button type="button" class="active">1</button>
+                        <button type="button">2</button>
+                        <button type="button">3</button>
+                        <button type="button">
+                            <i class="ti ti-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stocktaking Details -->
+            <div class="sta-panel">
+
+                <div class="sta-panel-header">
+                    <div>
+                        <h2>Stocktaking Details</h2>
+                        <p>Record actual quantities and review inventory differences.</p>
+                    </div>
+
+                    <span class="sta-session-label">#STK00128</span>
+                </div>
+
+                <!-- Session Information -->
+                <div class="sta-session-info">
+
+                    <div>
+                        <span>Warehouse</span>
+                        <strong>Main Warehouse</strong>
+                    </div>
+
+                    <div>
+                        <span>Created Date</span>
+                        <strong>28 Dec 2026</strong>
+                    </div>
+
+                    <div>
+                        <span>Assigned Staff</span>
+                        <strong>Nguyen Van An</strong>
+                    </div>
+
+                    <div>
+                        <span>Session Status</span>
+                        <strong class="sta-text-blue">In Progress</strong>
+                    </div>
+
+                </div>
+
+                <!-- Counting Table -->
+                <div class="sta-counting-header">
+                    <div>
+                        <h3>Product Counting</h3>
+                        <p>Enter actual quantities after physical inspection.</p>
+                    </div>
+
+                    <div class="sta-counting-tools">
+                        <div class="sta-search-box">
+                            <i class="ti ti-search"></i>
+                            <input type="text" placeholder="Search product..."/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sta-table-wrapper">
+                    <table class="sta-table sta-counting-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>System Quantity</th>
+                                <th>Actual Quantity</th>
+                                <th>Difference</th>
+                                <th>Unit</th>
+                                <th>Count Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="sta-product-cell">
+                                        <div class="sta-product-icon">
+                                            <i class="ti ti-device-mobile"></i>
+                                        </div>
+                                        <strong>iPhone 16 Pro Max</strong>
+                                    </div>
+                                </td>
+                                <td>IP16PM-256</td>
+                                <td>140</td>
+                                <td>
+                                    <input type="number" min="0" value="140"
+                                           class="sta-quantity-input"/>
+                                </td>
+                                <td><strong class="sta-diff-zero">0</strong></td>
+                                <td>Units</td>
+                                <td>
+                                    <span class="sta-status sta-status-matched">
+                                        Matched
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="sta-product-cell">
+                                        <div class="sta-product-icon">
+                                            <i class="ti ti-device-mobile"></i>
+                                        </div>
+                                        <strong>Samsung Galaxy S25 Ultra</strong>
+                                    </div>
+                                </td>
+                                <td>SS-S25U-256</td>
+                                <td>12</td>
+                                <td>
+                                    <input type="number" min="0" value="10"
+                                           class="sta-quantity-input"/>
+                                </td>
+                                <td><strong class="sta-diff-negative">-2</strong></td>
+                                <td>Units</td>
+                                <td>
+                                    <span class="sta-status sta-status-discrepancy">
+                                        Discrepancy
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="sta-product-cell">
+                                        <div class="sta-product-icon">
+                                            <i class="ti ti-device-tablet"></i>
+                                        </div>
+                                        <strong>iPad Air M3</strong>
+                                    </div>
+                                </td>
+                                <td>IPAD-AIRM3-128</td>
+                                <td>50</td>
+                                <td>
+                                    <input type="number" min="0" value="52"
+                                           class="sta-quantity-input"/>
+                                </td>
+                                <td><strong class="sta-diff-positive">+2</strong></td>
+                                <td>Units</td>
+                                <td>
+                                    <span class="sta-status sta-status-discrepancy">
+                                        Discrepancy
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="sta-product-cell">
+                                        <div class="sta-product-icon">
+                                            <i class="ti ti-device-laptop"></i>
+                                        </div>
+                                        <strong>MacBook Air M4</strong>
+                                    </div>
+                                </td>
+                                <td>MB-AIRM4-256</td>
+                                <td>05</td>
+                                <td>
+                                    <input type="number" min="0" value="5"
+                                           class="sta-quantity-input"/>
+                                </td>
+                                <td><strong class="sta-diff-zero">0</strong></td>
+                                <td>Units</td>
+                                <td>
+                                    <span class="sta-status sta-status-matched">
+                                        Matched
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="sta-product-cell">
+                                        <div class="sta-product-icon">
+                                            <i class="ti ti-headphones"></i>
+                                        </div>
+                                        <strong>AirPods Pro 2</strong>
+                                    </div>
+                                </td>
+                                <td>APP2-USB-C</td>
+                                <td>30</td>
+                                <td>
+                                    <input type="number" min="0" value="28"
+                                           class="sta-quantity-input"/>
+                                </td>
+                                <td><strong class="sta-diff-negative">-2</strong></td>
+                                <td>Units</td>
+                                <td>
+                                    <span class="sta-status sta-status-discrepancy">
+                                        Discrepancy
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Counting Summary -->
+                <div class="sta-counting-summary">
+
+                    <div>
+                        <span>Products Counted</span>
+                        <strong>5 / 120</strong>
+                    </div>
+
+                    <div>
+                        <span>Matched Items</span>
+                        <strong class="sta-text-green">2</strong>
+                    </div>
+
+                    <div>
+                        <span>Discrepancies</span>
+                        <strong class="sta-text-orange">3</strong>
+                    </div>
+
+                    <div>
+                        <span>Counting Progress</span>
+                        <strong>75%</strong>
+                    </div>
+
+                </div>
+
+                <!-- Adjustment Information -->
+                <div class="sta-adjustment-section">
+
+                    <div class="sta-adjustment-header">
+                        <div>
+                            <h3>Stock Adjustment Request</h3>
+                            <p>Record the reason for inventory discrepancies.</p>
+                        </div>
+
+                        <span class="sta-status sta-status-review">
+                            Pending Review
+                        </span>
+                    </div>
+
+                    <div class="sta-adjustment-table-wrapper">
+                        <table class="sta-table sta-adjustment-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>System Quantity</th>
+                                    <th>Actual Quantity</th>
+                                    <th>Difference</th>
+                                    <th>Adjustment Reason</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>Samsung Galaxy S25 Ultra</td>
+                                    <td>12</td>
+                                    <td>10</td>
+                                    <td>
+                                        <strong class="sta-diff-negative">-2</strong>
+                                    </td>
+                                    <td>
+                                        <select>
+                                            <option value="">Select reason</option>
+                                            <option>Damaged Items</option>
+                                            <option>Lost Items</option>
+                                            <option>Counting Error</option>
+                                            <option>System Error</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>iPad Air M3</td>
+                                    <td>50</td>
+                                    <td>52</td>
+                                    <td>
+                                        <strong class="sta-diff-positive">+2</strong>
+                                    </td>
+                                    <td>
+                                        <select>
+                                            <option value="">Select reason</option>
+                                            <option>Unrecorded Receipt</option>
+                                            <option>Counting Error</option>
+                                            <option>System Error</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>AirPods Pro 2</td>
+                                    <td>30</td>
+                                    <td>28</td>
+                                    <td>
+                                        <strong class="sta-diff-negative">-2</strong>
+                                    </td>
+                                    <td>
+                                        <select>
+                                            <option value="">Select reason</option>
+                                            <option>Damaged Items</option>
+                                            <option>Lost Items</option>
+                                            <option>Counting Error</option>
+                                            <option>System Error</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="sta-form-group sta-adjustment-notes">
+                        <label for="adjustmentNotes">Adjustment Notes</label>
+                        <textarea id="adjustmentNotes"
+                                  rows="3"
+                                  placeholder="Provide additional details about the discrepancies..."></textarea>
+                    </div>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="sta-detail-footer">
+
+                    <span class="sta-footer-note">
+                        <i class="ti ti-info-circle"></i>
+                        Adjustment requests must be reviewed before stock quantities are updated.
+                    </span>
+
+                    <div class="sta-footer-actions">
+                        <button type="button" class="sta-btn sta-btn-outline">
+                            Save Draft
+                        </button>
+
+                        <button type="button" class="sta-btn sta-btn-outline">
+                            Complete Counting
+                        </button>
+
+                        <button type="button" class="sta-btn sta-btn-primary">
+                            <i class="ti ti-send"></i>
+                            Submit Adjustment
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </ui:define>
+
+</ui:composition>

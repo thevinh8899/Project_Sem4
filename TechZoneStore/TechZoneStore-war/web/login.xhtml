@@ -2,11 +2,11 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
-      lang="vi">
+      lang="en">
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Đăng nhập — TechZone Store</title>
+    <title>Sign In — TechZone Store</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap"/>
@@ -29,13 +29,13 @@
                     </div>
                     <div class="tz-brand-caption">TechZone Store</div>
 
-                    <h2 class="tz-welcome-back">Chào mừng trở lại!</h2>
+                    <h2 class="tz-welcome-back">Welcome Back!</h2>
                     <p class="tz-welcome-sub">
-                        Chưa có tài khoản? Tạo tài khoản mới để bắt đầu trải nghiệm.
+                        New here? Create an account to start shopping with TechZone Store.
                     </p>
 
                     <h:link outcome="/register.xhtml" styleClass="tz-pill-outline">
-                        ĐĂNG KÝ
+                        SIGN UP
                     </h:link>
                 </div>
                 <span class="tz-bottom-cutout" aria-hidden="true"></span>
@@ -44,17 +44,17 @@
             <!-- RIGHT WHITE LOGIN FORM PANEL -->
             <div class="tz-login-right">
                 <div class="tz-form-box">
-                    <h1 class="tz-form-heading">Xin chào</h1>
-                    <p class="tz-form-sub">Đăng nhập vào tài khoản của bạn để tiếp tục</p>
+                    <h1 class="tz-form-heading">Welcome</h1>
+                    <p class="tz-form-sub">Sign in to your account to continue</p>
 
                     <h:panelGroup rendered="#{param.locked eq '1'}" layout="block" styleClass="m-alert warn" style="text-align:left;">
                         <i class="ti ti-lock" style="font-size:17px;"></i>
-                        <span>Tài khoản đã bị vô hiệu hóa và phiên đăng nhập đã bị thu hồi.</span>
+                        <span>Your account has been disabled and your active session was revoked.</span>
                     </h:panelGroup>
 
                     <h:panelGroup rendered="#{param.denied eq '1'}" layout="block" styleClass="m-alert warn" style="text-align:left;">
                         <i class="ti ti-shield-x" style="font-size:17px;"></i>
-                        <span>Tài khoản không có quyền truy cập khu vực quản trị.</span>
+                        <span>Your account does not have permission to access that portal.</span>
                     </h:panelGroup>
 
                     <h:messages globalOnly="false"
@@ -68,34 +68,44 @@
                         <div class="tz-pill-field">
                             <i class="ti ti-user"></i>
                             <h:inputText id="username" value="#{authMB.username}" styleClass="tz-pill-input"
-                                         required="true" requiredMessage="Vui lòng nhập tên đăng nhập hoặc email.">
-                                <f:passThroughAttribute name="placeholder" value="Tên đăng nhập hoặc Email"/>
+                                         required="true" requiredMessage="Please enter your username or email.">
+                                <f:passThroughAttribute name="placeholder" value="Username or Email"/>
                             </h:inputText>
                         </div>
 
                         <div class="tz-pill-field">
                             <i class="ti ti-lock"></i>
                             <h:inputSecret id="password" value="#{authMB.password}" styleClass="tz-pill-input"
-                                           required="true" requiredMessage="Vui lòng nhập mật khẩu.">
-                                <f:passThroughAttribute name="placeholder" value="Mật khẩu"/>
+                                           required="true" requiredMessage="Please enter your password.">
+                                <f:passThroughAttribute name="placeholder" value="Password"/>
                             </h:inputSecret>
                         </div>
 
                         <div class="tz-forgot-row">
-                            <a href="javascript:void(0)" onclick="alert('Vui lòng liên hệ Quản trị viên hệ thống để cấp lại mật khẩu.');">
-                                Quên mật khẩu?
+                            <a href="javascript:void(0)" onclick="alert('Please contact the System Administrator to reset your password.');">
+                                Forgot password?
                             </a>
                         </div>
 
                         <div class="tz-submit-row">
                             <h:commandLink action="#{authMB.login}" styleClass="tz-pill-submit">
-                                <span>ĐĂNG NHẬP</span>
+                                <span>SIGN IN</span>
                             </h:commandLink>
                         </div>
 
+                        <div style="margin-top:16px; text-align:center;">
+                            <a href="#{request.contextPath}/store/index.jsp"
+                               style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:#495057; text-decoration:none; padding:6px 14px; border-radius:999px; transition:all .15s;"
+                               onmouseover="this.style.color='#1971C2'; this.style.background='#EDF6FF';"
+                               onmouseout="this.style.color='#495057'; this.style.background='transparent';">
+                                <i class="ti ti-arrow-left" style="font-size:16px;"></i>
+                                <span>Back to Storefront</span>
+                            </a>
+                        </div>
+
                         <div class="tz-switch-mobile">
-                            Chưa có tài khoản?
-                            <h:link outcome="/register.xhtml" style="color:#1971C2; font-weight:600;">Đăng ký</h:link>
+                            Don't have an account?
+                            <h:link outcome="/register.xhtml" style="color:#1971C2; font-weight:600;">Sign Up</h:link>
                         </div>
                     </h:form>
                 </div>

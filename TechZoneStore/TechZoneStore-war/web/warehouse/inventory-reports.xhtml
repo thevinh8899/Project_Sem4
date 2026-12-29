@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">
+        Inventory Reports
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet name="warehouse/inventory-reports.css" library="css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <div class="ir-page">
+
+            <!-- Page Header -->
+            <div class="ir-page-header">
+                <div>
+                    <h1>Inventory Reports</h1>
+                    <p>Monitor stock levels, inventory movements and IMEI status.</p>
+                </div>
+
+                <div class="ir-header-actions">
+                    <button type="button" class="ir-btn ir-btn-outline">
+                        <i class="ti ti-printer"></i>
+                        Print Report
+                    </button>
+
+                    <button type="button" class="ir-btn ir-btn-primary">
+                        <i class="ti ti-download"></i>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Filters -->
+            <div class="ir-panel ir-filter-panel">
+                <div class="ir-filter-header">
+                    <div>
+                        <h2>Report Filters</h2>
+                        <p>Select the period and inventory criteria.</p>
+                    </div>
+                </div>
+
+                <div class="ir-filter-grid">
+                    <div class="ir-form-group">
+                        <label for="reportType">Report Type</label>
+                        <select id="reportType">
+                            <option value="stock">Stock Overview</option>
+                            <option value="movement">Stock Movement</option>
+                            <option value="imei">IMEI Status</option>
+                            <option value="low-stock">Low Stock Report</option>
+                        </select>
+                    </div>
+
+                    <div class="ir-form-group">
+                        <label for="warehouse">Warehouse</label>
+                        <select id="warehouse">
+                            <option value="">All Warehouses</option>
+                            <option>Main Warehouse</option>
+                            <option>Ho Chi Minh Warehouse</option>
+                        </select>
+                    </div>
+
+                    <div class="ir-form-group">
+                        <label for="category">Product Category</label>
+                        <select id="category">
+                            <option value="">All Categories</option>
+                            <option>Smartphone</option>
+                            <option>Tablet</option>
+                            <option>Laptop</option>
+                            <option>Accessories</option>
+                        </select>
+                    </div>
+
+                    <div class="ir-form-group">
+                        <label for="reportDate">As of Date</label>
+                        <input type="date" id="reportDate" value="2026-12-28"/>
+                    </div>
+
+                    <div class="ir-filter-actions">
+                        <button type="button" class="ir-btn ir-btn-outline">
+                            <i class="ti ti-refresh"></i>
+                            Reset
+                        </button>
+
+                        <button type="button" class="ir-btn ir-btn-primary">
+                            <i class="ti ti-filter"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="ir-summary-grid">
+
+                <div class="ir-summary-card">
+                    <div class="ir-summary-icon ir-blue">
+                        <i class="ti ti-package"></i>
+                    </div>
+                    <div>
+                        <span>Total Products</span>
+                        <h3>1,248</h3>
+                        <small>Active product SKUs</small>
+                    </div>
+                </div>
+
+                <div class="ir-summary-card">
+                    <div class="ir-summary-icon ir-green">
+                        <i class="ti ti-box"></i>
+                    </div>
+                    <div>
+                        <span>Total Stock Quantity</span>
+                        <h3>8,562</h3>
+                        <small>Units currently in stock</small>
+                    </div>
+                </div>
+
+                <div class="ir-summary-card">
+                    <div class="ir-summary-icon ir-orange">
+                        <i class="ti ti-alert-triangle"></i>
+                    </div>
+                    <div>
+                        <span>Low Stock Items</span>
+                        <h3>24</h3>
+                        <small>Below minimum stock level</small>
+                    </div>
+                </div>
+
+                <div class="ir-summary-card">
+                    <div class="ir-summary-icon ir-purple">
+                        <i class="ti ti-device-mobile-check"></i>
+                    </div>
+                    <div>
+                        <span>IMEI Verified</span>
+                        <h3>7,980</h3>
+                        <small>93.2% of serialized stock</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stock Overview -->
+            <div class="ir-content-grid">
+
+                <div class="ir-panel ir-stock-panel">
+                    <div class="ir-panel-header">
+                        <div>
+                            <h2>Stock by Category</h2>
+                            <p>Current inventory distribution.</p>
+                        </div>
+
+                        <span class="ir-period-label">Current Stock</span>
+                    </div>
+
+                    <div class="ir-stock-chart">
+                        <div class="ir-chart-total">
+                            <strong>8,562</strong>
+                            <span>Total Units</span>
+                        </div>
+
+                        <div class="ir-chart-bars">
+
+                            <div class="ir-chart-item">
+                                <div class="ir-chart-info">
+                                    <span>Smartphones</span>
+                                    <strong>4,280</strong>
+                                </div>
+                                <div class="ir-progress-track">
+                                    <div class="ir-progress-fill ir-fill-blue"
+                                         style="width: 50%"></div>
+                                </div>
+                            </div>
+
+                            <div class="ir-chart-item">
+                                <div class="ir-chart-info">
+                                    <span>Tablets</span>
+                                    <strong>1,710</strong>
+                                </div>
+                                <div class="ir-progress-track">
+                                    <div class="ir-progress-fill ir-fill-purple"
+                                         style="width: 20%"></div>
+                                </div>
+                            </div>
+
+                            <div class="ir-chart-item">
+                                <div class="ir-chart-info">
+                                    <span>Laptops</span>
+                                    <strong>1,285</strong>
+                                </div>
+                                <div class="ir-progress-track">
+                                    <div class="ir-progress-fill ir-fill-green"
+                                         style="width: 15%"></div>
+                                </div>
+                            </div>
+
+                            <div class="ir-chart-item">
+                                <div class="ir-chart-info">
+                                    <span>Accessories</span>
+                                    <strong>1,287</strong>
+                                </div>
+                                <div class="ir-progress-track">
+                                    <div class="ir-progress-fill ir-fill-orange"
+                                         style="width: 15%"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ir-panel ir-alert-panel">
+                    <div class="ir-panel-header">
+                        <div>
+                            <h2>Inventory Alerts</h2>
+                            <p>Items requiring warehouse attention.</p>
+                        </div>
+                    </div>
+
+                    <div class="ir-alert-list">
+
+                        <div class="ir-alert-item">
+                            <div class="ir-alert-icon ir-alert-red">
+                                <i class="ti ti-alert-circle"></i>
+                            </div>
+                            <div class="ir-alert-content">
+                                <strong>Low Stock</strong>
+                                <span>24 products are below minimum stock.</span>
+                            </div>
+                            <span class="ir-alert-count">24</span>
+                        </div>
+
+                        <div class="ir-alert-item">
+                            <div class="ir-alert-icon ir-alert-orange">
+                                <i class="ti ti-clock"></i>
+                            </div>
+                            <div class="ir-alert-content">
+                                <strong>Long-term Stock</strong>
+                                <span>15 products have been stored for over 90 days.</span>
+                            </div>
+                            <span class="ir-alert-count">15</span>
+                        </div>
+
+                        <div class="ir-alert-item">
+                            <div class="ir-alert-icon ir-alert-yellow">
+                                <i class="ti ti-device-mobile-x"></i>
+                            </div>
+                            <div class="ir-alert-content">
+                                <strong>IMEI Issues</strong>
+                                <span>8 devices require IMEI verification.</span>
+                            </div>
+                            <span class="ir-alert-count">08</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stock Movement -->
+            <div class="ir-panel">
+                <div class="ir-panel-header">
+                    <div>
+                        <h2>Inventory Movement Summary</h2>
+                        <p>Inbound and outbound quantities during the selected period.</p>
+                    </div>
+
+                    <span class="ir-period-label">December 2026</span>
+                </div>
+
+                <div class="ir-movement-grid">
+
+                    <div class="ir-movement-card">
+                        <div class="ir-movement-icon ir-green">
+                            <i class="ti ti-package-import"></i>
+                        </div>
+                        <div>
+                            <span>Goods Received</span>
+                            <h3>1,286</h3>
+                            <small>Units received</small>
+                        </div>
+                    </div>
+
+                    <div class="ir-movement-card">
+                        <div class="ir-movement-icon ir-blue">
+                            <i class="ti ti-package-export"></i>
+                        </div>
+                        <div>
+                            <span>Goods Dispatched</span>
+                            <h3>1,042</h3>
+                            <small>Units dispatched</small>
+                        </div>
+                    </div>
+
+                    <div class="ir-movement-card">
+                        <div class="ir-movement-icon ir-orange">
+                            <i class="ti ti-adjustments"></i>
+                        </div>
+                        <div>
+                            <span>Stock Adjustments</span>
+                            <h3>18</h3>
+                            <small>Adjustment transactions</small>
+                        </div>
+                    </div>
+
+                    <div class="ir-movement-card">
+                        <div class="ir-movement-icon ir-purple">
+                            <i class="ti ti-arrows-exchange"></i>
+                        </div>
+                        <div>
+                            <span>Net Stock Change</span>
+                            <h3>+244</h3>
+                            <small>Inbound minus outbound</small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="ir-panel">
+
+                <div class="ir-panel-header">
+                    <div>
+                        <h2>Inventory Details</h2>
+                        <p>Detailed stock levels by product and warehouse.</p>
+                    </div>
+
+                    <span class="ir-record-count">5 products</span>
+                </div>
+
+                <div class="ir-table-filters">
+                    <div class="ir-search-box">
+                        <i class="ti ti-search"></i>
+                        <input type="text" placeholder="Search product name or SKU..."/>
+                    </div>
+
+                    <select>
+                        <option value="">All Stock Levels</option>
+                        <option>In Stock</option>
+                        <option>Low Stock</option>
+                        <option>Out of Stock</option>
+                    </select>
+                </div>
+
+                <div class="ir-table-wrapper">
+                    <table class="ir-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Warehouse</th>
+                                <th>Available</th>
+                                <th>Reserved</th>
+                                <th>Total Stock</th>
+                                <th>Stock Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="ir-product-cell">
+                                        <div class="ir-product-icon">
+                                            <i class="ti ti-device-mobile"></i>
+                                        </div>
+                                        <strong>iPhone 16 Pro Max</strong>
+                                    </div>
+                                </td>
+                                <td>IP16PM-256</td>
+                                <td>Smartphone</td>
+                                <td>Main Warehouse</td>
+                                <td>128</td>
+                                <td>12</td>
+                                <td><strong>140</strong></td>
+                                <td>
+                                    <span class="ir-stock-status ir-stock-good">
+                                        In Stock
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="ir-product-cell">
+                                        <div class="ir-product-icon">
+                                            <i class="ti ti-device-mobile"></i>
+                                        </div>
+                                        <strong>Samsung Galaxy S25 Ultra</strong>
+                                    </div>
+                                </td>
+                                <td>SS-S25U-256</td>
+                                <td>Smartphone</td>
+                                <td>Main Warehouse</td>
+                                <td>08</td>
+                                <td>04</td>
+                                <td><strong>12</strong></td>
+                                <td>
+                                    <span class="ir-stock-status ir-stock-low">
+                                        Low Stock
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="ir-product-cell">
+                                        <div class="ir-product-icon">
+                                            <i class="ti ti-device-tablet"></i>
+                                        </div>
+                                        <strong>iPad Air M3</strong>
+                                    </div>
+                                </td>
+                                <td>IPAD-AIRM3-128</td>
+                                <td>Tablet</td>
+                                <td>Ho Chi Minh Warehouse</td>
+                                <td>45</td>
+                                <td>05</td>
+                                <td><strong>50</strong></td>
+                                <td>
+                                    <span class="ir-stock-status ir-stock-good">
+                                        In Stock
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="ir-product-cell">
+                                        <div class="ir-product-icon">
+                                            <i class="ti ti-device-laptop"></i>
+                                        </div>
+                                        <strong>MacBook Air M4</strong>
+                                    </div>
+                                </td>
+                                <td>MB-AIRM4-256</td>
+                                <td>Laptop</td>
+                                <td>Main Warehouse</td>
+                                <td>03</td>
+                                <td>02</td>
+                                <td><strong>05</strong></td>
+                                <td>
+                                    <span class="ir-stock-status ir-stock-low">
+                                        Low Stock
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="ir-product-cell">
+                                        <div class="ir-product-icon">
+                                            <i class="ti ti-headphones"></i>
+                                        </div>
+                                        <strong>AirPods Pro 2</strong>
+                                    </div>
+                                </td>
+                                <td>APP2-USB-C</td>
+                                <td>Accessories</td>
+                                <td>Main Warehouse</td>
+                                <td>00</td>
+                                <td>00</td>
+                                <td><strong>00</strong></td>
+                                <td>
+                                    <span class="ir-stock-status ir-stock-out">
+                                        Out of Stock
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="ir-pagination">
+                    <span>Showing 1–5 of 1,248 products</span>
+
+                    <div class="ir-pagination-actions">
+                        <button type="button" disabled="true">
+                            <i class="ti ti-chevron-left"></i>
+                        </button>
+                        <button type="button" class="active">1</button>
+                        <button type="button">2</button>
+                        <button type="button">3</button>
+                        <button type="button">
+                            <i class="ti ti-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- IMEI Summary -->
+            <div class="ir-panel ir-imei-panel">
+
+                <div class="ir-panel-header">
+                    <div>
+                        <h2>IMEI Verification Summary</h2>
+                        <p>Tracking serialized devices in the warehouse.</p>
+                    </div>
+
+                    <span class="ir-period-label">Serialized Products</span>
+                </div>
+
+                <div class="ir-imei-grid">
+
+                    <div class="ir-imei-card">
+                        <span>Total IMEI Records</span>
+                        <h3>8,562</h3>
+                    </div>
+
+                    <div class="ir-imei-card">
+                        <span>Verified</span>
+                        <h3 class="ir-text-green">7,980</h3>
+                    </div>
+
+                    <div class="ir-imei-card">
+                        <span>Pending Verification</span>
+                        <h3 class="ir-text-orange">574</h3>
+                    </div>
+
+                    <div class="ir-imei-card">
+                        <span>Verification Issues</span>
+                        <h3 class="ir-text-red">08</h3>
+                    </div>
+
+                </div>
+
+                <div class="ir-imei-progress">
+                    <div class="ir-imei-progress-header">
+                        <span>IMEI Verification Progress</span>
+                        <strong>93.2%</strong>
+                    </div>
+
+                    <div class="ir-progress-track">
+                        <div class="ir-progress-fill ir-fill-green"
+                             style="width: 93.2%"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </ui:define>
+
+</ui:composition>

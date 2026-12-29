@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">
+        Shipment Handover
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            library="css"
+            name="warehouse/shipment-handover.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <div class="adm-page-header">
+            <div>
+                <h1>Shipment Handover</h1>
+                <p>Manage orders handed over to the delivery process.</p>
+            </div>
+        </div>
+
+        <h:form id="handoverForm">
+
+            <!-- SUMMARY -->
+            <div class="sh-summary-grid">
+
+                <div class="sh-summary-card">
+                    <div class="sh-summary-icon blue">
+                        <i class="ti ti-shopping-cart"/>
+                    </div>
+                    <div class="sh-summary-info">
+                        <span>Total Orders</span>
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.totalOrders}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="sh-summary-card">
+                    <div class="sh-summary-icon cyan">
+                        <i class="ti ti-package"/>
+                    </div>
+                    <div class="sh-summary-info">
+                        <span>Ready to Ship</span>
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.readyToShipCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="sh-summary-card">
+                    <div class="sh-summary-icon purple">
+                        <i class="ti ti-truck-delivery"/>
+                    </div>
+                    <div class="sh-summary-info">
+                        <span>Delivering</span>
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.deliveringCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="sh-summary-card">
+                    <div class="sh-summary-icon green">
+                        <i class="ti ti-circle-check"/>
+                    </div>
+                    <div class="sh-summary-info">
+                        <span>Completed</span>
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.completedCount}"/>
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FILTER -->
+            <div class="sh-filter-card">
+
+                <div class="sh-filter-grid">
+
+                    <div class="sh-form-group sh-search-group">
+                        <label for="keyword">Search Orders</label>
+                        <div class="sh-search-wrapper">
+                            <i class="ti ti-search"/>
+                            <h:inputText
+                                id="keyword"
+                                value="#{shipmentHandoverMB.keyword}"
+                                styleClass="sh-input"
+                                pt:placeholder="Search order ID or delivery address"
+                                xmlns:pt="jakarta.faces.passthrough"/>
+                        </div>
+                    </div>
+
+                    <div class="sh-form-group">
+                        <label for="statusFilter">Order Status</label>
+                        <h:selectOneMenu
+                            id="statusFilter"
+                            value="#{shipmentHandoverMB.statusFilter}"
+                            styleClass="sh-select">
+
+                            <f:selectItem itemLabel="All Status" itemValue="ALL"/>
+                            <f:selectItem itemLabel="Pending" itemValue="Pending"/>
+                            <f:selectItem itemLabel="Awaiting Dispatch" itemValue="Awaiting Dispatch"/>
+                            <f:selectItem itemLabel="Ready to Ship" itemValue="Ready to Ship"/>
+                            <f:selectItem itemLabel="Delivering" itemValue="Delivering"/>
+                            <f:selectItem itemLabel="Completed" itemValue="Completed"/>
+                            <f:selectItem itemLabel="Cancelled" itemValue="Cancelled"/>
+
+                        </h:selectOneMenu>
+                    </div>
+
+                    <div class="sh-filter-actions">
+                        <h:commandButton
+                            value="Search"
+                            action="#{shipmentHandoverMB.applyFilters}"
+                            styleClass="sh-btn sh-btn-primary"/>
+
+                        <h:commandButton
+                            value="Reset"
+                            action="#{shipmentHandoverMB.resetFilters}"
+                            styleClass="sh-btn sh-btn-secondary"/>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="sh-table-card">
+
+                <div class="sh-table-header">
+                    <div>
+                        <h2>Shipment Orders</h2>
+                        <p>Review orders and confirm shipment handover.</p>
+                    </div>
+                </div>
+
+                <div class="sh-table-wrapper">
+                    <table class="sh-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Order Type</th>
+                                <th>Delivery Address</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <ui:repeat
+                                value="#{shipmentHandoverMB.pagedOrders}"
+                                var="order">
+
+                                <tr>
+                                    <td>
+                                        <span class="sh-order-id">
+                                            <h:outputText value="#{order.orderId}"/>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <h:outputText
+                                            value="#{shipmentHandoverMB.formatDate(order.orderDate)}"/>
+                                    </td>
+
+                                    <td>
+                                        <span class="sh-order-type">
+                                            <h:outputText value="#{order.orderType}"/>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="sh-address">
+                                            <h:outputText value="#{order.orderAddress}"/>
+                                        </span>
+                                    </td>
+
+                                    <td class="sh-amount">
+                                        <h:outputText value="#{order.totalAmount}">
+                                            <f:convertNumber
+                                                groupingUsed="true"
+                                                minFractionDigits="0"
+                                                maxFractionDigits="0"/>
+                                        </h:outputText>
+                                    </td>
+
+                                    <td>
+                                        <span class="sh-status #{shipmentHandoverMB.getStatusStyle(order.orderStatus)}">
+                                            <h:outputText
+                                                value="#{shipmentHandoverMB.formatStatus(order.orderStatus)}"/>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <h:commandButton
+                                            value="Confirm Handover"
+                                            action="#{shipmentHandoverMB.confirmHandover(order)}"
+                                            rendered="#{order.orderStatus eq 'Ready to Ship'}"
+                                            styleClass="sh-btn sh-btn-handover"
+                                            onclick="return confirm('Confirm that this order has been handed over?');">
+                                            <f:ajax
+                                                execute="@this"
+                                                render="@form"/>
+                                        </h:commandButton>
+
+                                        <h:outputText
+                                            value="In Delivery"
+                                            rendered="#{order.orderStatus eq 'Delivering'}"
+                                            styleClass="sh-delivering-label"/>
+                                    </td>
+                                </tr>
+
+                            </ui:repeat>
+
+                            <ui:fragment
+                                rendered="#{empty shipmentHandoverMB.pagedOrders}">
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="sh-empty-state">
+                                            <i class="ti ti-package-off"/>
+                                            <strong>No shipment orders found</strong>
+                                            <span>There are no orders matching your current filters.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ui:fragment>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <h:panelGroup
+                    layout="block"
+                    styleClass="sh-pagination"
+                    rendered="#{not empty shipmentHandoverMB.filteredOrders}">
+
+                    <div class="sh-pagination-info">
+                        Showing
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.firstRecord}"/>
+                            -
+                            <h:outputText value=" #{shipmentHandoverMB.lastRecord}"/>
+                        </strong>
+                        of
+                        <strong>
+                            <h:outputText value="#{shipmentHandoverMB.filteredOrders.size()}"/>
+                        </strong>
+                        orders
+                    </div>
+
+                    <div class="sh-pagination-actions">
+
+                        <h:commandButton
+                            value="Previous"
+                            action="#{shipmentHandoverMB.previousPage}"
+                            disabled="#{shipmentHandoverMB.firstPage}"
+                            styleClass="sh-pagination-btn">
+                            <f:ajax execute="@this" render="@form"/>
+                        </h:commandButton>
+
+                        <span class="sh-page-number">
+                            <h:outputText value="#{shipmentHandoverMB.currentPage}"/>
+                            /
+                            <h:outputText value="#{shipmentHandoverMB.totalPages}"/>
+                        </span>
+
+                        <h:commandButton
+                            value="Next"
+                            action="#{shipmentHandoverMB.nextPage}"
+                            disabled="#{shipmentHandoverMB.lastPage}"
+                            styleClass="sh-pagination-btn">
+                            <f:ajax execute="@this" render="@form"/>
+                        </h:commandButton>
+
+                    </div>
+                </h:panelGroup>
+
+            </div>
+
+        </h:form>
+
+    </ui:define>
+</ui:composition>

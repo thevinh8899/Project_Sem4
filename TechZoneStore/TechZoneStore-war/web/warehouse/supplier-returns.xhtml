@@ -1,0 +1,822 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">
+        Supplier Returns
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h:outputStylesheet library="css"
+                            name="warehouse/supplier-returns.css"/>
+
+        <div class="sr-page">
+
+            <!-- PAGE HEADER -->
+            <div class="sr-page-header">
+                <div>
+                    <h1>Supplier Returns</h1>
+                    <p>Manage defective products and return goods to suppliers.</p>
+                </div>
+
+                <a href="#supplierReturnForm"
+                   class="sr-btn sr-btn-primary">
+                    <i class="ti ti-plus"></i>
+                    Create Return
+                </a>
+            </div>
+
+            <!-- STATISTICS -->
+            <h:panelGroup id="statsPanel" layout="block">
+                <div class="sr-stats-grid">
+
+                    <div class="sr-stat-card">
+                        <div class="sr-stat-icon blue">
+                            <i class="ti ti-file-text"></i>
+                        </div>
+                        <div class="sr-stat-info">
+                            <span>Total Returns</span>
+                            <h3>
+                                <h:outputText value="#{supplierReturnMB.totalReturns}"/>
+                            </h3>
+                            <small>All return records</small>
+                        </div>
+                    </div>
+
+                    <div class="sr-stat-card">
+                        <div class="sr-stat-icon orange">
+                            <i class="ti ti-clock"></i>
+                        </div>
+                        <div class="sr-stat-info">
+                            <span>Pending</span>
+                            <h3>
+                                <h:outputText value="#{supplierReturnMB.pendingReturns}"/>
+                            </h3>
+                            <small>Waiting for processing</small>
+                        </div>
+                    </div>
+
+                    <div class="sr-stat-card">
+                        <div class="sr-stat-icon purple">
+                            <i class="ti ti-truck-return"></i>
+                        </div>
+                        <div class="sr-stat-info">
+                            <span>Processing</span>
+                            <h3>
+                                <h:outputText value="#{supplierReturnMB.processingReturns}"/>
+                            </h3>
+                            <small>Being returned to supplier</small>
+                        </div>
+                    </div>
+
+                    <div class="sr-stat-card">
+                        <div class="sr-stat-icon green">
+                            <i class="ti ti-circle-check"></i>
+                        </div>
+                        <div class="sr-stat-info">
+                            <span>Completed</span>
+                            <h3>
+                                <h:outputText value="#{supplierReturnMB.completedReturns}"/>
+                            </h3>
+                            <small>Successfully returned</small>
+                        </div>
+                    </div>
+
+                    <div class="sr-stat-card">
+                        <div class="sr-stat-icon red">
+                            <i class="ti ti-alert-circle"></i>
+                        </div>
+                        <div class="sr-stat-info">
+                            <span>Cancelled</span>
+                            <h3>
+                                <h:outputText value="#{supplierReturnMB.cancelledReturns}"/>
+                            </h3>
+                            <small>Cancelled return records</small>
+                        </div>
+                    </div>
+
+                </div>
+            </h:panelGroup>
+            <!-- CREATE / EDIT RETURN -->
+            <div class="sr-form-card" id="supplierReturnForm">
+
+                <div class="sr-section-header">
+                    <div>
+                        <h2>
+                            <h:outputText
+                                value="#{supplierReturnMB.editMode
+                                         ? 'Edit Supplier Return'
+                                         : 'Create Supplier Return'}"/>
+                        </h2>
+                        <p>Record products that need to be returned to a supplier.</p>
+                    </div>
+
+                    <span class="sr-draft-badge">
+                        <i class="ti ti-file-pencil"></i>
+
+                        <h:outputText
+                            value="#{supplierReturnMB.editMode
+                                     ? 'Editing Draft'
+                                     : 'New Return'}"/>
+                    </span>
+                </div>
+
+                <h:form id="supplierReturnFormContent">
+                    <!-- RETURN INFORMATION -->
+                    <div class="sr-form-section">
+
+                        <h3>Return Information</h3>
+
+                        <div class="sr-form-grid">
+
+                            <!-- SUPPLIER -->
+                            <div class="sr-form-group">
+                                <label>
+                                    Supplier <span>*</span>
+                                </label>
+
+                                <h:selectOneMenu id="supplier"
+                                                 value="#{supplierReturnMB.selectedSupplierId}"
+                                                 styleClass="sr-input">
+
+                                    <f:selectItem itemLabel="Select Supplier"
+                                                  itemValue=""
+                                                  noSelectionOption="true"/>
+
+                                    <f:selectItems value="#{supplierReturnMB.suppliers}"
+                                                   var="s"
+                                                   itemValue="#{s.supplierId}"
+                                                   itemLabel="#{s.supplierName}"/>
+
+                                    <f:ajax event="change"
+                                            listener="#{supplierReturnMB.onSupplierChange}"
+                                            execute="@this"
+                                            render="receiptMenu productLines productSummary"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                            <!-- GOODS RECEIPT -->
+                            <div class="sr-form-group">
+                                <label>
+                                    Related Goods Receipt <span>*</span>
+                                </label>
+
+                                <h:selectOneMenu id="receiptMenu"
+                                                 value="#{supplierReturnMB.selectedReceiptId}"
+                                                 styleClass="sr-input">
+
+                                    <f:selectItem itemLabel="Select Goods Receipt"
+                                                  itemValue=""
+                                                  noSelectionOption="true"/>
+
+                                    <f:selectItems value="#{supplierReturnMB.filteredReceipts}"
+                                                   var="r"
+                                                   itemValue="#{r.receiptId}"
+                                                   itemLabel="#{r.receiptId}"/>
+
+                                    <f:ajax event="change"
+                                            listener="#{supplierReturnMB.onReceiptChange}"
+                                            execute="@this"
+                                            render="productLines productSummary"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                            <!-- RETURN DATE -->
+                            <div class="sr-form-group">
+                                <label>
+                                    Return Date <span>*</span>
+                                </label>
+
+                                <h:inputText id="returnDate"
+                                             value="#{supplierReturnMB.returnDate}"
+                                             styleClass="sr-input"
+                                             pt:type="date">
+
+                                    <f:convertDateTime type="localDate"
+                                                       pattern="yyyy-MM-dd"/>
+                                </h:inputText>
+                            </div>
+
+                            <!-- RETURN REASON -->
+                            <div class="sr-form-group">
+                                <label>
+                                    Return Reason <span>*</span>
+                                </label>
+
+                                <h:selectOneMenu id="reason"
+                                                 value="#{supplierReturnMB.selectedReason}"
+                                                 styleClass="sr-input">
+
+                                    <f:selectItem itemLabel="Select Reason"
+                                                  itemValue=""
+                                                  noSelectionOption="true"/>
+
+                                    <f:selectItem itemLabel="Defective Product"
+                                                  itemValue="Defective"/>
+
+                                    <f:selectItem itemLabel="Damaged During Delivery"
+                                                  itemValue="Damaged"/>
+
+                                    <f:selectItem itemLabel="Incorrect Product"
+                                                  itemValue="Incorrect"/>
+
+                                    <f:selectItem itemLabel="Other"
+                                                  itemValue="Other"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                            <!-- DESCRIPTION -->
+                            <div class="sr-form-group sr-full-width">
+                                <label>Return Description</label>
+
+                                <h:inputTextarea id="description"
+                                                 value="#{supplierReturnMB.description}"
+                                                 styleClass="sr-input sr-textarea"
+                                                 pt:placeholder="Describe the reason for returning these products..."/>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- PRODUCT DETAILS -->
+                    <div class="sr-form-section">
+
+                        <div class="sr-products-header">
+                            <div>
+                                <h3>Return Product Details</h3>
+                                <p>Select products from the chosen goods receipt.</p>
+                            </div>
+
+                            <h:commandLink styleClass="sr-btn sr-btn-outline"
+                                           action="#{supplierReturnMB.addProductLine}">
+                                <i class="ti ti-plus"></i>
+                                Add Product
+
+                                <f:ajax execute="@this"
+                                        render="productLines productSummary"/>
+                            </h:commandLink>
+                        </div>
+
+                        <div class="sr-table-wrapper">
+
+                            <h:panelGroup id="productLines" layout="block">
+
+                                <table class="sr-table sr-product-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Product / Receipt Detail</th>
+                                            <th>Remaining Qty</th>
+                                            <th>Return Qty</th>
+                                            <th>Return Note</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        <ui:repeat value="#{supplierReturnMB.returnLines}"
+                                                   var="line"
+                                                   varStatus="row">
+
+                                            <tr>
+
+                                                <td>
+                                                    <h:selectOneMenu value="#{line.receiptDetailId}"
+                                                                     styleClass="sr-input sr-product-select">
+
+                                                        <f:selectItem itemLabel="Select Product"
+                                                                      itemValue=""
+                                                                      noSelectionOption="true"/>
+
+                                                        <f:selectItems value="#{supplierReturnMB.receiptDetails}"
+                                                                       var="d"
+                                                                       itemValue="#{d.receiptDetailId}"
+                                                                       itemLabel="#{d.productId.productName} - #{d.receiptDetailId}"/>
+
+                                                        <f:ajax event="change"
+                                                                listener="#{supplierReturnMB.onProductChange(line)}"
+                                                                execute="@this"
+                                                                render=":supplierReturnFormContent:productLines"/>
+                                                    </h:selectOneMenu>
+                                                </td>
+
+                                                <td>
+                                                    <span class="sr-quantity">
+                                                        <h:outputText
+                                                            value="#{supplierReturnMB.getRemainingQuantity(line)}"/>
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <h:inputText value="#{line.quantityReturned}"
+                                                                 styleClass="sr-quantity-input"
+                                                                 pt:type="number"
+                                                                 pt:min="1"
+                                                                 pt:max="#{supplierReturnMB.getRemainingQuantity(line)}"/>
+                                                </td>
+
+                                                <td>
+                                                    <h:inputText value="#{line.returnNote}"
+                                                                 styleClass="sr-note-input"
+                                                                 pt:placeholder="Enter note"/>
+                                                </td>
+
+                                                <td>
+                                                    <h:commandLink styleClass="sr-delete-btn"
+                                                                   title="Remove product"
+                                                                   action="#{supplierReturnMB.removeProductLine(row.index)}">
+
+                                                        <i class="ti ti-trash"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":supplierReturnFormContent:productLines
+                                                                :supplierReturnFormContent:productSummary"/>
+                                                    </h:commandLink>
+                                                </td>
+
+                                            </tr>
+
+                                        </ui:repeat>
+
+                                    </tbody>
+                                </table>
+
+                                <!-- IMEI SELECTION -->
+                                <h:panelGroup id="imeiPanel"
+                                              layout="block"
+                                              styleClass="sr-imei-selection">
+
+                                    <ui:repeat value="#{supplierReturnMB.returnLines}"
+                                               var="line">
+
+                                        <h:panelGroup rendered="#{supplierReturnMB.isSerialized(line)}"
+                                                      layout="block"
+                                                      styleClass="sr-imei-item">
+
+                                            <div class="sr-imei-header">
+                                                <div>
+                                                    <h3>
+                                                        <i class="ti ti-device-mobile"></i>
+                                                        <h:outputText value="#{supplierReturnMB.getProductName(line)}"/>
+                                                    </h3>
+                                                    <p>Select defective IMEIs corresponding to the return quantity.</p>
+                                                </div>
+
+                                                <span class="sr-optional-badge">Serialized</span>
+                                            </div>
+
+                                            <h:selectManyListbox value="#{line.selectedImeiIds}"
+                                                                 styleClass="sr-imei-select"
+                                                                 size="4">
+
+                                                <f:selectItems value="#{supplierReturnMB.getAvailableImeis(line)}"
+                                                               var="imei"
+                                                               itemValue="#{imei.imeiId}"
+                                                               itemLabel="#{imei.imeiNumber}"/>
+                                            </h:selectManyListbox>
+
+                                        </h:panelGroup>
+
+                                    </ui:repeat>
+
+                                </h:panelGroup>
+
+                            </h:panelGroup>
+
+                        </div>
+
+                        <!-- SUMMARY -->
+                        <h:panelGroup id="productSummary"
+                                      layout="block"
+                                      styleClass="sr-quantity-summary">
+
+                            <div>
+                                <span>Total Product Types</span>
+                                <strong>
+                                    <h:outputText value="#{supplierReturnMB.totalProductTypes}"/>
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total Return Quantity</span>
+                                <strong>
+                                    <h:outputText value="#{supplierReturnMB.totalReturnQuantity}"/>
+                                    Units
+                                </strong>
+                            </div>
+
+                        </h:panelGroup>
+
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="sr-form-footer">
+                        <h:panelGroup id="globalMessages" layout="block">
+                            <h:messages id="messages"
+                                        globalOnly="false"
+                                        styleClass="m-messages"
+                                        infoClass="m-msg-info"
+                                        warnClass="m-msg-warn"
+                                        errorClass="m-msg-error"
+                                        fatalClass="m-msg-error"/>
+
+                        </h:panelGroup>
+                        <h:commandButton value="Reset"
+                                         styleClass="sr-btn sr-btn-light"
+                                         action="#{supplierReturnMB.clearForm}"
+                                         immediate="true">
+                            <f:ajax execute="@this"
+                                    render="@form"/>
+                        </h:commandButton>
+
+                        <h:commandButton
+                            value="#{supplierReturnMB.editMode
+                                     ? 'Update Draft'
+                                     : 'Save Draft'}"
+                            styleClass="sr-btn sr-btn-outline"
+                            action="#{supplierReturnMB.saveDraft}">
+                            <f:ajax execute="@form"
+                                    render="@form :historyForm :statsPanel"/>
+                        </h:commandButton>
+
+                        <h:commandButton
+                            value="#{supplierReturnMB.editMode
+                                     ? 'Update and Submit'
+                                     : 'Submit Return'}"
+                            styleClass="sr-btn sr-btn-primary"
+                            action="#{supplierReturnMB.submitReturn}">
+                            <f:ajax execute="@form"
+                                    render="@form :historyForm :statsPanel"/>
+                        </h:commandButton>
+
+                    </div>
+
+                </h:form>
+
+            </div>
+
+            <!-- RETURN HISTORY -->
+            <div class="sr-history-card">
+
+                <div class="sr-history-header">
+                    <div>
+                        <h2>Return History</h2>
+                        <p>Track and review supplier return records.</p>
+                    </div>
+                </div>
+
+                <h:form id="historyForm">
+                    <!-- FILTERS -->
+                    <div class="sr-history-filters">
+
+                        <div class="sr-history-search">
+                            <i class="ti ti-search"></i>
+
+                            <h:inputText value="#{supplierReturnMB.keyword}"
+                                         pt:placeholder="Search return ID, supplier..."
+                                         styleClass="sr-history-input">
+
+                                <f:ajax event="keyup"
+                                        execute="@this"
+                                        render="historyTable pagination"/>
+                            </h:inputText>
+                        </div>
+
+                        <h:selectOneMenu value="#{supplierReturnMB.statusFilter}"
+                                         styleClass="sr-filter-select">
+
+                            <f:selectItem itemLabel="All Status"
+                                          itemValue=""/>
+
+                            <f:selectItem itemLabel="Draft"
+                                          itemValue="Draft"/>
+
+                            <f:selectItem itemLabel="Pending"
+                                          itemValue="Pending"/>
+
+                            <f:selectItem itemLabel="Processing"
+                                          itemValue="Processing"/>
+
+                            <f:selectItem itemLabel="Completed"
+                                          itemValue="Completed"/>
+
+                            <f:selectItem itemLabel="Cancelled"
+                                          itemValue="Cancelled"/>
+
+                            <f:ajax event="change"
+                                    execute="@this"
+                                    render="historyTable pagination"/>
+                        </h:selectOneMenu>
+
+                        <h:inputText value="#{supplierReturnMB.dateFilter}"
+                                     styleClass="sr-filter-date"
+                                     pt:type="date">
+
+                            <f:convertDateTime type="localDate"
+                                               pattern="yyyy-MM-dd"/>
+
+                            <f:ajax event="change"
+                                    execute="@this"
+                                    render="historyTable pagination"/>
+                        </h:inputText>
+
+                    </div>
+
+                    <!-- HISTORY TABLE -->
+                    <div class="sr-table-wrapper">
+
+                        <h:panelGroup id="historyTable" layout="block">
+
+                            <table class="sr-table sr-history-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Return ID</th>
+                                        <th>Supplier</th>
+                                        <th>Goods Receipt</th>
+                                        <th>Return Date</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <ui:repeat value="#{supplierReturnMB.paginatedHistory}"
+                                               var="r">
+
+                                        <tr>
+
+                                            <td>
+                                                <strong class="sr-return-id">
+                                                    <h:outputText value="#{r.returnId}"/>
+                                                </strong>
+                                            </td>
+
+                                            <td>
+                                                <h:outputText value="#{r.supplierId.supplierName}"/>
+                                            </td>
+
+                                            <td>
+                                                <h:outputText value="#{r.receiptId.receiptId}"/>
+                                            </td>
+
+                                            <td>
+                                                <h:outputText value="#{r.returnDate}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                </h:outputText>
+                                            </td>
+
+                                            <td>
+                                                <h:outputText value="#{r.reason}"/>
+                                            </td>
+
+                                            <td>
+                                                <span class="sr-status #{r.returnStatus eq 'Pending' ? 'pending' :
+                                                                         r.returnStatus eq 'Processing' ? 'processing' :
+                                                                         r.returnStatus eq 'Completed' ? 'completed' :
+                                                                         r.returnStatus eq 'Cancelled' ? 'cancelled' : 'draft'}">
+                                                    <h:outputText value="#{r.returnStatus}"/>
+                                                </span>
+                                            </td>
+
+
+                                            <!-- ACTIONS -->
+                                            <td>
+
+                                                <!-- DRAFT -->
+                                                <h:panelGroup rendered="#{r.returnStatus eq 'Draft'}"
+                                                              layout="block"
+                                                              styleClass="sr-action-group">
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn"
+                                                        title="Edit Draft"
+                                                        action="#{supplierReturnMB.loadDraftForEdit(r.returnId)}">
+
+                                                        <i class="ti ti-edit"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":supplierReturnFormContent"/>
+                                                    </h:commandLink>
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn"
+                                                        title="Confirm Draft"
+                                                        action="#{supplierReturnMB.confirmDraft(r.returnId)}"
+                                                        onclick="return confirm('Confirm this supplier return?');">
+
+                                                        <i class="ti ti-check"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn sr-delete-btn"
+                                                        title="Delete Draft"
+                                                        action="#{supplierReturnMB.deleteDraft(r.returnId)}"
+                                                        onclick="return confirm('Are you sure you want to delete this Draft?');">
+
+                                                        <i class="ti ti-trash"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                </h:panelGroup>
+
+                                                <!-- PENDING -->
+                                                <h:panelGroup rendered="#{r.returnStatus eq 'Pending'}"
+                                                              layout="block"
+                                                              styleClass="sr-action-group">
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn"
+                                                        title="Start Processing"
+                                                        action="#{supplierReturnMB.startProcessing(r.returnId)}"
+                                                        onclick="return confirm('Start processing this return?');">
+
+                                                        <i class="ti ti-player-play"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn sr-delete-btn"
+                                                        title="Cancel Return"
+                                                        action="#{supplierReturnMB.cancelReturn(r.returnId)}"
+                                                        onclick="return confirm('Cancel this supplier return?');">
+
+                                                        <i class="ti ti-x"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                </h:panelGroup>
+
+                                                <!-- PROCESSING -->
+                                                <h:panelGroup rendered="#{r.returnStatus eq 'Processing'}"
+                                                              layout="block"
+                                                              styleClass="sr-action-group">
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn"
+                                                        title="Mark as Delivering"
+                                                        action="#{supplierReturnMB.markAsDelivering(r.returnId)}"
+                                                        onclick="return confirm('Mark this return as Delivering?');">
+
+                                                        <i class="ti ti-truck-delivery"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn sr-delete-btn"
+                                                        title="Cancel Return"
+                                                        action="#{supplierReturnMB.cancelReturn(r.returnId)}"
+                                                        onclick="return confirm('Cancel this supplier return?');">
+
+                                                        <i class="ti ti-x"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                </h:panelGroup>
+
+                                                <!-- DELIVERING -->
+                                                <h:panelGroup rendered="#{r.returnStatus eq 'Delivering'}"
+                                                              layout="block"
+                                                              styleClass="sr-action-group">
+
+                                                    <h:commandLink
+                                                        styleClass="sr-action-btn"
+                                                        title="Mark as Completed"
+                                                        action="#{supplierReturnMB.markAsCompleted(r.returnId)}"
+                                                        onclick="return confirm('Confirm that the supplier has received this return?');">
+
+                                                        <i class="ti ti-check"></i>
+
+                                                        <f:ajax execute="@this"
+                                                                render=":historyForm:historyTable
+                                                                :historyForm:pagination
+                                                                :statsPanel
+                                                                :supplierReturnFormContent:globalMessages"/>
+                                                    </h:commandLink>
+
+                                                </h:panelGroup>
+
+                                                <!-- COMPLETED / CANCELLED -->
+                                                <h:outputText
+                                                    value="—"
+                                                    rendered="#{r.returnStatus eq 'Completed'
+                                                                or r.returnStatus eq 'Cancelled'}"/>
+                                            </td>
+                                        </tr>
+
+                                    </ui:repeat>
+
+                                    <h:panelGroup rendered="#{empty supplierReturnMB.filteredHistory}"
+                                                  layout="none">
+                                        <tr>
+                                            <td colspan="7" class="sr-empty-state">
+                                                <i class="ti ti-inbox"></i>
+                                                No supplier returns found.
+                                            </td>
+                                        </tr>
+                                    </h:panelGroup>
+
+                                </tbody>
+
+                            </table>
+
+                        </h:panelGroup>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <h:panelGroup id="pagination"
+                                  layout="block"
+                                  styleClass="sr-pagination">
+
+                        <span class="sr-pagination-info">
+                            Showing
+                            <strong>
+                                <h:outputText value="#{supplierReturnMB.firstRecord}"/>
+                                -
+                                <h:outputText value=" #{supplierReturnMB.lastRecord}"/>
+                            </strong>
+                            of
+                            <strong>
+                                <h:outputText value="#{supplierReturnMB.filteredHistory.size()}"/>
+                            </strong>
+                            returns
+                        </span>
+
+                        <div class="sr-pagination-controls">
+
+                            <h:commandButton value="Previous"
+                                             action="#{supplierReturnMB.previousPage}"
+                                             disabled="#{supplierReturnMB.page le 1}"
+                                             styleClass="sr-page-btn">
+                                <f:ajax execute="@this"
+                                        render="historyTable pagination"/>
+                            </h:commandButton>
+
+                            <span class="sr-page-current">
+                                <h:outputText value="#{supplierReturnMB.page}"/>
+                                /
+                                <h:outputText value="#{supplierReturnMB.totalPages}"/>
+                            </span>
+
+                            <h:commandButton value="Next"
+                                             action="#{supplierReturnMB.nextPage}"
+                                             disabled="#{supplierReturnMB.page ge supplierReturnMB.totalPages}"
+                                             styleClass="sr-page-btn">
+                                <f:ajax execute="@this"
+                                        render="historyTable pagination"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </h:panelGroup>
+
+                </h:form>
+
+            </div>
+
+        </div>
+
+    </ui:define>
+
+</ui:composition>

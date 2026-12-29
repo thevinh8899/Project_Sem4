@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    TECHZONE STORE — Mantine UI v7 Inspired Admin Design System
    Clean Blue (#228BE6 / #1971C2) & Pure White (#FFFFFF) — Human-crafted ERP UX
    Zero AI clichés (no neon, no purple gradients, no glassmorphism)
@@ -2038,7 +2038,11 @@ body.adm-body {
 .adm-nav-left i {
     font-size: 18px;
     width: 20px;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
 }
 
 .adm-nav-chevron {
@@ -2089,12 +2093,17 @@ body.adm-body {
     align-items: center;
     justify-content: center;
     gap: 7px;
-    height: 34px;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
     border-radius: 8px;
     background: var(--m-white);
     color: var(--m-blue-8);
     font-size: 12.5px;
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .adm-store-btn:hover {
@@ -2145,14 +2154,55 @@ body.adm-body {
 .adm-shell.sidebar-collapsed .adm-nav-left span,
 .adm-shell.sidebar-collapsed .adm-nav-chevron,
 .adm-shell.sidebar-collapsed .adm-store-promo,
+.adm-shell.sidebar-collapsed .adm-store-btn span,
 .adm-shell.sidebar-collapsed .adm-logout-btn span {
     display: none;
 }
-.adm-shell.sidebar-collapsed .adm-nav-item {
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom {
+    padding: 12px 10px;
+    align-items: center;
+}
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom .adm-store-btn,
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom .adm-logout-btn {
+    width: 44px;
+    height: 42px !important;
+    padding: 0;
+    gap: 0;
+    margin: 0 auto;
+    border-radius: 10px;
+}
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom .adm-store-btn i,
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom .adm-logout-btn i {
+    font-size: 19px;
+    margin: 0;
+}
+.adm-shell.sidebar-collapsed .adm-sidebar-bottom form {
+    width: 100%;
+    display: flex;
     justify-content: center;
-    padding: 12px;
-    border-radius: 8px;
-    margin: 0 8px;
+}
+.adm-shell.sidebar-collapsed .adm-nav {
+    padding: 14px 0 10px 0;
+    align-items: center;
+    gap: 6px;
+}
+.adm-shell.sidebar-collapsed .adm-nav-item {
+    width: 44px;
+    height: 42px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    margin: 0;
+}
+.adm-shell.sidebar-collapsed .adm-nav-left {
+    gap: 0;
+    justify-content: center;
+    width: 100%;
+}
+.adm-shell.sidebar-collapsed .adm-nav-left i {
+    font-size: 19px;
+    width: auto;
+    line-height: 1;
 }
 
 /* Reference Dashboard Title Bar */
@@ -2607,4 +2657,25 @@ body.adm-body {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+.banner-slide-img {
+    display: none;
+}
+
+.banner-slide-img.is-active {
+    display: block;
+}
+
+.adm-stock-val {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.adm-stock-val.in-stock {
+    color: #2B8A3E;
+}
+
+.adm-stock-val.out-stock {
+    color: #C92A2A;
 }

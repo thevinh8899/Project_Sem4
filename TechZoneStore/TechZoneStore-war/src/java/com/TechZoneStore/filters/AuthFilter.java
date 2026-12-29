@@ -14,7 +14,7 @@ import java.io.IOException;
  * Bảo vệ khu vực nội bộ (/faces/admin/* và /admin/*) theo phân quyền RBAC từ Accounts -> Role.
  * Tự động kiểm tra trạng thái active từ CSDL để thu hồi phiên đăng nhập ngay khi tài khoản bị khóa.
  */
-@WebFilter(urlPatterns = {"/faces/admin/*", "/admin/*"})
+@WebFilter(urlPatterns = {"/faces/admin/*", "/admin/*", "/faces/warehouse/*", "/warehouse/*"})
 public class AuthFilter implements Filter {
 
     @EJB
@@ -64,7 +64,13 @@ public class AuthFilter implements Filter {
 
         String uri = req.getRequestURI().toLowerCase();
         if (!isAuthorized(isAdmin, isSales, isWarehouse, uri)) {
-            resp.sendRedirect(req.getContextPath() + "/faces/admin/index.xhtml?denied=1");
+            if (isWarehouse) {
+                resp.sendRedirect(req.getContextPath() + "/faces/warehouse/index.xhtml");
+            } else if (isSales) {
+                resp.sendRedirect(req.getContextPath() + "/store/index.jsp");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/faces/login.xhtml?denied=1");
+            }
             return;
         }
 
@@ -73,21 +79,18 @@ public class AuthFilter implements Filter {
 
     private boolean isAuthorized(boolean isAdmin, boolean isSales, boolean isWarehouse, String uri) {
         if (isAdmin) return true;
-        if (uri.endsWith("/admin/index.xhtml") || uri.endsWith("/admin/") || uri.endsWith("/admin")) {
-            return true;
+        if (uri.contains("/warehouse/")) {
+            return isWarehouse;
         }
-        if (isSales && (uri.contains("/admin/orders.xhtml")
-                || uri.contains("/admin/order-detail.xhtml")
-                || uri.contains("/admin/counter-order.xhtml")
-                || uri.contains("/admin/warranty.xhtml")
-                || uri.contains("/admin/feedbacks.xhtml"))) {
-            return true;
-        }
-        if (isWarehouse && (uri.contains("/admin/stock-in.xhtml")
-                || uri.contains("/admin/stock-out.xhtml")
-                || uri.contains("/admin/stocktake.xhtml")
-                || uri.contains("/admin/products.xhtml"))) {
-            return true;
+        if (uri.contains("/admin/")) {
+            if (isSales && (uri.contains("/admin/orders.xhtml")
+                    || uri.contains("/admin/order-detail.xhtml")
+                    || uri.contains("/admin/counter-order.xhtml")
+                    || uri.contains("/admin/warranty.xhtml")
+                    || uri.contains("/admin/feedbacks.xhtml"))) {
+                return true;
+            }
+            return false;
         }
         return false;
     }

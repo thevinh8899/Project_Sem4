@@ -46,10 +46,10 @@ public class DashboardMB implements Serializable {
 
     public String getPeriodLabel() {
         switch (period) {
-            case "day": return "7 ngày gần nhất";
-            case "quarter": return "4 quý trong năm";
-            case "year": return "Theo năm";
-            default: return "Tháng này";
+            case "day": return "Last 7 Days";
+            case "quarter": return "4 Quarters";
+            case "year": return "Yearly";
+            default: return "This Month";
         }
     }
 
@@ -58,7 +58,7 @@ public class DashboardMB implements Serializable {
         int month = cal.get(Calendar.MONTH) + 1;
         int year = cal.get(Calendar.YEAR);
         int lastDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
-        return String.format("Tháng này (01/%02d/%d - %02d/%02d/%d)", month, year, lastDay, month, year);
+        return String.format("This Month (01/%02d/%d - %02d/%02d/%d)", month, year, lastDay, month, year);
     }
 
     // ==================== KPI CARDS ====================
@@ -76,12 +76,12 @@ public class DashboardMB implements Serializable {
     public String getCompactRevenueLabel() {
         long v = getTotalRevenue().longValue();
         if (v >= 1_000_000_000L) {
-            return String.format("%.2f Tỷ đ", v / 1_000_000_000.0);
+            return String.format("%.2fB VND", v / 1_000_000_000.0);
         }
         if (v >= 1_000_000L) {
-            return String.format("%.1f Tr đ", v / 1_000_000.0);
+            return String.format("%.1fM VND", v / 1_000_000.0);
         }
-        return String.format("%,d đ", v);
+        return String.format("%,d VND", v);
     }
 
     public BigDecimal getTotalImportCost() {
@@ -191,13 +191,13 @@ public class DashboardMB implements Serializable {
     }
 
     public String getOrderStatusVi(String status) {
-        if (status == null) return "Chờ xử lý";
+        if (status == null) return "Pending";
         String s = status.toLowerCase();
-        if (s.contains("cancel") || s.contains("hủy")) return "Đã hủy";
-        if (s.contains("complete") || s.contains("deliver") || s.contains("hoàn thành")) return "Đã giao";
-        if (s.contains("confirm")) return "Đã xác nhận";
-        if (s.contains("ship") || s.contains("process")) return "Đang xử lý";
-        if (s.contains("pend")) return "Chờ xác nhận";
+        if (s.contains("cancel") || s.contains("hủy")) return "Cancelled";
+        if (s.contains("complete") || s.contains("deliver") || s.contains("hoàn thành")) return "Completed";
+        if (s.contains("confirm")) return "Confirmed";
+        if (s.contains("ship") || s.contains("process") || s.contains("dispatch")) return "Processing";
+        if (s.contains("pend")) return "Pending";
         return status;
     }
 
@@ -291,13 +291,13 @@ public class DashboardMB implements Serializable {
             if (d.getOrderId() != null && isCancelled(d.getOrderId())) continue;
             if (d.getProductId() == null) continue;
             String brand = d.getProductId().getBrandName();
-            if (brand == null || brand.isBlank()) brand = "Khác";
+            if (brand == null || brand.isBlank()) brand = "Other";
             BigDecimal line = d.getPrice() != null ? d.getPrice().multiply(BigDecimal.valueOf(d.getQuantity())) : BigDecimal.ZERO;
             brandRev.merge(brand.trim(), line, BigDecimal::add);
         }
         if (brandRev.isEmpty()) {
             for (Products p : productsFacade.findAll()) {
-                String brand = (p.getBrandName() != null && !p.getBrandName().isBlank()) ? p.getBrandName().trim() : "Khác";
+                String brand = (p.getBrandName() != null && !p.getBrandName().isBlank()) ? p.getBrandName().trim() : "Other";
                 brandRev.merge(brand, p.getSellingPrice() != null ? p.getSellingPrice() : BigDecimal.ONE, BigDecimal::add);
             }
         }
@@ -326,7 +326,7 @@ public class DashboardMB implements Serializable {
             Map<String, Object> row = new HashMap<>();
             row.put("employeeId", emp.getEmployeeId());
             row.put("fullName", emp.getEmployeeFullName());
-            row.put("position", emp.getPosition() != null ? emp.getPosition() : "Nhân viên");
+            row.put("position", emp.getPosition() != null ? emp.getPosition() : "Staff");
             row.put("totalOrders", totalCount);
             row.put("successOrders", successCount);
             row.put("revenue", revenue);
@@ -438,7 +438,7 @@ public class DashboardMB implements Serializable {
                 Calendar c = (Calendar) cal.clone();
                 c.add(Calendar.MONTH, -i);
                 String k = keyFmt.format(c.getTime());
-                labels.add("T" + k);
+                labels.add("M" + k);
                 revBuckets.put(k, 0L);
                 costBuckets.put(k, 0L);
             }
@@ -496,14 +496,14 @@ public class DashboardMB implements Serializable {
             }
         }
         if (otherSum > 0) {
-            labels.add("Khác");
+            labels.add("Other");
             data.add(otherSum);
         }
         return "{\"labels\":[" + toJsonStrings(labels) + "],\"data\":[" + toJsonNumbers(data) + "]}";
     }
 
     public String getOrderStatusChartJson() {
-        return "{\"labels\":[\"Thành công\",\"Đang xử lý\",\"Đã hủy\"],\"data\":["
+        return "{\"labels\":[\"Completed\",\"Processing\",\"Cancelled\"],\"data\":["
                 + getSuccessOrderCount() + ","
                 + getProcessingOrderCount() + ","
                 + getCancelledOrderCount() + "]}";

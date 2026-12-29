@@ -152,12 +152,12 @@ public class AdminUserMB implements Serializable {
 
     public void saveStaffAccount() {
         if (username == null || username.isBlank() || fullName == null || fullName.isBlank()) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng nhập đầy đủ họ tên và tên đăng nhập.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please enter both full name and username.");
             return;
         }
         Role role = selectedRoleId != null ? roleFacade.find(selectedRoleId) : null;
         if (role == null) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn vai trò RBAC.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please select an RBAC role.");
             return;
         }
 
@@ -165,7 +165,7 @@ public class AdminUserMB implements Serializable {
         for (Accounts existing : accountsFacade.findAll()) {
             if (editAccountId != null && editAccountId.equals(existing.getAccountId())) continue;
             if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(cleanUser)) {
-                addMsg(FacesMessage.SEVERITY_ERROR, "Tên đăng nhập '" + cleanUser + "' đã tồn tại trên hệ thống.");
+                addMsg(FacesMessage.SEVERITY_ERROR, "Username '" + cleanUser + "' already exists.");
                 return;
             }
         }
@@ -173,7 +173,7 @@ public class AdminUserMB implements Serializable {
         try {
             if (editAccountId == null || editAccountId.isBlank()) {
                 if (rawPassword == null || rawPassword.length() < 6) {
-                    addMsg(FacesMessage.SEVERITY_ERROR, "Mật khẩu tạo mới phải tối thiểu 6 ký tự.");
+                    addMsg(FacesMessage.SEVERITY_ERROR, "Password must be at least 6 characters long.");
                     return;
                 }
                 String suffix = String.format("%06d", System.currentTimeMillis() % 1000000L);
@@ -194,7 +194,7 @@ public class AdminUserMB implements Serializable {
                 acc.setEmployeeId(emp);
                 acc.setRoleId(role);
                 accountsFacade.create(acc);
-                addMsg(FacesMessage.SEVERITY_INFO, "Đã cấp tài khoản mới '" + acc.getUsername() + "' với vai trò " + role.getRoleName() + ".");
+                addMsg(FacesMessage.SEVERITY_INFO, "Created new account '" + acc.getUsername() + "' with role " + role.getRoleName() + ".");
             } else {
                 Accounts acc = accountsFacade.find(editAccountId);
                 if (acc != null) {
@@ -202,7 +202,7 @@ public class AdminUserMB implements Serializable {
                     acc.setRoleId(role);
                     if (rawPassword != null && !rawPassword.isBlank()) {
                         if (rawPassword.length() < 6) {
-                            addMsg(FacesMessage.SEVERITY_ERROR, "Mật khẩu mới phải tối thiểu 6 ký tự.");
+                            addMsg(FacesMessage.SEVERITY_ERROR, "New password must be at least 6 characters long.");
                             return;
                         }
                         acc.setPassword(AuthMB.sha256(rawPassword));
@@ -217,12 +217,12 @@ public class AdminUserMB implements Serializable {
                         employeesFacade.edit(emp);
                     }
                     accountsFacade.edit(acc);
-                    addMsg(FacesMessage.SEVERITY_INFO, "Đã cập nhật tài khoản & vai trò cho '" + acc.getUsername() + "'.");
+                    addMsg(FacesMessage.SEVERITY_INFO, "Updated account and role for '" + acc.getUsername() + "'.");
                 }
             }
             resetForm();
         } catch (Exception e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi lưu tài khoản: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to save account: " + e.getMessage());
         }
     }
 
@@ -239,25 +239,25 @@ public class AdminUserMB implements Serializable {
             this.position = a.getEmployeeId().getPosition();
         } else if (a.getAdminId() != null) {
             this.address = a.getAdminId().getAdminAddress();
-            this.position = "Quản trị viên hệ thống";
+            this.position = "System Administrator";
         } else if (a.getCustomerId() != null) {
             this.address = a.getCustomerId().getCustomerAddress();
-            this.position = "Khách hàng";
+            this.position = "Customer";
         }
     }
 
     public void toggleActive(Accounts a) {
         if (authMB.getCurrentAccount() != null && authMB.getCurrentAccount().getAccountId().equals(a.getAccountId())) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Không thể tự vô hiệu hóa tài khoản đang đăng nhập.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "You cannot disable the currently signed-in account.");
             return;
         }
         a.setActive(!a.getActive());
         accountsFacade.edit(a);
         if (!a.getActive()) {
-            addMsg(FacesMessage.SEVERITY_WARN, "Đã chuyển tài khoản '" + a.getUsername()
-                    + "' sang trạng thái Vô hiệu hóa và thu hồi phiên đăng nhập.");
+            addMsg(FacesMessage.SEVERITY_WARN, "Disabled account '" + a.getUsername()
+                    + "' and revoked its active session.");
         } else {
-            addMsg(FacesMessage.SEVERITY_INFO, "Đã mở khóa hoạt động cho tài khoản '" + a.getUsername() + "'.");
+            addMsg(FacesMessage.SEVERITY_INFO, "Reactivated account '" + a.getUsername() + "'.");
         }
     }
 
@@ -277,36 +277,36 @@ public class AdminUserMB implements Serializable {
         boolean isWarehouseRole = rName.contains("warehouse") || rName.contains("kho");
 
         permissionMatrix = new ArrayList<>();
-        permissionMatrix.add(new PermissionRow("CATEGORIES", "Quản lý danh mục & thương hiệu",
+        permissionMatrix.add(new PermissionRow("CATEGORIES", "Category & Brand Management",
                 isAdminRole || isSalesRole || isWarehouseRole, isAdminRole, isAdminRole, isAdminRole, isAdminRole));
-        permissionMatrix.add(new PermissionRow("PRODUCTS", "Quản lý sản phẩm & cấu hình giá",
+        permissionMatrix.add(new PermissionRow("PRODUCTS", "Product & Pricing Management",
                 isAdminRole || isSalesRole || isWarehouseRole, isAdminRole, isAdminRole, isAdminRole, isAdminRole));
-        permissionMatrix.add(new PermissionRow("PROMOTIONS", "Quản lý khuyến mãi / Voucher",
+        permissionMatrix.add(new PermissionRow("PROMOTIONS", "Promotions & Vouchers",
                 isAdminRole || isSalesRole, isAdminRole, isAdminRole, isAdminRole, isAdminRole));
-        permissionMatrix.add(new PermissionRow("ORDERS", "Quản lý đơn hàng & bán tại quầy",
+        permissionMatrix.add(new PermissionRow("ORDERS", "Order Management & Counter Sales",
                 isAdminRole || isSalesRole, isAdminRole || isSalesRole, isAdminRole || isSalesRole, isAdminRole, isAdminRole || isSalesRole));
-        permissionMatrix.add(new PermissionRow("INVENTORY", "Quản lý kho, IMEI & kiểm kê",
+        permissionMatrix.add(new PermissionRow("INVENTORY", "Warehouse, IMEI & Stocktaking",
                 isAdminRole || isWarehouseRole, isAdminRole || isWarehouseRole, isAdminRole || isWarehouseRole, isAdminRole, isAdminRole || isWarehouseRole));
-        permissionMatrix.add(new PermissionRow("WARRANTY", "Tiếp nhận & xử lý bảo hành IMEI",
+        permissionMatrix.add(new PermissionRow("WARRANTY", "IMEI Warranty & Returns",
                 isAdminRole || isSalesRole, isAdminRole || isSalesRole, isAdminRole || isSalesRole, isAdminRole, isAdminRole || isSalesRole));
-        permissionMatrix.add(new PermissionRow("ACCOUNTS", "Quản lý tài khoản & phân quyền RBAC",
+        permissionMatrix.add(new PermissionRow("ACCOUNTS", "Accounts & RBAC Permissions",
                 isAdminRole, isAdminRole, isAdminRole, isAdminRole, isAdminRole));
-        permissionMatrix.add(new PermissionRow("REPORTS", "Thống kê doanh thu & báo cáo vận hành",
+        permissionMatrix.add(new PermissionRow("REPORTS", "Revenue & Operational Analytics",
                 isAdminRole, false, false, false, isAdminRole));
     }
 
     public void saveRolePermissions() {
         Role role = selectedPermissionRoleId != null ? roleFacade.find(selectedPermissionRoleId) : null;
         if (role == null) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Vui lòng chọn vai trò cần lưu phân quyền.");
+            addMsg(FacesMessage.SEVERITY_ERROR, "Please select a role to save permissions.");
             return;
         }
         long granted = permissionMatrix.stream()
                 .mapToLong(r -> (r.isCanView() ? 1 : 0) + (r.isCanCreate() ? 1 : 0)
                         + (r.isCanEdit() ? 1 : 0) + (r.isCanDelete() ? 1 : 0) + (r.isCanApprove() ? 1 : 0))
                 .sum();
-        addMsg(FacesMessage.SEVERITY_INFO, "Đã lưu cấu hình phân quyền RBAC cho vai trò '"
-                + role.getRoleName() + "' (" + granted + " quyền thao tác được kích hoạt).");
+        addMsg(FacesMessage.SEVERITY_INFO, "Saved RBAC permissions for role '"
+                + role.getRoleName() + "' (" + granted + " permissions enabled).");
     }
 
     private void addMsg(FacesMessage.Severity sev, String text) {

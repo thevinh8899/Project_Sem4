@@ -48,6 +48,17 @@ function guardBrokenImages(root) {
     });
 }
 
+function applyDynamicDataStyles(root) {
+    const scope = root || document;
+    scope.querySelectorAll('[data-width]').forEach(function (el) {
+        const val = parseFloat(el.dataset.width);
+        if (!isNaN(val)) el.style.width = val + '%';
+    });
+    scope.querySelectorAll('[data-bg]').forEach(function (el) {
+        if (el.dataset.bg) el.style.background = el.dataset.bg;
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const shell = document.getElementById('appShell');
     if (shell && window.innerWidth > 992 && localStorage.getItem('tz_sidebar_collapsed') === '1') {
@@ -55,6 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     guardBrokenImages(document);
+    applyDynamicDataStyles(document);
     initDashboardCharts();
     initSmoothAdminNavigation();
 });
@@ -191,6 +203,7 @@ async function admNavigate(url, pushHistory) {
         if (dd) dd.classList.remove('open');
 
         guardBrokenImages(mainEl);
+        applyDynamicDataStyles(mainEl);
         initDashboardCharts();
 
         // Smooth enter animation & scroll position
@@ -282,7 +295,7 @@ function initDashboardCharts() {
                     datasets: [
                         {
                             type: 'bar',
-                            label: 'Doanh thu (triệu VNĐ)',
+                            label: 'Revenue (M VND)',
                             data: payload.revenue || [],
                             backgroundColor: '#228BE6',
                             hoverBackgroundColor: '#1C7ED6',
@@ -291,7 +304,7 @@ function initDashboardCharts() {
                         },
                         {
                             type: 'bar',
-                            label: 'Chi phí nhập (triệu VNĐ)',
+                            label: 'Import Cost (M VND)',
                             data: payload.cost || [],
                             backgroundColor: '#A5D8FF',
                             hoverBackgroundColor: '#74C0FC',
@@ -300,7 +313,7 @@ function initDashboardCharts() {
                         },
                         {
                             type: 'line',
-                            label: 'Lợi nhuận gộp (triệu VNĐ)',
+                            label: 'Gross Profit (M VND)',
                             data: payload.profit || [],
                             borderColor: '#1864AB',
                             backgroundColor: 'rgba(24, 100, 171, 0.08)',
@@ -339,7 +352,7 @@ function initDashboardCharts() {
                             grid: { color: '#EDF2F7' },
                             ticks: {
                                 padding: 8,
-                                callback: function (val) { return val + ' tr'; }
+                                callback: function (val) { return val + 'M'; }
                             }
                         }
                     }
@@ -359,7 +372,7 @@ function initDashboardCharts() {
             brandChartInstance = new Chart(brandEl.getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: payload.labels && payload.labels.length ? payload.labels : ['Chưa có dữ liệu'],
+                    labels: payload.labels && payload.labels.length ? payload.labels : ['No data'],
                     datasets: [{
                         data: payload.data && payload.data.length ? payload.data : [1],
                         backgroundColor: ['#228BE6', '#FAB005', '#40C057', '#7950F2', '#15AABF', '#ADB5BD'],
@@ -393,7 +406,7 @@ function initDashboardCharts() {
             orderChartInstance = new Chart(orderEl.getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: payload.labels || ['Thành công', 'Đang xử lý', 'Đã hủy'],
+                    labels: payload.labels || ['Completed', 'Processing', 'Cancelled'],
                     datasets: [{
                         data: sum > 0 ? vals : [1, 0, 0],
                         backgroundColor: sum > 0 ? ['#228BE6', '#74C0FC', '#FA5252'] : ['#E9ECEF', '#E9ECEF', '#E9ECEF'],

@@ -205,14 +205,14 @@ public class AdminBannerMB implements Serializable {
                     item.setUpdatedAt(nowStr());
                     saveMetaListStatic(list);
                     addMsg(FacesMessage.SEVERITY_INFO, item.isActive()
-                            ? "Đã bật hiển thị " + item.getLabel()
-                            : "Đã ẩn " + item.getLabel());
+                            ? "Shown " + item.getLabel() + " on storefront."
+                            : "Hidden " + item.getLabel() + " from storefront.");
                     break;
                 }
             }
             loadBanners();
         } catch (IOException e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi cập nhật trạng thái banner: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to update banner visibility: " + e.getMessage());
         }
     }
 
@@ -223,9 +223,9 @@ public class AdminBannerMB implements Serializable {
             list.removeIf(b -> bannerId.equals(b.getId()));
             saveMetaListStatic(list);
             loadBanners();
-            addMsg(FacesMessage.SEVERITY_INFO, "Đã xóa banner thành công.");
+            addMsg(FacesMessage.SEVERITY_INFO, "Deleted banner successfully.");
         } catch (IOException e) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Lỗi xóa banner: " + e.getMessage());
+            addMsg(FacesMessage.SEVERITY_ERROR, "Failed to delete banner: " + e.getMessage());
         }
     }
 

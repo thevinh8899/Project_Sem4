@@ -1,0 +1,128 @@
+
+/* ================================
+   WAREHOUSE PROFILE
+================================ */
+
+.profile-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 0 25px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--mantine-color-gray-3, #e9ecef);
+}
+
+.profile-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #e7f1ff;
+    color: #228be6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+}
+
+.profile-avatar-section h3 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #212529;
+}
+
+.profile-avatar-section span {
+    font-size: 14px;
+    color: #868e96;
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 24px;
+}
+
+.profile-form-grid .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-form-grid .form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.profile-form-grid .form-control {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14px;
+    color: #343a40;
+    background: #fff;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-form-grid .form-control:focus {
+    border-color: #228be6;
+    box-shadow: 0 0 0 3px rgba(34, 139, 230, 0.12);
+}
+
+.profile-form-grid .form-control[readonly] {
+    background: #f8f9fa;
+    color: #868e96;
+    cursor: not-allowed;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+}
+
+.profile-actions .btn {
+    min-width: 140px;
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 6px;
+    background: #228be6;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.profile-actions .btn:hover {
+    background: #1c7ed6;
+}
+
+.text-danger {
+    color: #fa5252;
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .profile-avatar {
+        width: 62px;
+        height: 62px;
+        font-size: 30px;
+    }
+
+    .profile-avatar-section h3 {
+        font-size: 17px;
+    }
+}

@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition
+    template="/templates/warehouse-template.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">
+        Goods Receipt History
+    </ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet
+            name="warehouse/goods-receipt-history.css"
+            library="css"/>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <!-- INITIALIZE MB -->
+        <f:event
+            type="preRenderView"
+            listener="#{goodsReceiptHistoryMB.init}"/>
+
+        <h:form id="historyForm">
+
+            <div class="grh-page">
+
+                <!-- PAGE HEADER -->
+                <div class="adm-page-header grh-page-header">
+                    <div>
+                        <h1>Goods Receipt History</h1>
+                        <p>View and track all previously recorded goods receipts.</p>
+                    </div>
+
+                    <h:link
+                        outcome="/warehouse/goods-receipt.xhtml"
+                        styleClass="grh-create-btn">
+
+                        <i class="ti ti-plus"></i>
+                        New Goods Receipt
+
+                    </h:link>
+                </div>
+
+                <!-- SUMMARY -->
+                <div class="grh-summary-grid">
+
+                    <div class="grh-summary-card">
+
+                        <div class="grh-summary-icon blue">
+                            <i class="ti ti-file-invoice"></i>
+                        </div>
+
+                        <div>
+                            <span>Total Receipts</span>
+
+                            <strong>
+                                <h:outputText
+                                    value="#{goodsReceiptHistoryMB.totalReceipts}"/>
+                            </strong>
+
+                            <small>All recorded receipts</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FILTER -->
+                <div class="adm-card grh-filter-card">
+
+                    <div class="adm-card-header">
+                        <h3>Search &amp; Filter</h3>
+                    </div>
+
+                    <div class="adm-card-body">
+
+                        <div class="grh-filter-grid">
+
+                            <!-- SEARCH -->
+                            <div class="grh-filter-group grh-search-group">
+
+                                <label for="keyword">Search</label>
+
+                                <div class="grh-search-input">
+
+                                    <i class="ti ti-search"></i>
+
+                                    <h:inputText
+                                        id="keyword"
+                                        value="#{goodsReceiptHistoryMB.keyword}"
+                                        styleClass="form-control"
+                                        pt:placeholder="Receipt ID, delivery note, supplier..."/>
+
+                                </div>
+
+                            </div>
+
+                            <!-- INSPECTION STATUS -->
+                            <div class="grh-filter-group">
+
+                                <label for="inspectionFilter">Inspection</label>
+
+                                <h:selectOneMenu
+                                    id="inspectionFilter"
+                                    value="#{goodsReceiptHistoryMB.inspectionFilter}"
+                                    styleClass="form-control">
+
+                                    <f:selectItem
+                                        itemLabel="All Inspections"
+                                        itemValue="ALL"/>
+
+                                    <f:selectItem
+                                        itemLabel="Completed"
+                                        itemValue="COMPLETED"/>
+
+                                    <f:selectItem
+                                        itemLabel="Has Issues"
+                                        itemValue="ISSUE"/>
+
+                                </h:selectOneMenu>
+
+                            </div>
+
+                            <!-- FROM DATE -->
+                            <div class="grh-filter-group">
+
+                                <label for="dateFrom">From Date</label>
+
+                                <h:inputText
+                                    id="dateFrom"
+                                    value="#{goodsReceiptHistoryMB.fromDate}"
+                                    styleClass="form-control"
+                                    pt:type="date">
+
+                                    <f:convertDateTime
+                                        pattern="yyyy-MM-dd"
+                                        timeZone="Asia/Ho_Chi_Minh"/>
+
+                                </h:inputText>
+
+                            </div>
+
+                            <!-- TO DATE -->
+                            <div class="grh-filter-group">
+
+                                <label for="dateTo">To Date</label>
+
+                                <h:inputText
+                                    id="dateTo"
+                                    value="#{goodsReceiptHistoryMB.toDate}"
+                                    styleClass="form-control"
+                                    pt:type="date">
+
+                                    <f:convertDateTime
+                                        pattern="yyyy-MM-dd"
+                                        timeZone="Asia/Ho_Chi_Minh"/>
+
+                                </h:inputText>
+
+                            </div>
+
+                            <!-- ACTIONS -->
+                            <div class="grh-filter-actions">
+
+                                <h:commandButton
+                                    value="Search"
+                                    action="#{goodsReceiptHistoryMB.applyFilters}"
+                                    styleClass="grh-search-btn"/>
+
+                                <h:commandButton
+                                    value="Reset"
+                                    action="#{goodsReceiptHistoryMB.resetFilters}"
+                                    styleClass="grh-reset-btn"/>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- RECEIPT TABLE -->
+                <div class="adm-card grh-table-card">
+
+                    <!-- TABLE HEADER -->
+                    <div class="adm-card-header grh-table-header">
+
+                        <div>
+                            <h3>Receipt Records</h3>
+
+                            <p>
+                                Showing
+
+                                <h:outputText
+                                    value="#{goodsReceiptHistoryMB.firstRecord}"/>
+
+                                -
+
+                                <h:outputText
+                                    value=" #{goodsReceiptHistoryMB.lastRecord}"/>
+
+                                of
+
+                                <h:outputText
+                                    value=" #{goodsReceiptHistoryMB.filteredReceipts.size()}"/>
+
+                                receipt records
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE BODY -->
+                    <div class="adm-card-body grh-table-body">
+
+                        <div class="grh-table-wrap">
+
+                            <table class="grh-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Receipt ID</th>
+                                        <th>Receipt Date</th>
+                                        <th>Supplier</th>
+                                        <th>Delivery Note</th>
+                                        <th>Products</th>
+                                        <th>Total Qty</th>
+                                        <th>Inspection</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <ui:repeat
+                                        value="#{goodsReceiptHistoryMB.pagedReceipts}"
+                                        var="receipt">
+
+                                        <tr>
+
+                                            <!-- RECEIPT ID -->
+                                            <td>
+                                                <strong class="grh-receipt-id">
+                                                    <h:outputText
+                                                        value="#{receipt.receiptId}"/>
+                                                </strong>
+                                            </td>
+
+                                            <!-- DATE -->
+                                            <td>
+                                                <h:outputText
+                                                    value="#{goodsReceiptHistoryMB.formatDate(receipt.receiptDate)}"/>
+                                            </td>
+
+                                            <!-- SUPPLIER -->
+                                            <td>
+
+                                                <h:outputText
+                                                    value="#{receipt.supplierId.supplierName}"
+                                                    rendered="#{not empty receipt.supplierId}"/>
+
+                                                <h:outputText
+                                                    value="-"
+                                                    rendered="#{empty receipt.supplierId}"/>
+
+                                            </td>
+
+                                            <!-- DELIVERY NOTE -->
+                                            <td>
+
+                                                <h:outputText
+                                                    value="#{receipt.supplierDeliveryNote}"
+                                                    rendered="#{not empty receipt.supplierDeliveryNote}"/>
+
+                                                <h:outputText
+                                                    value="-"
+                                                    rendered="#{empty receipt.supplierDeliveryNote}"/>
+
+                                            </td>
+
+                                            <!-- PRODUCT COUNT -->
+                                            <td>
+                                                <h:outputText
+                                                    value="#{goodsReceiptHistoryMB.getProductCount(receipt)}"/>
+                                            </td>
+
+                                            <!-- TOTAL QUANTITY -->
+                                            <td>
+                                                <h:outputText
+                                                    value="#{goodsReceiptHistoryMB.getTotalQuantity(receipt)}"/>
+                                            </td>
+
+                                            <!-- INSPECTION -->
+                                            <td>
+
+                                                <span class="grh-inspection #{goodsReceiptHistoryMB.getInspectionStatus(receipt) eq 'COMPLETED' ? 'complete' : (goodsReceiptHistoryMB.getInspectionStatus(receipt) eq 'ISSUE' ? 'issue' : 'pending')}">
+
+                                                    <h:outputText
+                                                        value="#{goodsReceiptHistoryMB.getAcceptedQuantity(receipt)}"/>
+
+                                                    /
+
+                                                    <h:outputText
+                                                        value="#{goodsReceiptHistoryMB.getTotalQuantity(receipt)}"/>
+
+                                                </span>
+
+                                            </td>
+
+                                            <!-- RECEIPT STATUS -->
+                                            <td>
+
+                                                <span class="grh-status completed">
+                                                    <h:outputText value="Confirmed"/>
+                                                </span>
+
+                                            </td>
+
+                                        </tr>
+
+                                    </ui:repeat>
+
+                                </tbody>
+
+                            </table>
+
+                            <!-- EMPTY DATA -->
+                            <h:panelGroup
+                                layout="block"
+                                rendered="#{empty goodsReceiptHistoryMB.filteredReceipts}"
+                                styleClass="grh-empty-state">
+
+                                <i class="ti ti-inbox"></i>
+
+                                <p>No goods receipt records found.</p>
+
+                            </h:panelGroup>
+
+                        </div>
+
+                        <!-- PAGINATION -->
+                        <div class="grh-pagination">
+
+                            <span>
+                                Showing
+
+                                <h:outputText
+                                    value="#{goodsReceiptHistoryMB.firstRecord}"/>
+
+                                -
+
+                                <h:outputText
+                                    value=" #{goodsReceiptHistoryMB.lastRecord}"/>
+
+                                of
+
+                                <h:outputText
+                                    value=" #{goodsReceiptHistoryMB.filteredReceipts.size()}"/>
+
+                                records
+                            </span>
+
+                            <div class="grh-pagination-controls">
+
+                                <!-- PREVIOUS -->
+                                <h:commandButton
+                                    value="‹"
+                                    action="#{goodsReceiptHistoryMB.previousPage}"
+                                    disabled="#{goodsReceiptHistoryMB.firstPage}"
+                                    title="Previous page"/>
+
+                                <!-- CURRENT PAGE -->
+                                <span class="active">
+                                    <h:outputText
+                                        value="#{goodsReceiptHistoryMB.currentPage}"/>
+                                </span>
+
+                                <span>
+                                    /
+                                    <h:outputText
+                                        value=" #{goodsReceiptHistoryMB.totalPages}"/>
+                                </span>
+
+                                <!-- NEXT -->
+                                <h:commandButton
+                                    value="›"
+                                    action="#{goodsReceiptHistoryMB.nextPage}"
+                                    disabled="#{goodsReceiptHistoryMB.lastPage}"
+                                    title="Next page"/>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>
