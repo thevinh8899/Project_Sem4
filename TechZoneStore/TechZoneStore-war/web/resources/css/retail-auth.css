@@ -1,0 +1,34 @@
+/* Authentication pages only. JSF form actions and validation remain unchanged. */
+.tz-login-bg{background:#f3f6f9;font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;padding:28px 18px}
+.tz-login-card{max-width:1000px;border-radius:16px;box-shadow:0 16px 45px #102f5218;border:1px solid #e0e7ef;min-height:535px}
+.tz-corner-curve,.tz-bottom-cutout{display:none}
+.tz-login-left{width:39%;background:radial-gradient(ellipse at 100% 90%,#17678b,transparent 65%),linear-gradient(145deg,#102f52,#113b65);border-radius:0;padding:42px 30px}
+.tz-logo-circle{border-radius:15px;width:90px;height:90px;padding:10px;box-shadow:none}
+.tz-brand-caption{color:#e0edf8;font-size:15px}
+.tz-welcome-back{font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.3}
+.tz-welcome-sub{color:#d6e5f1;line-height:1.7}
+.tz-pill-outline{border-radius:8px;letter-spacing:.02em;color:white}
+.tz-login-right{padding:37px 48px;background:white}
+.tz-form-box{max-width:390px;text-align:left}
+.tz-register-box{max-width:495px}
+.tz-home-link{display:inline-block;font-size:13px;font-weight:600;color:#0877b9;margin:0 0 20px;text-decoration:none}
+.tz-home-link:hover{text-decoration:underline}
+.tz-form-heading{color:#102f52;font-size:30px;margin-bottom:7px}
+.tz-form-sub{color:#6b7788;margin-bottom:24px;font-size:13px;line-height:1.6}
+.tz-pill-input{height:46px;border-radius:8px;border:1px solid #d4dee8;background:#fff;padding-left:43px}
+.tz-pill-input:focus{border-color:#0877b9;box-shadow:0 0 0 3px #dcedf7}
+.tz-pill-field i{color:#567b96}
+.tz-pill-field:has(.tz-password-toggle) .tz-pill-input{padding-right:65px}
+.tz-password-toggle{position:absolute;right:13px;top:50%;transform:translateY(-50%);border:0;background:none;color:#086ca8;font-size:12px;font-weight:650;cursor:pointer}
+.tz-submit-row{display:block}
+.tz-pill-submit{border-radius:9px;width:100%;background:#0878b8;box-shadow:none;text-transform:none;letter-spacing:.02em;height:46px}
+.tz-pill-submit:hover{background:#056399;box-shadow:none}
+.tz-forgot-row{text-align:right;margin:5px 0 18px}
+@media(max-width:780px){
+ .tz-login-card{max-width:480px;min-height:0}
+ .tz-login-left{width:100%;padding:22px 15px;border-radius:0}
+ .tz-logo-circle{width:58px;height:58px;padding:6px;margin-bottom:4px}
+ .tz-login-right{padding:25px 20px}
+ .tz-form-heading{font-size:25px}
+ .tz-switch-mobile{text-align:center}
+}

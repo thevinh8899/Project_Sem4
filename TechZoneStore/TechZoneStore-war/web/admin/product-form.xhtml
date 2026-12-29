@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<f:metadata>
+    <f:viewParam name="id" value="#{adminCatalogMB.editProductId}"/>
+    <f:viewAction action="#{adminCatalogMB.loadProductForEdit}"/>
+</f:metadata>
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">#{adminCatalogMB.editingProduct ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'} — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Sản phẩm / #{adminCatalogMB.editingProduct ? 'Chỉnh sửa' : 'Thêm mới'}</ui:define>
+    <ui:define name="headerTitle">#{adminCatalogMB.editingProduct ? 'Chỉnh sửa Sản phẩm &amp; Cấu hình Giá bán' : 'Thêm Sản phẩm mới lên Gian hàng'}</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">#{adminCatalogMB.editingProduct ? 'Cập nhật thông tin &amp; giá bán' : 'Khai báo sản phẩm mới'}</h2>
+            </div>
+            <div class="m-btn-group">
+                <h:link outcome="/admin/categories.xhtml" styleClass="m-btn m-btn-light">
+                    <i class="ti ti-folder-plus"></i>
+                    <span>Tạo danh mục mới</span>
+                </h:link>
+                <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-default">
+                    <i class="ti ti-arrow-left"></i>
+                    <span>Quay lại danh sách</span>
+                </h:link>
+            </div>
+        </div>
+
+        <h:form id="productForm">
+            <div class="m-grid-12">
+                <!-- LEFT: MAIN INFO -->
+                <div class="m-col-8">
+                    <div class="m-paper">
+                        <h4 class="m-form-section-title">
+                            <i class="ti ti-info-circle"></i> 1. Thông tin định danh &amp; Phân loại
+                        </h4>
+                        <div class="m-form-grid">
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:prodId">Mã sản phẩm</label>
+                                <h:inputText id="prodId" value="#{adminCatalogMB.productForm.productId}"
+                                             styleClass="m-input"
+                                             readonly="#{adminCatalogMB.editingProduct}"
+                                             maxlength="15">
+                                    <f:passThroughAttribute name="placeholder" value="VD: PRD010 (để trống tự sinh)"/>
+                                </h:inputText>
+                                <span class="m-help">Tối đa 15 ký tự. Báo lỗi ngay nếu trùng mã đã có.</span>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:brandName">
+                                    Thương hiệu <span class="m-required">*</span>
+                                </label>
+                                <h:inputText id="brandName" value="#{adminCatalogMB.productForm.brandName}"
+                                             styleClass="m-input" maxlength="50"
+                                             required="true" requiredMessage="Vui lòng nhập thương hiệu sản phẩm.">
+                                    <f:passThroughAttribute name="placeholder" value="Apple, Samsung, Xiaomi, OPPO, Anker..."/>
+                                </h:inputText>
+                            </div>
+
+                            <div class="m-field m-field-full">
+                                <label class="m-label" for="productForm:prodName">
+                                    Tên sản phẩm <span class="m-required">*</span>
+                                </label>
+                                <h:inputText id="prodName" value="#{adminCatalogMB.productForm.productName}"
+                                             styleClass="m-input" maxlength="150"
+                                             required="true" requiredMessage="Vui lòng nhập tên sản phẩm.">
+                                    <f:passThroughAttribute name="placeholder" value="VD: iPhone 16 Pro Max 256GB Chính hãng VN/A"/>
+                                </h:inputText>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:catSelect">
+                                    Danh mục sản phẩm <span class="m-required">*</span>
+                                </label>
+                                <h:selectOneMenu id="catSelect" value="#{adminCatalogMB.selectedCategoryId}" styleClass="m-select">
+                                    <f:selectItem itemValue="" itemLabel="-- Chọn danh mục --"/>
+                                    <f:selectItems value="#{adminCatalogMB.allCategories}" var="c"
+                                                   itemValue="#{c.categoryId}" itemLabel="#{c.categoryName}"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                            <div class="m-field">
+                                <label class="m-label" for="productForm:supSelect">
+                                    Nhà cung cấp chính <span class="m-required">*</span>
+                                </label>
+                                <h:selectOneMenu id="supSelect" value="#{adminCatalogMB.selectedSupplierId}" styleClass="m-select">
+                                    <f:selectItem itemValue="" itemLabel="-- Chọn nhà cung cấp --"/>
+                                    <f:selectItems value="#{adminCatalogMB.allSuppliers}" var="s"
+                                                   itemValue="#{s.supplierId}" itemLabel="#{s.supplierName}"/>
+                                </h:selectOneMenu>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="m-paper">
+                        <h4 class="m-form-section-title">
+                            <i class="ti ti-cpu"></i> 2. Phiên bản màu sắc / dung lượng &amp; Thông số kỹ thuật
+                        </h4>
+                        <div class="m-field">
+                            <label class="m-label" for="productForm:specVariant">Phiên bản màu sắc / RAM – ROM</label>
+                            <h:inputText id="specVariant" value="#{adminCatalogMB.specVariant}" styleClass="m-input">
+                                <f:passThroughAttribute name="placeholder" value="VD: 8GB / 256GB — Titan Tự Nhiên"/>
+                            </h:inputText>
+                        </div>
+                        <div class="m-field">
+                            <label class="m-label" for="productForm:specDetails">Thông số kỹ thuật &amp; Mô tả chi tiết</label>
+                            <h:inputTextarea id="specDetails" value="#{adminCatalogMB.specDetails}" styleClass="m-textarea" rows="5">
+                                <f:passThroughAttribute name="placeholder" value="Màn hình Super Retina XDR 6.9 inch, Chip A18 Pro, Camera 48MP, Pin 4685mAh, Bảo hành 12 tháng..."/>
+                            </h:inputTextarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: PRICING, IMAGE & STATUS -->
+                <div class="m-col-4">
+                    <div class="m-paper">
+                        <h4 class="m-form-section-title">
+                            <i class="ti ti-tag"></i> 3. Cấu hình giá bán &amp; Trạng thái
+                        </h4>
+
+                        <div class="m-field">
+                            <label class="m-label" for="productForm:sellingPrice">
+                                Giá niêm yết / Giá bán (VNĐ) <span class="m-required">*</span>
+                            </label>
+                            <h:inputText id="sellingPrice" value="#{adminCatalogMB.productForm.sellingPrice}"
+                                         styleClass="m-input" required="true"
+                                         requiredMessage="Vui lòng nhập giá bán niêm yết."
+                                         converterMessage="Giá bán phải là số hợp lệ.">
+                                <f:passThroughAttribute name="placeholder" value="VD: 34990000"/>
+                            </h:inputText>
+                            <span class="m-help">Thay đổi giá sẽ tự động lưu lịch sử vào Price History.</span>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label" for="productForm:statusSelect">Trạng thái hiển thị gian hàng</label>
+                            <h:selectOneMenu id="statusSelect" value="#{adminCatalogMB.productForm.active}" styleClass="m-select">
+                                <f:selectItem itemValue="#{true}" itemLabel="Đang kinh doanh (Hiển thị)"/>
+                                <f:selectItem itemValue="#{false}" itemLabel="Ẩn / Ngừng kinh doanh"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="m-field">
+                            <label class="m-label">Quản lý tồn kho theo IMEI / Serial</label>
+                            <label class="m-checkbox-wrap">
+                                <h:selectBooleanCheckbox value="#{adminCatalogMB.productForm.isSerialized}"/>
+                                <span>Thiết bị có mã IMEI / Serial riêng</span>
+                            </label>
+                        </div>
+
+                        <hr class="m-divider"/>
+
+                        <div class="m-field">
+                            <label class="m-label" for="productForm:imageUrl">Đường dẫn hình ảnh sản phẩm (URL)</label>
+                            <h:inputText id="imageUrl" value="#{adminCatalogMB.productForm.imageUrl}"
+                                         styleClass="m-input" maxlength="255">
+                                <f:passThroughAttribute name="placeholder" value="https://... hoặc tên ảnh"/>
+                            </h:inputText>
+                        </div>
+
+                        <div class="m-btn-group" style="margin-top:18px; width:100%;">
+                            <h:commandLink action="#{adminCatalogMB.saveProduct}" styleClass="m-btn m-btn-filled m-btn-full">
+                                <i class="ti ti-device-floppy"></i>
+                                <span>#{adminCatalogMB.editingProduct ? 'Lưu &amp; Cập nhật gian hàng' : 'Lưu sản phẩm mới'}</span>
+                            </h:commandLink>
+                            <h:link outcome="/admin/products.xhtml" styleClass="m-btn m-btn-default m-btn-full">
+                                <i class="ti ti-x"></i>
+                                <span>Hủy bỏ</span>
+                            </h:link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+
+        <!-- PRICE HISTORY TABLE -->
+        <h:panelGroup rendered="#{adminCatalogMB.editingProduct}" layout="block" styleClass="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-history"></i>
+                    Lịch sử điều chỉnh giá bán sản phẩm
+                </h3>
+                <span class="m-badge m-badge-gray">#{adminCatalogMB.productPriceHistories.size()} lần thay đổi</span>
+            </div>
+            <div class="m-table-wrap">
+                <table class="m-table">
+                    <thead>
+                        <tr>
+                            <th>Mã lịch sử</th>
+                            <th class="m-num">Giá cũ</th>
+                            <th class="m-num">Giá mới</th>
+                            <th>Ngày áp dụng</th>
+                            <th class="m-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{adminCatalogMB.productPriceHistories}" var="ph">
+                            <tr>
+                                <td><span class="m-code">#{ph.historyId}</span></td>
+                                <td class="m-num" style="color:#868E96;">
+                                    <h:outputText value="#{ph.oldPrice}"><f:convertNumber pattern="#,##0"/></h:outputText> đ
+                                </td>
+                                <td class="m-num" style="color:#1864AB;">
+                                    <h:outputText value="#{ph.newPrice}"><f:convertNumber pattern="#,##0"/></h:outputText> đ
+                                </td>
+                                <td>
+                                    <h:outputText value="#{ph.dayApply}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm"/></h:outputText>
+                                </td>
+                                <td class="m-center"><span class="m-badge m-badge-green">#{ph.approvalStatus}</span></td>
+                            </tr>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty adminCatalogMB.productPriceHistories}">
+                            <tr>
+                                <td colspan="5" class="m-empty">Sản phẩm chưa có lịch sử điều chỉnh giá bán.</td>
+                            </tr>
+                        </h:panelGroup>
+                    </tbody>
+                </table>
+            </div>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>
+</html>

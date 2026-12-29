@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-template.xhtml">
+    <ui:define name="title">Quản lý Khuyến mãi &amp; Voucher — TechZone Store</ui:define>
+    <ui:define name="breadcrumb">Khuyến mãi &amp; Voucher</ui:define>
+    <ui:define name="headerTitle">Quản lý Chương trình Khuyến mãi / Voucher</ui:define>
+
+    <ui:define name="content">
+        <div class="m-page-header">
+            <div>
+                <h2 class="m-page-title">Thiết lập &amp; Phát hành Chương trình Khuyến mãi</h2>
+            </div>
+        </div>
+
+        <!-- CREATE / EDIT CAMPAIGN FORM -->
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-discount-2"></i>
+                    #{adminCatalogMB.editingDiscount ? 'Chỉnh sửa chiến dịch khuyến mãi' : 'Tạo chiến dịch khuyến mãi / Voucher mới'}
+                </h3>
+                <h:panelGroup rendered="#{adminCatalogMB.editingDiscount}">
+                    <span class="m-badge m-badge-blue">Đang sửa mã: #{adminCatalogMB.discountForm.discountCode}</span>
+                </h:panelGroup>
+            </div>
+
+            <h:panelGroup rendered="#{not empty adminCatalogMB.conflictWarning}" layout="block" styleClass="m-alert warn">
+                <i class="ti ti-alert-triangle" style="font-size:18px;"></i>
+                <span>#{adminCatalogMB.conflictWarning}</span>
+            </h:panelGroup>
+
+            <h:form id="voucherForm">
+                <div class="m-form-grid">
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:code">
+                            Mã Voucher <span class="m-required">*</span>
+                        </label>
+                        <h:inputText id="code" value="#{adminCatalogMB.discountForm.discountCode}"
+                                     styleClass="m-input" maxlength="30">
+                            <f:passThroughAttribute name="placeholder" value="VD: TECHZONE10, PHUKIEN20"/>
+                        </h:inputText>
+                        <span class="m-help">Viết liền không dấu, tự động in hoa khi lưu.</span>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:type">
+                            Loại ưu đãi <span class="m-required">*</span>
+                        </label>
+                        <h:selectOneMenu id="type" value="#{adminCatalogMB.discountForm.discountType}" styleClass="m-select">
+                            <f:selectItem itemValue="PERCENT" itemLabel="Giảm theo phần trăm (%)"/>
+                            <f:selectItem itemValue="FIXED" itemLabel="Giảm tiền mặt trực tiếp (VNĐ)"/>
+                            <f:selectItem itemValue="ACCESSORY_BUNDLE" itemLabel="Giảm giá phụ kiện khi mua kèm điện thoại (%)"/>
+                        </h:selectOneMenu>
+                    </div>
+
+                    <div class="m-field m-field-full">
+                        <label class="m-label" for="voucherForm:desc">
+                            Tên &amp; Mô tả chương trình khuyến mãi <span class="m-required">*</span>
+                        </label>
+                        <h:inputText id="desc" value="#{adminCatalogMB.discountForm.discountDescription}"
+                                     styleClass="m-input" maxlength="255">
+                            <f:passThroughAttribute name="placeholder" value="VD: Ưu đãi giảm 10% đơn điện thoại cuối tuần"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:percent">Mức giảm phần trăm (%)</label>
+                        <h:inputText id="percent" value="#{adminCatalogMB.discountForm.discountPercent}" styleClass="m-input">
+                            <f:passThroughAttribute name="placeholder" value="VD: 10 (từ 1 đến 100)"/>
+                        </h:inputText>
+                        <span class="m-help">Dùng cho loại "Giảm theo %" hoặc "Giảm phụ kiện mua kèm".</span>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:amount">Số tiền giảm trực tiếp (VNĐ)</label>
+                        <h:inputText id="amount" value="#{adminCatalogMB.discountForm.discountAmount}" styleClass="m-input">
+                            <f:passThroughAttribute name="placeholder" value="VD: 500000"/>
+                        </h:inputText>
+                        <span class="m-help">Dùng cho loại "Giảm tiền mặt trực tiếp".</span>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:minOrder">Giá trị đơn hàng tối thiểu (VNĐ)</label>
+                        <h:inputText id="minOrder" value="#{adminCatalogMB.discountForm.minOrderAmount}" styleClass="m-input">
+                            <f:passThroughAttribute name="placeholder" value="VD: 2000000"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:maxDisc">Giảm tối đa (VNĐ)</label>
+                        <h:inputText id="maxDisc" value="#{adminCatalogMB.discountForm.maxDiscountAmount}" styleClass="m-input">
+                            <f:passThroughAttribute name="placeholder" value="Để trống nếu không giới hạn"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:startDate">Ngày bắt đầu áp dụng <span class="m-required">*</span></label>
+                        <h:inputText id="startDate" value="#{adminCatalogMB.startDateStr}" styleClass="m-input">
+                            <f:passThroughAttribute name="type" value="date"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:endDate">Ngày kết thúc áp dụng <span class="m-required">*</span></label>
+                        <h:inputText id="endDate" value="#{adminCatalogMB.endDateStr}" styleClass="m-input">
+                            <f:passThroughAttribute name="type" value="date"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="m-field">
+                        <label class="m-label" for="voucherForm:limit">Tổng giới hạn lượt sử dụng <span class="m-required">*</span></label>
+                        <h:inputText id="limit" value="#{adminCatalogMB.discountForm.usageLimit}" styleClass="m-input">
+                            <f:passThroughAttribute name="placeholder" value="VD: 100"/>
+                        </h:inputText>
+                    </div>
+                </div>
+
+                <hr class="m-divider"/>
+
+                <div class="m-btn-group">
+                    <h:commandLink action="#{adminCatalogMB.saveDiscount}" styleClass="m-btn m-btn-filled">
+                        <i class="ti ti-rocket"></i>
+                        <span>Phát hành ngay</span>
+                    </h:commandLink>
+                    <h:commandLink action="#{adminCatalogMB.saveDiscountAsDraft}" styleClass="m-btn m-btn-light">
+                        <i class="ti ti-file-text"></i>
+                        <span>Lưu bản nháp</span>
+                    </h:commandLink>
+                    <h:commandLink action="#{adminCatalogMB.checkVoucherConflict}" styleClass="m-btn m-btn-outline">
+                        <i class="ti ti-shield-search"></i>
+                        <span>Kiểm tra xung đột</span>
+                    </h:commandLink>
+                    <h:commandLink action="#{adminCatalogMB.cancelDiscountEdit}" immediate="true" styleClass="m-btn m-btn-default">
+                        <i class="ti ti-refresh"></i>
+                        <span>Làm mới</span>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </div>
+
+        <!-- CAMPAIGN LIST -->
+        <div class="m-paper">
+            <div class="m-paper-header">
+                <h3 class="m-paper-title">
+                    <i class="ti ti-ticket"></i>
+                    Danh sách chương trình khuyến mãi
+                </h3>
+                <span class="m-badge m-badge-blue">Tổng: #{adminCatalogMB.filteredDiscounts.size()} chương trình</span>
+            </div>
+
+            <h:form id="voucherFilterForm" styleClass="m-filter-bar">
+                <div class="m-input-icon-wrap">
+                    <i class="ti ti-search"></i>
+                    <h:inputText value="#{adminCatalogMB.voucherSearch}" styleClass="m-input">
+                        <f:passThroughAttribute name="placeholder" value="Tìm theo mã voucher hoặc tên chương trình..."/>
+                    </h:inputText>
+                </div>
+                <h:selectOneMenu value="#{adminCatalogMB.voucherTypeFilter}" styleClass="m-select">
+                    <f:selectItem itemValue="ALL" itemLabel="Tất cả loại ưu đãi"/>
+                    <f:selectItem itemValue="PERCENT" itemLabel="Giảm theo %"/>
+                    <f:selectItem itemValue="FIXED" itemLabel="Giảm tiền mặt"/>
+                    <f:selectItem itemValue="ACCESSORY_BUNDLE" itemLabel="Giảm phụ kiện mua kèm"/>
+                </h:selectOneMenu>
+                <h:selectOneMenu value="#{adminCatalogMB.voucherStatusFilter}" styleClass="m-select">
+                    <f:selectItem itemValue="ALL" itemLabel="Tất cả trạng thái"/>
+                    <f:selectItem itemValue="RUNNING" itemLabel="Đang diễn ra"/>
+                    <f:selectItem itemValue="UPCOMING" itemLabel="Sắp diễn ra"/>
+                    <f:selectItem itemValue="ENDED" itemLabel="Đã kết thúc"/>
+                    <f:selectItem itemValue="PAUSED" itemLabel="Tạm ngừng / Nháp"/>
+                </h:selectOneMenu>
+                <h:commandLink styleClass="m-btn m-btn-light">
+                    <i class="ti ti-filter"></i>
+                    <span>Lọc dữ liệu</span>
+                </h:commandLink>
+            </h:form>
+
+            <h:form id="voucherTableForm">
+                <div class="m-table-wrap">
+                    <table class="m-table">
+                        <thead>
+                            <tr>
+                                <th>Mã Voucher</th>
+                                <th>Tên chương trình</th>
+                                <th>Loại ưu đãi</th>
+                                <th class="m-num">Giá trị giảm</th>
+                                <th class="m-num">Đơn tối thiểu</th>
+                                <th>Thời gian áp dụng</th>
+                                <th class="m-center">Lượt dùng</th>
+                                <th class="m-center">Trạng thái</th>
+                                <th class="m-center" style="width:155px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{adminCatalogMB.filteredDiscounts}" var="d">
+                                <tr>
+                                    <td><span class="m-code">#{d.discountCode}</span></td>
+                                    <td style="font-weight:600; max-width:230px;">#{d.discountDescription}</td>
+                                    <td><span class="m-badge m-badge-blue">#{adminCatalogMB.getDiscountTypeLabel(d.discountType)}</span></td>
+                                    <td class="m-num" style="color:#1864AB;">
+                                        <h:panelGroup rendered="#{d.discountPercent != null}">
+                                            #{d.discountPercent}%
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{d.discountPercent == null and d.discountAmount != null}">
+                                            <h:outputText value="#{d.discountAmount}"><f:convertNumber pattern="#,##0"/></h:outputText> đ
+                                        </h:panelGroup>
+                                    </td>
+                                    <td class="m-num">
+                                        <h:outputText value="#{d.minOrderAmount}"><f:convertNumber pattern="#,##0"/></h:outputText> đ
+                                    </td>
+                                    <td style="font-size:12.5px; white-space:nowrap;">
+                                        <h:outputText value="#{d.startDate}"><f:convertDateTime pattern="dd/MM/yyyy"/></h:outputText>
+                                        &#8594;
+                                        <h:outputText value="#{d.endDate}"><f:convertDateTime pattern="dd/MM/yyyy"/></h:outputText>
+                                    </td>
+                                    <td class="m-center">
+                                        <strong>#{d.usedCount}</strong> / #{d.usageLimit}
+                                    </td>
+                                    <td class="m-center">
+                                        <h:panelGroup rendered="#{adminCatalogMB.getDiscountStatusCode(d) eq 'RUNNING'}">
+                                            <span class="m-badge m-badge-green">Đang diễn ra</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getDiscountStatusCode(d) eq 'UPCOMING'}">
+                                            <span class="m-badge m-badge-blue">Sắp diễn ra</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getDiscountStatusCode(d) eq 'ENDED'}">
+                                            <span class="m-badge m-badge-gray">Đã kết thúc</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{adminCatalogMB.getDiscountStatusCode(d) eq 'PAUSED'}">
+                                            <span class="m-badge m-badge-orange">Tạm ngừng</span>
+                                        </h:panelGroup>
+                                    </td>
+                                    <td class="m-center">
+                                        <div class="m-table-actions">
+                                            <h:commandLink action="#{adminCatalogMB.editDiscount(d)}"
+                                                           title="Chỉnh sửa chương trình"
+                                                           styleClass="m-action-icon m-action-icon-sm blue">
+                                                <i class="ti ti-edit"></i>
+                                            </h:commandLink>
+                                            <h:commandLink action="#{adminCatalogMB.toggleDiscount(d)}"
+                                                           title="#{d.active ? 'Tạm ngừng chiến dịch' : 'Phát hành chiến dịch'}"
+                                                           styleClass="m-action-icon m-action-icon-sm #{d.active ? '' : 'success'}">
+                                                <i class="ti #{d.active ? 'ti-player-pause' : 'ti-rocket'}"></i>
+                                            </h:commandLink>
+                                            <h:commandLink action="#{adminCatalogMB.deleteDiscount(d)}"
+                                                           rendered="#{d.usedCount eq 0}"
+                                                           title="Xóa chương trình chưa sử dụng"
+                                                           onclick="return confirmAction('Xác nhận xóa chương trình khuyến mãi chưa sử dụng này?');"
+                                                           styleClass="m-action-icon m-action-icon-sm danger">
+                                                <i class="ti ti-trash"></i>
+                                            </h:commandLink>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                            <h:panelGroup rendered="#{empty adminCatalogMB.filteredDiscounts}">
+                                <tr>
+                                    <td colspan="9" class="m-empty">Chưa có chương trình khuyến mãi nào phù hợp.</td>
+                                </tr>
+                            </h:panelGroup>
+                        </tbody>
+                    </table>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>
