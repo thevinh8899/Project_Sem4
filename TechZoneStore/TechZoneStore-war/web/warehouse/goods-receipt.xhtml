@@ -29,12 +29,6 @@
                 </div>
             </div>
 
-            <!-- Messages -->
-            <h:messages id="messages"
-                        globalOnly="false"
-                        showDetail="true"
-                        styleClass="gr-messages"/>
-
             <!-- Receipt Information -->
             <div class="adm-card gr-card">
 
@@ -232,7 +226,16 @@
                         </div>
 
                     </div>
+                    <h:panelGroup id="globalMessages" layout="block">
+                        <h:messages id="messages"
+                                    globalOnly="false"
+                                    styleClass="m-messages"
+                                    infoClass="m-msg-info"
+                                    warnClass="m-msg-warn"
+                                    errorClass="m-msg-error"
+                                    fatalClass="m-msg-error"/>
 
+                    </h:panelGroup>
                 </div>
             </div>
 

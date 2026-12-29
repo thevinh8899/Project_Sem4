@@ -2,7 +2,26 @@
 /* ==========================================================================
    TECHZONE STORE — GOODS RECEIPT HISTORY
    Mantine UI v7 Design System
+   Typography aligned with Warehouse pages
    ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   PAGE BASE
+   -------------------------------------------------------------------------- */
+
+.grh-page {
+    font-family: inherit;
+    font-size: var(--mantine-font-size-sm, 14px);
+    line-height: var(--mantine-line-height, 1.55);
+    color: var(--mantine-color-text, #212529);
+}
+
+.grh-page button,
+.grh-page input,
+.grh-page select,
+.grh-page textarea {
+    font-family: inherit;
+}
 
 /* --------------------------------------------------------------------------
    PAGE HEADER
@@ -19,7 +38,8 @@
 .grh-page-header h2 {
     margin: 0 0 6px;
     color: var(--mantine-color-text, #212529);
-    font-size: var(--mantine-font-size-xl, 20px);
+    font-family: inherit;
+    font-size: 20px;
     font-weight: 700;
     line-height: 1.4;
 }
@@ -27,7 +47,7 @@
 .grh-page-header p {
     margin: 0;
     color: var(--mantine-color-dimmed, #868e96);
-    font-size: var(--mantine-font-size-sm, 14px);
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -47,7 +67,7 @@
     border: 1px solid transparent;
     border-radius: var(--mantine-radius-default, 4px);
     font-family: inherit;
-    font-size: var(--mantine-font-size-sm, 14px);
+    font-size: 14px;
     font-weight: 600;
     line-height: 1;
     text-decoration: none;
@@ -60,13 +80,15 @@
         box-shadow 150ms ease;
 }
 
-.grh-create-btn {
+.grh-create-btn,
+.grh-search-btn {
     color: #fff;
     background: var(--mantine-primary-color-filled, #228be6);
     border-color: var(--mantine-primary-color-filled, #228be6);
 }
 
-.grh-create-btn:hover {
+.grh-create-btn:hover,
+.grh-search-btn:hover {
     color: #fff;
     background: var(--mantine-primary-color-filled-hover, #1c7ed6);
     border-color: var(--mantine-primary-color-filled-hover, #1c7ed6);
@@ -83,17 +105,6 @@
     color: var(--mantine-color-text, #212529);
     background: var(--mantine-color-default-hover, #f1f3f5);
     border-color: var(--mantine-color-default-border, #adb5bd);
-}
-
-.grh-search-btn {
-    color: #fff;
-    background: var(--mantine-primary-color-filled, #228be6);
-    border-color: var(--mantine-primary-color-filled, #228be6);
-}
-
-.grh-search-btn:hover {
-    background: var(--mantine-primary-color-filled-hover, #1c7ed6);
-    border-color: var(--mantine-primary-color-filled-hover, #1c7ed6);
 }
 
 .grh-create-btn:focus-visible,
@@ -163,7 +174,7 @@
     display: block;
     margin-bottom: 5px;
     color: var(--mantine-color-dimmed, #868e96);
-    font-size: var(--mantine-font-size-xs, 12px);
+    font-size: 13px;
     font-weight: 500;
 }
 
@@ -180,7 +191,7 @@
     display: block;
     margin-top: 5px;
     color: var(--mantine-color-dimmed, #868e96);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 /* --------------------------------------------------------------------------
@@ -202,7 +213,7 @@
 .grh-table-header h3 {
     margin: 0;
     color: var(--mantine-color-text, #212529);
-    font-size: var(--mantine-font-size-md, 16px);
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
 }
@@ -231,7 +242,7 @@
 
 .grh-filter-group label {
     color: var(--mantine-color-text, #343a40);
-    font-size: var(--mantine-font-size-xs, 12px);
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -239,7 +250,7 @@
     display: block;
     width: 100%;
     min-width: 0;
-    height: 36px;
+    height: 38px;
     padding: 0 11px;
     color: var(--mantine-color-text, #343a40);
     background: var(--mantine-color-body, #fff);
@@ -248,7 +259,7 @@
     outline: none;
     box-sizing: border-box;
     font-family: inherit;
-    font-size: var(--mantine-font-size-sm, 14px);
+    font-size: 14px;
     transition:
         border-color 150ms ease,
         box-shadow 150ms ease;
@@ -296,7 +307,7 @@
 
 .grh-filter-actions .grh-search-btn,
 .grh-filter-actions .grh-reset-btn {
-    height: 36px;
+    height: 38px;
 }
 
 /* --------------------------------------------------------------------------
@@ -317,9 +328,8 @@
 .grh-table-header p {
     margin: 5px 0 0;
     color: var(--mantine-color-dimmed, #868e96);
-    font-size: var(--mantine-font-size-xs, 12px);
+    font-size: 13px;
 }
-
 
 .grh-table-body {
     padding-top: 0;
@@ -336,27 +346,28 @@
     border-collapse: separate;
     border-spacing: 0;
     color: var(--mantine-color-text, #343a40);
-    font-size: var(--mantine-font-size-sm, 13px);
+    font-family: inherit;
+    font-size: 14px;
     white-space: nowrap;
 }
 
 .grh-table th {
-    padding: 12px 14px;
+    padding: 13px 14px;
     color: var(--mantine-color-dimmed, #868e96);
     background: var(--mantine-color-gray-0, #f8f9fa);
     border-bottom: 1px solid var(--mantine-color-default-border, #dee2e6);
     text-align: left;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: uppercase;
 }
 
 .grh-table td {
-    padding: 13px 14px;
+    padding: 14px;
     color: var(--mantine-color-text, #343a40);
     border-bottom: 1px solid var(--mantine-color-default-border, #e9ecef);
-    font-size: var(--mantine-font-size-sm, 13px);
+    font-size: 14px;
     vertical-align: middle;
 }
 
@@ -375,7 +386,7 @@
 .grh-receipt-id {
     color: var(--mantine-color-blue-7, #1971c2);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -388,10 +399,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 24px;
-    padding: 3px 9px;
+    min-height: 25px;
+    padding: 3px 10px;
     border-radius: var(--mantine-radius-xl, 999px);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
@@ -414,6 +425,32 @@
 }
 
 /* --------------------------------------------------------------------------
+   EMPTY STATE
+   -------------------------------------------------------------------------- */
+
+.grh-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 180px;
+    padding: 28px 16px;
+    color: var(--mantine-color-dimmed, #868e96);
+    text-align: center;
+}
+
+.grh-empty-state i {
+    font-size: 34px;
+    opacity: 0.65;
+}
+
+.grh-empty-state p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* --------------------------------------------------------------------------
    PAGINATION
    -------------------------------------------------------------------------- */
 
@@ -424,7 +461,7 @@
     gap: 14px;
     padding-top: 18px;
     color: var(--mantine-color-dimmed, #868e96);
-    font-size: var(--mantine-font-size-xs, 12px);
+    font-size: 13px;
 }
 
 .grh-pagination-controls {
@@ -433,20 +470,25 @@
     gap: 5px;
 }
 
-.grh-pagination-controls button {
+.grh-pagination-controls button,
+.grh-pagination-controls .active {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 30px;
-    height: 30px;
-    padding: 0 8px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
     color: var(--mantine-color-text, #343a40);
     background: var(--mantine-color-white, #fff);
     border: 1px solid var(--mantine-color-default-border, #dee2e6);
     border-radius: var(--mantine-radius-default, 4px);
     font-family: inherit;
-    font-size: var(--mantine-font-size-xs, 12px);
+    font-size: 13px;
     font-weight: 500;
+    text-decoration: none;
+}
+
+.grh-pagination-controls button {
     cursor: pointer;
     transition:
         color 150ms ease,
@@ -454,15 +496,16 @@
         border-color 150ms ease;
 }
 
-.grh-pagination-controls button:hover:not(:disabled):not(.active) {
+.grh-pagination-controls button:hover:not(:disabled) {
     background: var(--mantine-color-gray-0, #f8f9fa);
     border-color: var(--mantine-color-gray-4, #ced4da);
 }
 
-.grh-pagination-controls button.active {
+.grh-pagination-controls .active {
     color: #fff;
     background: var(--mantine-primary-color-filled, #228be6);
     border-color: var(--mantine-primary-color-filled, #228be6);
+    font-weight: 600;
 }
 
 .grh-pagination-controls button:disabled {
@@ -475,9 +518,10 @@
     outline-offset: 2px;
 }
 
-.grh-pagination-controls span {
+.grh-pagination-controls span:not(.active) {
     padding: 0 4px;
     color: var(--mantine-color-dimmed, #868e96);
+    font-size: 13px;
 }
 
 /* --------------------------------------------------------------------------
